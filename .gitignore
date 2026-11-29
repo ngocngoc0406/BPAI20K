@@ -21,6 +21,7 @@ catboost_info/
 .claude/
 experiments/**/traces/
 experiments/**/*.npz
+!experiments/v4/e9_main/unit_k*_s*_preds.npz
 experiments/**/*.npy
 experiments/**/*.pkl
 experiments/**/*.csv
