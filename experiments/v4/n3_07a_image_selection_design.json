@@ -1,0 +1,218 @@
+{
+ "id": "E9-N3-07A-image-selection",
+ "status": "NOT READY TO RUN (design + audit only)",
+ "created": "2026-11-29T11:19:13",
+ "base_commit": "c603b13a273ecb04c9040f3d2331d18375105b9a",
+ "docs": [
+  "docs/SAFEDRIVE_V4_N3_07A_IMAGE_SELECTION_DESIGN.md",
+  "docs/SAFEDRIVE_V4_HARD_IMAGE_TAXONOMY.md",
+  "docs/SAFEDRIVE_V4_IMAGE_LEVEL_EXPERIMENT_PROTOCOL.md"
+ ],
+ "supersedes_for_N3_07A": "E7-DCUS (video unit) - kept as a separate video-level study",
+ "feasibility_audit": {
+  "file": "experiments/v4/n3_07a_feasibility_audit.json",
+  "script": "safedrive_v4/evaluation/n3_07a_audit.py",
+  "dev_videos": 1276,
+  "raw_videos_found": 1276,
+  "held_out_videos_not_used": 224,
+  "video": {
+   "n": 60,
+   "fps_values": {
+    "30.0": 34,
+    "29.5": 1,
+    "30.6": 12,
+    "30.5": 4,
+    "31.0": 1,
+    "29.3": 2,
+    "29.9": 3,
+    "29.4": 1,
+    "29.2": 1,
+    "29.8": 1
+   },
+   "resolutions": {
+    "1280x720": 60
+   },
+   "duration_s_median": 40.16503267973856,
+   "all_decodable": true,
+   "keyframe_mapping_ok": true
+  },
+  "keyframe_grid_hz": 10.0,
+  "dev_keyframes_10hz": 481379,
+  "label_status_counts": {
+   "no_window": 12760,
+   "unknown_pre_alert": 105927,
+   "labeled_risk": 10219,
+   "unknown_post_event": 123043,
+   "confirmed_normal_clip": 229430
+  },
+  "label_status_share": {
+   "no_window": 0.02650718041293866,
+   "unknown_pre_alert": 0.22004906736687724,
+   "labeled_risk": 0.02122859534794829,
+   "unknown_post_event": 0.2556052507483708,
+   "confirmed_normal_clip": 0.476609906123865
+  },
+  "definitions": {
+   "labeled_risk": "event video, t in [time_of_alert, time_of_event] (Nexar's annotated anticipation interval)",
+   "labeled_risk_L7": "event video, t in [time_of_event - 2.0, time_of_event - 0.3] (v3 training-positive rule; overlaps labeled_risk)",
+   "confirmed_normal_clip": "keyframe of a video whose clip-level human label is 'no collision / near-miss' (confirmed at CLIP level, not per frame)",
+   "unknown_pre_alert": "event video, t < time_of_alert: NOT labeled; must not be assumed normal",
+   "unknown_post_event": "event video, t > time_of_event: aftermath; NOT labeled",
+   "no_window": "t < 1.0 s: no complete 1 s model window (cannot be scored)"
+  },
+  "known_label_risk_share": 0.04264152990415149,
+  "frame_level_human_ground_truth": "none",
+  "human_confirmed_difficulty": "none",
+  "cnn_embedding_cached": false
+ },
+ "unit": {
+  "image": "keyframe of the 10 Hz cache grid, sampled at 2 Hz; maps to (video_id, t, frame_index = round(t*fps))",
+  "model_input": "1 s window of v3 features ending at the keyframe (no single-image model exists)",
+  "annotation_context": "keyframe + 3 s preceding clip (human track)"
+ },
+ "tracks": {
+  "S": {
+   "pool": "labeled_risk + confirmed_normal_clip keyframes only",
+   "oracle": "risk if t in [time_of_alert, time_of_event] of an event video; normal if clip label normal",
+   "leakage_note": "pool filtered by labels (structural leakage); internal comparison only"
+  },
+  "R": {
+   "pool": "all scorable keyframes incl. unknown",
+   "oracle": "humans via FrameLabel (ann-v4.1, proposed, not implemented)",
+   "status": "blocked: needs 2 annotators + FrameLabel"
+  }
+ },
+ "data": {
+  "dev_only": true,
+  "folds": "5 video-level folds (seed 13, as v3)",
+  "stage0_fold": 0,
+  "eval_folds": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "eval_windows": "v3-protocol oof_ev[k] (positives 0.5/1.0/1.5 s before event; negatives from normal videos)",
+  "held_out": "never read"
+ },
+ "uncertainty_candidates": {
+  "U-H": "H(mean p)",
+  "U-MI": "H(mean p) - mean H(p_m)",
+  "U-SD": "std_m p_m",
+  "U-MG": "1 - |2 mean p - 1|",
+  "U-MGop": "1 - |mean p - tau| / max(tau, 1 - tau), tau = 10 FA/h threshold of the current model on labelled data",
+  "U-TV": "|mean p_t - mean p_(t-0.5 s)|"
+ },
+ "uncertainty_model": "research LightGBM, 5 bagged members, v3 params and feature groups, trained only on currently labelled keyframes; frozen v3 NEVER used for scoring",
+ "stage0_rule": "AUROC for model-error detection (|y - p| > 0.5) on known-label fold-0 keyframes with the model trained on folds 1-4; highest AUROC -> primary U; ties < 0.01 -> U-H; decision recorded before the main stage",
+ "strategies": {
+  "I1": "Random image sampling",
+  "I2": "Uncertainty-only (top-B by primary U)",
+  "I3": "Diversity-only (k-center on z_f)",
+  "I4": "Class-balanced (B/2 from top-10% propensity q, B/2 from the rest; label-free)",
+  "I5": "U + D: 2/3 rk(U) + 1/3 rk(D), greedy",
+  "I6": "U + D + R: 1/2 rk(U) + 1/4 rk(D) + 1/4 rk(R), greedy"
+ },
+ "common_rules": {
+  "candidate_grid_hz": 2,
+  "temporal_nms_s": 1.0,
+  "max_frames_per_video_per_round": 4,
+  "min_t_s": 1.0,
+  "z_f": "528 v3 window features of the keyframe, standardised + PCA(32) fitted on pool only",
+  "R": "clip condition-combo rarity + rarity of K2 difficulty proxies (label-free)",
+  "cold_start": "while labelled risk keyframes < 10: I2/I5/I6 use propensity q instead of U (ablation B7)",
+  "weights_tuned": false
+ },
+ "budgets": {
+  "seed_set": 100,
+  "points": [
+   100,
+   200,
+   400,
+   800,
+   1600,
+   3200
+  ]
+ },
+ "seeds": {
+  "n": 10,
+  "units": 40,
+  "seed_set": "11000+100*fold+seed",
+  "selection": "12000+100*fold+seed",
+  "model": "13000+seed",
+  "same_seed_set_for_all_strategies": true
+ },
+ "metrics": {
+  "primary": "AUC-mAP over log2(budget), normalised",
+  "secondary": [
+   "mAP at 3200",
+   "risk keyframes found per budget",
+   "same-video share",
+   "selection time"
+  ],
+  "descriptive": "taxonomy K2 group distribution of selected vs pool"
+ },
+ "statistics": {
+  "ci": "95 % cluster bootstrap (seeds within fold), 10000",
+  "test": "Wilcoxon signed-rank",
+  "primary": {
+   "Q1": "AUC(I2) > AUC(I1)",
+   "Q2": "AUC(I6) > AUC(I1)"
+  },
+  "multiplicity": "Holm over {Q1,Q2}; separate Holm within ablations",
+  "smallest_effect_of_interest": 0.01
+ },
+ "ablations": {
+  "B1-B5": "swap primary U for each other U",
+  "B6": "no NMS / per-video cap",
+  "B7": "no cold-start rule",
+  "B8": "no R",
+  "B9": "class weights in training",
+  "B10": "CNN (ResNet-18) frame embedding instead of window features (only if computed)"
+ },
+ "decision_rules": {
+  "uncertainty_useful": "Q1 lower 95 % CI > 0 after Holm",
+  "combined_useful": "Q2 met and final mAP of I6 not inferior to I1 (lower CI > -0.010)",
+  "no_evidence": "CI includes 0",
+  "harm": "upper CI < 0",
+  "component_useful": "ablation lowers AUC with CI excluding 0 (Holm within group)"
+ },
+ "leakage_controls": [
+  "no frozen v3 scores",
+  "video-level folds; assert disjoint videos",
+  "temporal NMS + per-video cap",
+  "pool/PCA fitted on pool only",
+  "stage-0 choice on fold 0 only; fold 0 never an E9 evaluation fold",
+  "held-out unread; assert",
+  "oracle called only after select (assert)",
+  "track S structural leakage disclosed"
+ ],
+ "ready_to_run_checklist": {
+  "data_extractable": true,
+  "track_S_ground_truth": true,
+  "track_R_ground_truth": false,
+  "frame_unit_selection_code_with_tests": false,
+  "all_keyframe_feature_matrix_with_equivalence_test": false,
+  "decode_based_proxies_blur_glare": false,
+  "pilot_run_and_timing": false,
+  "frozen_protocol_json": true
+ },
+ "resources_estimate": {
+  "feature_matrix": "~15-25 min CPU once, ~0.2 GB",
+  "per_run": "~1-2 min",
+  "stage0": "~30 min",
+  "main_runs": 240,
+  "main_hours": "4-8",
+  "ablation_runs": "~200",
+  "ablation_hours": "4-7",
+  "cnn_embedding_optional": "~0.5-1 h GPU (estimate)",
+  "track_R_human_hours": "~11 h for 1000 keyframes x 2 annotators at ~20 s each (assumption) + adjudication"
+ },
+ "preservation": {
+  "v3": "unchanged",
+  "frozen_v3_hashes": "unchanged",
+  "held_out": "unchanged and unread",
+  "e5_e7_artefacts": "kept"
+ },
+ "design_sha256": "4d04e1bc0773d800ba2d802477a54fe0b1f8254ac6ca27bd81c1b06b40b90839"
+}

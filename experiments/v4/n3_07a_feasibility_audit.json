@@ -1,0 +1,1184 @@
+{
+ "note": "read-only feasibility audit; no model trained; held-out only counted",
+ "dev_videos": 1276,
+ "dev_event_videos": 638,
+ "held_out_videos_not_used": 224,
+ "raw_videos_found": 1276,
+ "video_sample": {
+  "n": 60,
+  "fps_values": {
+   "30.0": 34,
+   "29.5": 1,
+   "30.6": 12,
+   "30.5": 4,
+   "31.0": 1,
+   "29.3": 2,
+   "29.9": 3,
+   "29.4": 1,
+   "29.2": 1,
+   "29.8": 1
+  },
+  "resolutions": {
+   "1280x720": 60
+  },
+  "duration_s_median": 40.16503267973856,
+  "all_decodable": true,
+  "keyframe_mapping_ok": true,
+  "cache_dt_median": 0.10000038146972656,
+  "videos": [
+   {
+    "video": "00082",
+    "fps": 30.0,
+    "frames": 1202,
+    "w": 1280,
+    "h": 720,
+    "duration_s": 40.06666666666667,
+    "decodable_first_mid_last": [
+     true,
+     true,
+     true
+    ],
+    "cache_steps": 401,
+    "cache_dt_median": 0.10000038146972656,
+    "cache_last_t": 40.0,
+    "last_keyframe_index": 1200,
+    "keyframe_index_in_range": true
+   },
+   {
+    "video": "00129",
+    "fps": 30.0,
+    "frames": 1203,
+    "w": 1280,
+    "h": 720,
+    "duration_s": 40.1,
+    "decodable_first_mid_last": [
+     true,
+     true,
+     true
+    ],
+    "cache_steps": 401,
+    "cache_dt_median": 0.10000038146972656,
+    "cache_last_t": 40.0,
+    "last_keyframe_index": 1200,
+    "keyframe_index_in_range": true
+   },
+   {
+    "video": "00158",
+    "fps": 30.0,
+    "frames": 1222,
+    "w": 1280,
+    "h": 720,
+    "duration_s": 40.733333333333334,
+    "decodable_first_mid_last": [
+     true,
+     true,
+     true
+    ],
+    "cache_steps": 408,
+    "cache_dt_median": 0.10000038146972656,
+    "cache_last_t": 40.70000076293945,
+    "last_keyframe_index": 1221,
+    "keyframe_index_in_range": true
+   },
+   {
+    "video": "00164",
+    "fps": 30.0,
+    "frames": 540,
+    "w": 1280,
+    "h": 720,
+    "duration_s": 18.0,
+    "decodable_first_mid_last": [
+     true,
+     true,
+     true
+    ],
+    "cache_steps": 180,
+    "cache_dt_median": 0.10000002384185791,
+    "cache_last_t": 17.899999618530273,
+    "last_keyframe_index": 537,
+    "keyframe_index_in_range": true
+   },
+   {
+    "video": "00177",
+    "fps": 30.0,
+    "frames": 1206,
+    "w": 1280,
+    "h": 720,
+    "duration_s": 40.2,
+    "decodable_first_mid_last": [
+     true,
+     true,
+     true
+    ],
+    "cache_steps": 402,
+    "cache_dt_median": 0.10000038146972656,
+    "cache_last_t": 40.099998474121094,
+    "last_keyframe_index": 1203,
+    "keyframe_index_in_range": true
+   },
+   {
+    "video": "00188",
+    "fps": 29.5,
+    "frames": 1177,
+    "w": 1280,
+    "h": 720,
+    "duration_s": 39.898305084745765,
+    "decodable_first_mid_last": [
+     true,
+     true,
+     true
+    ],
+    "cache_steps": 399,
+    "cache_dt_median": 0.10000038146972656,
+    "cache_last_t": 39.79999923706055,
+    "last_keyframe_index": 1174,
+    "keyframe_index_in_range": true
+   },
+   {
+    "video": "00226",
+    "fps": 30.0,
+    "frames": 1219,
+    "w": 1280,
+    "h": 720,
+    "duration_s": 40.63333333333333,
+    "decodable_first_mid_last": [
+     true,
+     true,
+     true
+    ],
+    "cache_steps": 407,
+    "cache_dt_median": 0.10000038146972656,
+    "cache_last_t": 40.599998474121094,
+    "last_keyframe_index": 1218,
+    "keyframe_index_in_range": true
+   },
+   {
+    "video": "00240",
+    "fps": 30.6,
+    "frames": 1230,
+    "w": 1280,
+    "h": 720,
+    "duration_s": 40.19607843137255,
+    "decodable_first_mid_last": [
+     true,
+     true,
+     true
+    ],
+    "cache_steps": 402,
+    "cache_dt_median": 0.10000038146972656,
+    "cache_last_t": 40.099998474121094,
+    "last_keyframe_index": 1227,
+    "keyframe_index_in_range": true
+   },
+   {
+    "video": "00289",
+    "fps": 30.0,
+    "frames": 1207,
+    "w": 1280,
+    "h": 720,
+    "duration_s": 40.233333333333334,
+    "decodable_first_mid_last": [
+     true,
+     true,
+     true
+    ],
+    "cache_steps": 403,
+    "cache_dt_median": 0.10000038146972656,
+    "cache_last_t": 40.20000076293945,
+    "last_keyframe_index": 1206,
+    "keyframe_index_in_range": true
+   },
+   {
+    "video": "00290",
+    "fps": 30.6,
+    "frames": 1229,
+    "w": 1280,
+    "h": 720,
+    "duration_s": 40.16339869281045,
+    "decodable_first_mid_last": [
+     true,
+     true,
+     true
+    ],
+    "cache_steps": 402,
+    "cache_dt_median": 0.10000038146972656,
+    "cache_last_t": 40.099998474121094,
+    "last_keyframe_index": 1227,
+    "keyframe_index_in_range": true
+   },
+   {
+    "video": "00320",
+    "fps": 30.0,
+    "frames": 1191,
+    "w": 1280,
+    "h": 720,
+    "duration_s": 39.7,
+    "decodable_first_mid_last": [
+     true,
+     true,
+     true
+    ],
+    "cache_steps": 397,
+    "cache_dt_median": 0.10000038146972656,
+    "cache_last_t": 39.599998474121094,
+    "last_keyframe_index": 1188,
+    "keyframe_index_in_range": true
+   },
+   {
+    "video": "00348",
+    "fps": 30.5,
+    "frames": 1174,
+    "w": 1280,
+    "h": 720,
+    "duration_s": 38.49180327868852,
+    "decodable_first_mid_last": [
+     true,
+     true,
+     true
+    ],
+    "cache_steps": 385,
+    "cache_dt_median": 0.10000038146972656,
+    "cache_last_t": 38.400001525878906,
+    "last_keyframe_index": 1171,
+    "keyframe_index_in_range": true
+   },
+   {
+    "video": "00394",
+    "fps": 31.0,
+    "frames": 1209,
+    "w": 1280,
+    "h": 720,
+    "duration_s": 39.0,
+    "decodable_first_mid_last": [
+     true,
+     true,
+     true
+    ],
+    "cache_steps": 390,
+    "cache_dt_median": 0.10000038146972656,
+    "cache_last_t": 38.900001525878906,
+    "last_keyframe_index": 1206,
+    "keyframe_index_in_range": true
+   },
+   {
+    "video": "00418",
+    "fps": 30.0,
+    "frames": 1211,
+    "w": 1280,
+    "h": 720,
+    "duration_s": 40.36666666666667,
+    "decodable_first_mid_last": [
+     true,
+     true,
+     true
+    ],
+    "cache_steps": 404,
+    "cache_dt_median": 0.10000038146972656,
+    "cache_last_t": 40.29999923706055,
+    "last_keyframe_index": 1209,
+    "keyframe_index_in_range": true
+   },
+   {
+    "video": "00431",
+    "fps": 30.0,
+    "frames": 1216,
+    "w": 1280,
+    "h": 720,
+    "duration_s": 40.53333333333333,
+    "decodable_first_mid_last": [
+     true,
+     true,
+     true
+    ],
+    "cache_steps": 406,
+    "cache_dt_median": 0.10000038146972656,
+    "cache_last_t": 40.5,
+    "last_keyframe_index": 1215,
+    "keyframe_index_in_range": true
+   },
+   {
+    "video": "00453",
+    "fps": 30.6,
+    "frames": 1277,
+    "w": 1280,
+    "h": 720,
+    "duration_s": 41.73202614379085,
+    "decodable_first_mid_last": [
+     true,
+     true,
+     true
+    ],
+    "cache_steps": 417,
+    "cache_dt_median": 0.10000038146972656,
+    "cache_last_t": 41.599998474121094,
+    "last_keyframe_index": 1273,
+    "keyframe_index_in_range": true
+   },
+   {
+    "video": "00478",
+    "fps": 30.6,
+    "frames": 1242,
+    "w": 1280,
+    "h": 720,
+    "duration_s": 40.588235294117645,
+    "decodable_first_mid_last": [
+     true,
+     true,
+     true
+    ],
+    "cache_steps": 406,
+    "cache_dt_median": 0.10000038146972656,
+    "cache_last_t": 40.5,
+    "last_keyframe_index": 1239,
+    "keyframe_index_in_range": true
+   },
+   {
+    "video": "00529",
+    "fps": 30.5,
+    "frames": 1246,
+    "w": 1280,
+    "h": 720,
+    "duration_s": 40.85245901639344,
+    "decodable_first_mid_last": [
+     true,
+     true,
+     true
+    ],
+    "cache_steps": 409,
+    "cache_dt_median": 0.10000038146972656,
+    "cache_last_t": 40.79999923706055,
+    "last_keyframe_index": 1244,
+    "keyframe_index_in_range": true
+   },
+   {
+    "video": "00550",
+    "fps": 30.0,
+    "frames": 1211,
+    "w": 1280,
+    "h": 720,
+    "duration_s": 40.36666666666667,
+    "decodable_first_mid_last": [
+     true,
+     true,
+     true
+    ],
+    "cache_steps": 404,
+    "cache_dt_median": 0.10000038146972656,
+    "cache_last_t": 40.29999923706055,
+    "last_keyframe_index": 1209,
+    "keyframe_index_in_range": true
+   },
+   {
+    "video": "00605",
+    "fps": 30.6,
+    "frames": 1225,
+    "w": 1280,
+    "h": 720,
+    "duration_s": 40.03267973856209,
+    "decodable_first_mid_last": [
+     true,
+     true,
+     true
+    ],
+    "cache_steps": 401,
+    "cache_dt_median": 0.10000038146972656,
+    "cache_last_t": 40.0,
+    "last_keyframe_index": 1224,
+    "keyframe_index_in_range": true
+   },
+   {
+    "video": "00607",
+    "fps": 29.3,
+    "frames": 1172,
+    "w": 1280,
+    "h": 720,
+    "duration_s": 40.0,
+    "decodable_first_mid_last": [
+     true,
+     true,
+     true
+    ],
+    "cache_steps": 400,
+    "cache_dt_median": 0.10000038146972656,
+    "cache_last_t": 39.900001525878906,
+    "last_keyframe_index": 1169,
+    "keyframe_index_in_range": true
+   },
+   {
+    "video": "00658",
+    "fps": 29.9,
+    "frames": 1214,
+    "w": 1280,
+    "h": 720,
+    "duration_s": 40.602006688963215,
+    "decodable_first_mid_last": [
+     true,
+     true,
+     true
+    ],
+    "cache_steps": 406,
+    "cache_dt_median": 0.10000038146972656,
+    "cache_last_t": 40.5,
+    "last_keyframe_index": 1211,
+    "keyframe_index_in_range": true
+   },
+   {
+    "video": "00698",
+    "fps": 30.0,
+    "frames": 1193,
+    "w": 1280,
+    "h": 720,
+    "duration_s": 39.766666666666666,
+    "decodable_first_mid_last": [
+     true,
+     true,
+     true
+    ],
+    "cache_steps": 398,
+    "cache_dt_median": 0.10000038146972656,
+    "cache_last_t": 39.70000076293945,
+    "last_keyframe_index": 1191,
+    "keyframe_index_in_range": true
+   },
+   {
+    "video": "00719",
+    "fps": 30.0,
+    "frames": 1224,
+    "w": 1280,
+    "h": 720,
+    "duration_s": 40.8,
+    "decodable_first_mid_last": [
+     true,
+     true,
+     true
+    ],
+    "cache_steps": 408,
+    "cache_dt_median": 0.10000038146972656,
+    "cache_last_t": 40.70000076293945,
+    "last_keyframe_index": 1221,
+    "keyframe_index_in_range": true
+   },
+   {
+    "video": "00795",
+    "fps": 30.6,
+    "frames": 1249,
+    "w": 1280,
+    "h": 720,
+    "duration_s": 40.81699346405229,
+    "decodable_first_mid_last": [
+     true,
+     true,
+     true
+    ],
+    "cache_steps": 408,
+    "cache_dt_median": 0.10000038146972656,
+    "cache_last_t": 40.70000076293945,
+    "last_keyframe_index": 1245,
+    "keyframe_index_in_range": true
+   },
+   {
+    "video": "00856",
+    "fps": 30.0,
+    "frames": 540,
+    "w": 1280,
+    "h": 720,
+    "duration_s": 18.0,
+    "decodable_first_mid_last": [
+     true,
+     true,
+     true
+    ],
+    "cache_steps": 180,
+    "cache_dt_median": 0.10000002384185791,
+    "cache_last_t": 17.899999618530273,
+    "last_keyframe_index": 537,
+    "keyframe_index_in_range": true
+   },
+   {
+    "video": "00897",
+    "fps": 30.0,
+    "frames": 1206,
+    "w": 1280,
+    "h": 720,
+    "duration_s": 40.2,
+    "decodable_first_mid_last": [
+     true,
+     true,
+     true
+    ],
+    "cache_steps": 402,
+    "cache_dt_median": 0.10000038146972656,
+    "cache_last_t": 40.099998474121094,
+    "last_keyframe_index": 1203,
+    "keyframe_index_in_range": true
+   },
+   {
+    "video": "00904",
+    "fps": 30.6,
+    "frames": 1234,
+    "w": 1280,
+    "h": 720,
+    "duration_s": 40.326797385620914,
+    "decodable_first_mid_last": [
+     true,
+     true,
+     true
+    ],
+    "cache_steps": 403,
+    "cache_dt_median": 0.10000038146972656,
+    "cache_last_t": 40.20000076293945,
+    "last_keyframe_index": 1230,
+    "keyframe_index_in_range": true
+   },
+   {
+    "video": "00935",
+    "fps": 29.3,
+    "frames": 1177,
+    "w": 1280,
+    "h": 720,
+    "duration_s": 40.17064846416382,
+    "decodable_first_mid_last": [
+     true,
+     true,
+     true
+    ],
+    "cache_steps": 402,
+    "cache_dt_median": 0.10000038146972656,
+    "cache_last_t": 40.099998474121094,
+    "last_keyframe_index": 1175,
+    "keyframe_index_in_range": true
+   },
+   {
+    "video": "00982",
+    "fps": 30.6,
+    "frames": 1236,
+    "w": 1280,
+    "h": 720,
+    "duration_s": 40.3921568627451,
+    "decodable_first_mid_last": [
+     true,
+     true,
+     true
+    ],
+    "cache_steps": 404,
+    "cache_dt_median": 0.10000038146972656,
+    "cache_last_t": 40.29999923706055,
+    "last_keyframe_index": 1233,
+    "keyframe_index_in_range": true
+   },
+   {
+    "video": "00985",
+    "fps": 30.0,
+    "frames": 1205,
+    "w": 1280,
+    "h": 720,
+    "duration_s": 40.166666666666664,
+    "decodable_first_mid_last": [
+     true,
+     true,
+     true
+    ],
+    "cache_steps": 402,
+    "cache_dt_median": 0.10000038146972656,
+    "cache_last_t": 40.099998474121094,
+    "last_keyframe_index": 1203,
+    "keyframe_index_in_range": true
+   },
+   {
+    "video": "01003",
+    "fps": 30.6,
+    "frames": 1217,
+    "w": 1280,
+    "h": 720,
+    "duration_s": 39.77124183006536,
+    "decodable_first_mid_last": [
+     true,
+     true,
+     true
+    ],
+    "cache_steps": 398,
+    "cache_dt_median": 0.10000038146972656,
+    "cache_last_t": 39.70000076293945,
+    "last_keyframe_index": 1215,
+    "keyframe_index_in_range": true
+   },
+   {
+    "video": "01041",
+    "fps": 30.0,
+    "frames": 1183,
+    "w": 1280,
+    "h": 720,
+    "duration_s": 39.43333333333333,
+    "decodable_first_mid_last": [
+     true,
+     true,
+     true
+    ],
+    "cache_steps": 395,
+    "cache_dt_median": 0.10000038146972656,
+    "cache_last_t": 39.400001525878906,
+    "last_keyframe_index": 1182,
+    "keyframe_index_in_range": true
+   },
+   {
+    "video": "01078",
+    "fps": 30.0,
+    "frames": 1202,
+    "w": 1280,
+    "h": 720,
+    "duration_s": 40.06666666666667,
+    "decodable_first_mid_last": [
+     true,
+     true,
+     true
+    ],
+    "cache_steps": 401,
+    "cache_dt_median": 0.10000038146972656,
+    "cache_last_t": 40.0,
+    "last_keyframe_index": 1200,
+    "keyframe_index_in_range": true
+   },
+   {
+    "video": "01095",
+    "fps": 30.0,
+    "frames": 1155,
+    "w": 1280,
+    "h": 720,
+    "duration_s": 38.5,
+    "decodable_first_mid_last": [
+     true,
+     true,
+     true
+    ],
+    "cache_steps": 385,
+    "cache_dt_median": 0.10000038146972656,
+    "cache_last_t": 38.400001525878906,
+    "last_keyframe_index": 1152,
+    "keyframe_index_in_range": true
+   },
+   {
+    "video": "01098",
+    "fps": 30.0,
+    "frames": 540,
+    "w": 1280,
+    "h": 720,
+    "duration_s": 18.0,
+    "decodable_first_mid_last": [
+     true,
+     true,
+     true
+    ],
+    "cache_steps": 180,
+    "cache_dt_median": 0.10000002384185791,
+    "cache_last_t": 17.899999618530273,
+    "last_keyframe_index": 537,
+    "keyframe_index_in_range": true
+   },
+   {
+    "video": "01173",
+    "fps": 30.0,
+    "frames": 1216,
+    "w": 1280,
+    "h": 720,
+    "duration_s": 40.53333333333333,
+    "decodable_first_mid_last": [
+     true,
+     true,
+     true
+    ],
+    "cache_steps": 406,
+    "cache_dt_median": 0.10000038146972656,
+    "cache_last_t": 40.5,
+    "last_keyframe_index": 1215,
+    "keyframe_index_in_range": true
+   },
+   {
+    "video": "01255",
+    "fps": 29.4,
+    "frames": 1133,
+    "w": 1280,
+    "h": 720,
+    "duration_s": 38.53741496598639,
+    "decodable_first_mid_last": [
+     true,
+     true,
+     true
+    ],
+    "cache_steps": 386,
+    "cache_dt_median": 0.10000038146972656,
+    "cache_last_t": 38.5,
+    "last_keyframe_index": 1132,
+    "keyframe_index_in_range": true
+   },
+   {
+    "video": "01263",
+    "fps": 30.0,
+    "frames": 1207,
+    "w": 1280,
+    "h": 720,
+    "duration_s": 40.233333333333334,
+    "decodable_first_mid_last": [
+     true,
+     true,
+     true
+    ],
+    "cache_steps": 403,
+    "cache_dt_median": 0.10000038146972656,
+    "cache_last_t": 40.20000076293945,
+    "last_keyframe_index": 1206,
+    "keyframe_index_in_range": true
+   },
+   {
+    "video": "01365",
+    "fps": 30.5,
+    "frames": 1228,
+    "w": 1280,
+    "h": 720,
+    "duration_s": 40.26229508196721,
+    "decodable_first_mid_last": [
+     true,
+     true,
+     true
+    ],
+    "cache_steps": 403,
+    "cache_dt_median": 0.10000038146972656,
+    "cache_last_t": 40.20000076293945,
+    "last_keyframe_index": 1226,
+    "keyframe_index_in_range": true
+   },
+   {
+    "video": "01440",
+    "fps": 30.0,
+    "frames": 540,
+    "w": 1280,
+    "h": 720,
+    "duration_s": 18.0,
+    "decodable_first_mid_last": [
+     true,
+     true,
+     true
+    ],
+    "cache_steps": 180,
+    "cache_dt_median": 0.10000002384185791,
+    "cache_last_t": 17.899999618530273,
+    "last_keyframe_index": 537,
+    "keyframe_index_in_range": true
+   },
+   {
+    "video": "01462",
+    "fps": 30.0,
+    "frames": 1200,
+    "w": 1280,
+    "h": 720,
+    "duration_s": 40.0,
+    "decodable_first_mid_last": [
+     true,
+     true,
+     true
+    ],
+    "cache_steps": 400,
+    "cache_dt_median": 0.10000038146972656,
+    "cache_last_t": 39.900001525878906,
+    "last_keyframe_index": 1197,
+    "keyframe_index_in_range": true
+   },
+   {
+    "video": "01484",
+    "fps": 29.2,
+    "frames": 1066,
+    "w": 1280,
+    "h": 720,
+    "duration_s": 36.50684931506849,
+    "decodable_first_mid_last": [
+     true,
+     true,
+     true
+    ],
+    "cache_steps": 365,
+    "cache_dt_median": 0.10000038146972656,
+    "cache_last_t": 36.400001525878906,
+    "last_keyframe_index": 1063,
+    "keyframe_index_in_range": true
+   },
+   {
+    "video": "01496",
+    "fps": 30.0,
+    "frames": 1211,
+    "w": 1280,
+    "h": 720,
+    "duration_s": 40.36666666666667,
+    "decodable_first_mid_last": [
+     true,
+     true,
+     true
+    ],
+    "cache_steps": 404,
+    "cache_dt_median": 0.10000038146972656,
+    "cache_last_t": 40.29999923706055,
+    "last_keyframe_index": 1209,
+    "keyframe_index_in_range": true
+   },
+   {
+    "video": "01534",
+    "fps": 30.5,
+    "frames": 1218,
+    "w": 1280,
+    "h": 720,
+    "duration_s": 39.9344262295082,
+    "decodable_first_mid_last": [
+     true,
+     true,
+     true
+    ],
+    "cache_steps": 400,
+    "cache_dt_median": 0.10000038146972656,
+    "cache_last_t": 39.900001525878906,
+    "last_keyframe_index": 1217,
+    "keyframe_index_in_range": true
+   },
+   {
+    "video": "01537",
+    "fps": 30.0,
+    "frames": 1219,
+    "w": 1280,
+    "h": 720,
+    "duration_s": 40.63333333333333,
+    "decodable_first_mid_last": [
+     true,
+     true,
+     true
+    ],
+    "cache_steps": 407,
+    "cache_dt_median": 0.10000038146972656,
+    "cache_last_t": 40.599998474121094,
+    "last_keyframe_index": 1218,
+    "keyframe_index_in_range": true
+   },
+   {
+    "video": "01545",
+    "fps": 30.0,
+    "frames": 1185,
+    "w": 1280,
+    "h": 720,
+    "duration_s": 39.5,
+    "decodable_first_mid_last": [
+     true,
+     true,
+     true
+    ],
+    "cache_steps": 395,
+    "cache_dt_median": 0.10000038146972656,
+    "cache_last_t": 39.400001525878906,
+    "last_keyframe_index": 1182,
+    "keyframe_index_in_range": true
+   },
+   {
+    "video": "01577",
+    "fps": 29.9,
+    "frames": 1225,
+    "w": 1280,
+    "h": 720,
+    "duration_s": 40.96989966555184,
+    "decodable_first_mid_last": [
+     true,
+     true,
+     true
+    ],
+    "cache_steps": 410,
+    "cache_dt_median": 0.10000038146972656,
+    "cache_last_t": 40.900001525878906,
+    "last_keyframe_index": 1223,
+    "keyframe_index_in_range": true
+   },
+   {
+    "video": "01578",
+    "fps": 30.0,
+    "frames": 570,
+    "w": 1280,
+    "h": 720,
+    "duration_s": 19.0,
+    "decodable_first_mid_last": [
+     true,
+     true,
+     true
+    ],
+    "cache_steps": 190,
+    "cache_dt_median": 0.10000002384185791,
+    "cache_last_t": 18.899999618530273,
+    "last_keyframe_index": 567,
+    "keyframe_index_in_range": true
+   },
+   {
+    "video": "01600",
+    "fps": 29.9,
+    "frames": 1199,
+    "w": 1280,
+    "h": 720,
+    "duration_s": 40.10033444816054,
+    "decodable_first_mid_last": [
+     true,
+     true,
+     true
+    ],
+    "cache_steps": 401,
+    "cache_dt_median": 0.10000038146972656,
+    "cache_last_t": 40.0,
+    "last_keyframe_index": 1196,
+    "keyframe_index_in_range": true
+   },
+   {
+    "video": "01606",
+    "fps": 30.0,
+    "frames": 540,
+    "w": 1280,
+    "h": 720,
+    "duration_s": 18.0,
+    "decodable_first_mid_last": [
+     true,
+     true,
+     true
+    ],
+    "cache_steps": 180,
+    "cache_dt_median": 0.10000002384185791,
+    "cache_last_t": 17.899999618530273,
+    "last_keyframe_index": 537,
+    "keyframe_index_in_range": true
+   },
+   {
+    "video": "01736",
+    "fps": 30.6,
+    "frames": 1225,
+    "w": 1280,
+    "h": 720,
+    "duration_s": 40.03267973856209,
+    "decodable_first_mid_last": [
+     true,
+     true,
+     true
+    ],
+    "cache_steps": 401,
+    "cache_dt_median": 0.10000038146972656,
+    "cache_last_t": 40.0,
+    "last_keyframe_index": 1224,
+    "keyframe_index_in_range": true
+   },
+   {
+    "video": "01756",
+    "fps": 30.0,
+    "frames": 1148,
+    "w": 1280,
+    "h": 720,
+    "duration_s": 38.266666666666666,
+    "decodable_first_mid_last": [
+     true,
+     true,
+     true
+    ],
+    "cache_steps": 383,
+    "cache_dt_median": 0.10000038146972656,
+    "cache_last_t": 38.20000076293945,
+    "last_keyframe_index": 1146,
+    "keyframe_index_in_range": true
+   },
+   {
+    "video": "01816",
+    "fps": 30.0,
+    "frames": 1240,
+    "w": 1280,
+    "h": 720,
+    "duration_s": 41.333333333333336,
+    "decodable_first_mid_last": [
+     true,
+     true,
+     true
+    ],
+    "cache_steps": 414,
+    "cache_dt_median": 0.10000038146972656,
+    "cache_last_t": 41.29999923706055,
+    "last_keyframe_index": 1239,
+    "keyframe_index_in_range": true
+   },
+   {
+    "video": "01819",
+    "fps": 30.0,
+    "frames": 1201,
+    "w": 1280,
+    "h": 720,
+    "duration_s": 40.03333333333333,
+    "decodable_first_mid_last": [
+     true,
+     true,
+     true
+    ],
+    "cache_steps": 401,
+    "cache_dt_median": 0.10000038146972656,
+    "cache_last_t": 40.0,
+    "last_keyframe_index": 1200,
+    "keyframe_index_in_range": true
+   },
+   {
+    "video": "01823",
+    "fps": 30.6,
+    "frames": 1230,
+    "w": 1280,
+    "h": 720,
+    "duration_s": 40.19607843137255,
+    "decodable_first_mid_last": [
+     true,
+     true,
+     true
+    ],
+    "cache_steps": 402,
+    "cache_dt_median": 0.10000038146972656,
+    "cache_last_t": 40.099998474121094,
+    "last_keyframe_index": 1227,
+    "keyframe_index_in_range": true
+   },
+   {
+    "video": "01918",
+    "fps": 30.0,
+    "frames": 1207,
+    "w": 1280,
+    "h": 720,
+    "duration_s": 40.233333333333334,
+    "decodable_first_mid_last": [
+     true,
+     true,
+     true
+    ],
+    "cache_steps": 403,
+    "cache_dt_median": 0.10000038146972656,
+    "cache_last_t": 40.20000076293945,
+    "last_keyframe_index": 1206,
+    "keyframe_index_in_range": true
+   },
+   {
+    "video": "01933",
+    "fps": 29.8,
+    "frames": 1226,
+    "w": 1280,
+    "h": 720,
+    "duration_s": 41.14093959731544,
+    "decodable_first_mid_last": [
+     true,
+     true,
+     true
+    ],
+    "cache_steps": 412,
+    "cache_dt_median": 0.10000038146972656,
+    "cache_last_t": 41.099998474121094,
+    "last_keyframe_index": 1225,
+    "keyframe_index_in_range": true
+   },
+   {
+    "video": "01959",
+    "fps": 30.0,
+    "frames": 1208,
+    "w": 1280,
+    "h": 720,
+    "duration_s": 40.266666666666666,
+    "decodable_first_mid_last": [
+     true,
+     true,
+     true
+    ],
+    "cache_steps": 403,
+    "cache_dt_median": 0.10000038146972656,
+    "cache_last_t": 40.20000076293945,
+    "last_keyframe_index": 1206,
+    "keyframe_index_in_range": true
+   },
+   {
+    "video": "02012",
+    "fps": 30.6,
+    "frames": 1229,
+    "w": 1280,
+    "h": 720,
+    "duration_s": 40.16339869281045,
+    "decodable_first_mid_last": [
+     true,
+     true,
+     true
+    ],
+    "cache_steps": 402,
+    "cache_dt_median": 0.10000038146972656,
+    "cache_last_t": 40.099998474121094,
+    "last_keyframe_index": 1227,
+    "keyframe_index_in_range": true
+   }
+  ]
+ },
+ "keyframes": {
+  "grid_hz": 10.0,
+  "total_dev": 481379,
+  "status_counts": {
+   "no_window": 12760,
+   "unknown_pre_alert": 105927,
+   "labeled_risk": 10219,
+   "unknown_post_event": 123043,
+   "confirmed_normal_clip": 229430
+  },
+  "status_share": {
+   "no_window": 0.02650718041293866,
+   "unknown_pre_alert": 0.22004906736687724,
+   "labeled_risk": 0.02122859534794829,
+   "unknown_post_event": 0.2556052507483708,
+   "confirmed_normal_clip": 0.476609906123865
+  },
+  "by_clip_label": {
+   "0": {
+    "no_window": 6380,
+    "confirmed_normal_clip": 229430
+   },
+   "1": {
+    "no_window": 6380,
+    "unknown_pre_alert": 105927,
+    "labeled_risk": 10219,
+    "unknown_post_event": 123043
+   }
+  },
+  "labeled_risk_L7_count": 10955,
+  "definitions": {
+   "labeled_risk": "event video, t in [time_of_alert, time_of_event] (Nexar's annotated anticipation interval)",
+   "labeled_risk_L7": "event video, t in [time_of_event - 2.0, time_of_event - 0.3] (v3 training-positive rule; overlaps labeled_risk)",
+   "confirmed_normal_clip": "keyframe of a video whose clip-level human label is 'no collision / near-miss' (confirmed at CLIP level, not per frame)",
+   "unknown_pre_alert": "event video, t < time_of_alert: NOT labeled; must not be assumed normal",
+   "unknown_post_event": "event video, t > time_of_event: aftermath; NOT labeled",
+   "no_window": "t < 1.0 s: no complete 1 s model window (cannot be scored)"
+  }
+ },
+ "cache_fields": {
+  "times": [
+   401
+  ],
+  "motion": [
+   401,
+   28
+  ],
+  "diff": [
+   401,
+   20
+  ],
+  "ego": [
+   401,
+   30
+  ],
+  "tracks_columns": "[step, track_id, cls, conf, x1, y1, x2, y2]",
+  "tracks_rows_example": 1045,
+  "visual_cnn": [
+   401,
+   0
+  ]
+ },
+ "difficulty_proxies": {
+  "night_low_light": "clip metadata light_conditions (Dark/Twilight) + per-step brightness channel of the cache (pixel)",
+  "rain_fog_glare": "clip metadata weather (Rain/Snow/Fog); glare: saturated-pixel share needs frame decode (not cached)",
+  "motion_blur": "NOT cached: Laplacian variance needs frame decode (cheap, deterministic, label-free); frame-difference channel as weak proxy",
+  "occlusion": "scene-graph OCCLUDING edges per step (v4 precomputed channels) + box overlap from tracks",
+  "small_objects": "min / median normalised box area of tracks at the step (cache tracks)",
+  "dense_traffic": "number of tracked road users at the step (cache tracks)",
+  "complex_interaction": "number of interaction relations (CUTTING_IN, CROSSING, INTERACTING_WITH, POTENTIAL_CONFLICT) at the step (SG channels)",
+  "rare_scenario": "inverse frequency of the clip's light x weather x scene combination + rare-rule firing (R01/R04/R05)",
+  "model_disagreement": "std / mutual information between ensemble members of the CURRENT research model (never the frozen v3: it was trained on all dev labels)"
+ }
+}
