@@ -6,15 +6,18 @@
  "amendments": {
   "A1": {
    "topic": "stage-0 training draw",
-   "status": "PENDING_APPROVAL",
-   "approved_option": null,
+   "status": "APPROVED",
+   "approved_option": "spacing_only",
    "problem": "lock \u00a75 asks for 1600 track-S frames of one fold-0 half drawn 'under the sampling rules of \u00a72'. The draw is a single batch, so the batch cap (4 per video) and the total cap (8 per video) allow only 364 (half A) / 357 (half B) frames (dry run, no training). The locked number 1600 is not reachable.",
    "options": {
     "spacing_only": "keep the 1.0 s spacing, do not apply the batch / total caps to this single random reference draw -> 1600 frames (dry run: 68 / 70 positives). The caps exist to limit redundancy across active-learning batches, not for a random reference sample.",
     "locked_rules": "apply all \u00a72 rules -> about 360 frames (exhausted; dry run: 108 / 101 positives); the locked 1600 is abandoned"
    },
    "recommended": "spacing_only",
-   "impact": "only the stage-0 reference model; the main experiment is not affected (per-batch capacity 4 x 1020 videos = 4080 >= every batch)"
+   "impact": "only the stage-0 reference model; the main experiment is not affected (per-batch capacity 4 x 1020 videos = 4080 >= every batch)",
+   "approved_by": "project owner (interactive approval in the working session)",
+   "approved_at": "2026-11-29T13:11:36",
+   "approved_before_stage0_run": true
   },
   "A2": {
    "topic": "stage-0 consistency between the two directions",
@@ -45,6 +48,12 @@
    "status": "ADOPTED",
    "rule": "code hashes in the lock file describe the code at lock time; every run records the hashes of the code it used (run manifest); a resume with different code / lock / amendments / stage-0 artefact is refused",
    "impact": "none on results"
+  },
+  "A7": {
+   "topic": "documentation correction: U-H vs U-MG",
+   "status": "CLARIFICATION (no change to any definition or code)",
+   "text": "U-H and U-MG are rank-identical only where 1e-6 <= pbar <= 1-1e-6. The locked U-H clips p to [1e-6, 1-1e-6], so all pbar below 1e-6 (or above 1-1e-6) tie in U-H while U-MG still orders them; stage 0 therefore shows slightly different AUROCs (pooled score 0.8058 vs 0.8073). Both are in the tie set, so the registered rule is unaffected.",
+   "found": "stage-0 run 2026-11-29, after the decision was computed"
   }
  }
 }

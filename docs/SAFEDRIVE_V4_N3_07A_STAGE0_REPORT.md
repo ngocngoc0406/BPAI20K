@@ -2,7 +2,7 @@
 
 **Ngày:** 2026-11-29.
 **Mã:** `safedrive_v4/n3_07a/stage0.py`.
-**Trạng thái: ĐÃ CÀI ĐẶT VÀ KIỂM THỬ, CHƯA CHẠY.** Giai đoạn 0 chờ phê duyệt sửa đổi A1.
+**Trạng thái: ĐÃ CHẠY (2026-11-29, một lần) → `SELECTED`, chỉ số chính = U-H.** A1 được phê duyệt: `spacing_only`.
 
 ## 1. Quy trình (protocol lock §5 + sửa đổi A2, A3)
 - **Chỉ dùng fold 0.**
@@ -57,9 +57,44 @@ Thí nghiệm chính **không** bị ảnh hưởng: mỗi lô có sức chứa 
 | Từ chối chạy khi A1 chưa được phê duyệt | `test_stage0_refuses_without_approval` |
 | Chỉ dùng fold 0; tách đôi tất định, rời nhau; video fold 1 bị từ chối; lưu kết quả cả hai chiều; tái lập (hai lần chạy cho JSON giống hệt) | `test_stage0_fold0_only_deterministic_and_complete` (tập con nhỏ, n_train 120) |
 
-## 4. Kết quả
-**Chưa có.** Giai đoạn 0 sẽ chạy ngay sau khi A1 được phê duyệt. Lệnh chạy:
-```
-python -m safedrive_v4.n3_07a.stage0
-```
-Thời gian dự kiến khoảng 5–10 phút.
+## 4. Kết quả (`experiments/v4/n3_07a_stage0.json`, log `n3_07a_stage0.log`, 1 phút 51 giây)
+**Phê duyệt.** A1 = `spacing_only`, được chủ dự án duyệt ngày 2026-11-29 13:11, **trước** khi chạy.
+
+**Chỉ fold 0.** `folds_loaded = [0]`.
+
+| Chiều | Video huấn luyện / chấm | Khung huấn luyện (dương) | τ | Khung được chấm (dương) | Mô hình suy biến / rút lại |
+|---|---|---|---|---|---|
+| A → B | 128 / 128 | 1.600 (68), không cạn | 0.0128 | 4.703 (198) | không / 0 |
+| B → A | 128 / 128 | 1.600 (70), không cạn | 0.0082 | 4.954 (208) | không / 0 |
+
+**AUROC gộp** (CI 95 % bootstrap theo video), và AUPRC:
+
+| Chỉ số | AUROC e₀.₅ | AUROC e_τ | **Điểm** (trung bình) | AUPRC e₀.₅ / e_τ |
+|---|---|---|---|---|
+| U-H | 0.773 [0.733, 0.811] | 0.838 [0.806, 0.868] | **0.806** | 0.142 / 0.401 |
+| U-MI | 0.757 [0.717, 0.795] | 0.826 [0.794, 0.858] | 0.792 | 0.133 / 0.395 |
+| U-SD | 0.770 [0.730, 0.808] | 0.836 [0.803, 0.866] | 0.803 | 0.138 / 0.401 |
+| U-MG | 0.775 [0.735, 0.813] | 0.840 [0.808, 0.870] | **0.807** (cao nhất) | 0.142 / 0.402 |
+| U-MGop | 0.583 [0.524, 0.640] | 0.540 [0.484, 0.596] | 0.561 | 0.072 / 0.151 |
+| U-TV | 0.766 [0.723, 0.804] | 0.829 [0.797, 0.860] | 0.797 | 0.141 / 0.326 |
+
+Tỉ lệ lỗi: e₀.₅ 4.2 %, e_τ 5.6 %.
+
+**Quyết định.**
+- Điểm cao nhất là U-MG, 0.8073.
+- Tập hoà (cách mức cao nhất < 0.01) = {U-H, U-SD, U-MG, U-TV}.
+- Theo thứ tự đã đăng ký → **U-H**.
+- **Nhất quán:** U-H nằm trong tập hoà của cả hai chiều. A → B: {U-H, U-SD, U-MG}. B → A: {U-H, U-SD, U-MG, U-TV}.
+- Trạng thái `SELECTED`.
+
+**Cách đọc (mô tả, không phải kết quả của E9):**
+- Các chỉ số dựa trên p̄ (U-H, U-MG) và bất đồng giữa thành viên (U-SD) gần như ngang nhau.
+- U-MGop rất yếu, vì τ ≈ 0.01: dự đoán trong mẫu trên các khung âm rất nhỏ.
+- Như đã ghi trong bản khoá, e₀.₅ có liên hệ cơ học với U-H / U-MG.
+
+**Đính chính (A7).**
+- U-H và U-MG chỉ có thứ hạng giống hệt khi 1e-6 ≤ p̄ ≤ 1 − 1e-6. U-H kẹp p, nên các p̄ < 1e-6 bị hoà với nhau, trong khi U-MG vẫn
+  phân biệt được chúng.
+- Vì vậy AUROC của hai chỉ số lệch nhau 0.0015.
+- Quy tắc chọn không bị ảnh hưởng.
+- Không đổi định nghĩa, không đổi mã.
