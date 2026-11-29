@@ -1,0 +1,257 @@
+{
+ "run": "experiments\\v4\\annotation_e5_v3sampler_20261129_094015",
+ "config": {
+  "argv": [
+   "d:\\SanphambpAI\\safedrive_v4\\evaluation\\annotation_e5.py",
+   "--seeds",
+   "5",
+   "--sampler",
+   "v3",
+   "--strategies",
+   "random,uncertainty",
+   "--out",
+   "experiments/v4/annotation_e5_v3sampler_20261129_094015"
+  ],
+  "sampler": "v3",
+  "seeds": 5,
+  "seed_size": 40,
+  "batch": 40,
+  "budget": 360,
+  "budgets": [
+   40,
+   80,
+   120,
+   160,
+   200,
+   240,
+   280,
+   320,
+   360
+  ],
+  "strategies": [
+   "random",
+   "uncertainty"
+  ],
+  "pool_videos": 1020,
+  "pool_positives": 510,
+  "eval_videos": 256,
+  "eval_windows": 768,
+  "eval_positive_windows": 384,
+  "held_out_videos_excluded": 224,
+  "labels": "L7 dense negatives (40/video)",
+  "groups": [
+   "motion",
+   "diff",
+   "rel_none"
+  ],
+  "model": {
+   "kind": "lgbm",
+   "members": 3,
+   "params": {
+    "n_estimators": 400,
+    "num_leaves": 15,
+    "learning_rate": 0.05,
+    "subsample": 0.8,
+    "subsample_freq": 1,
+    "colsample_bytree": 0.5,
+    "min_child_samples": 20
+   }
+  },
+  "train_draws": 3,
+  "uncertainty_stride_steps": 10,
+  "eval_horizons_s": [
+   0.5,
+   1.0,
+   1.5
+  ],
+  "git_commit": "07bd8cb4eb55fd33bf1720e7249f830d27487d14",
+  "started": "2026-11-29T10:21:27",
+  "pool_hash": "6ccb8b85a68ac3b1",
+  "eval_hash": "7f9538bf16368cb7"
+ },
+ "strategies": {
+  "random": {
+   "final_map": {
+    "per_seed": [
+     0.5621794852438811,
+     0.5731237791785865,
+     0.5374302872462753,
+     0.5469059622869046,
+     0.5343165682839025
+    ],
+    "mean": 0.55079121644791,
+    "sd": 0.016533750976740192
+   },
+   "auc_map": {
+    "per_seed": [
+     0.49908508184409806,
+     0.5085710839709794,
+     0.5280830028127499,
+     0.5129367016374933,
+     0.49313835992114274
+    ],
+    "mean": 0.5083628460372926,
+    "sd": 0.01348805014876585
+   },
+   "map_by_budget_mean": [
+    0.4506911764399857,
+    0.4531997057259593,
+    0.48301514891055797,
+    0.49443592524386937,
+    0.5285232954347742,
+    0.5304397747237231,
+    0.5347259279611514,
+    0.5418217938543581,
+    0.55079121644791
+   ],
+   "map_by_budget_sd": [
+    0.02815991289078975,
+    0.0354691559296133,
+    0.028892517101340005,
+    0.02134694742041079,
+    0.031243679377572414,
+    0.03159272438239806,
+    0.015310013555826356,
+    0.03303805600927822,
+    0.016533750976740192
+   ],
+   "final_positive_share_mean": 0.49777777777777776,
+   "final_positives_mean": 179.2,
+   "final_condition_combos_mean": 28.4,
+   "final_video_seconds_mean": 13583.739971542358,
+   "final_train_windows_mean": 25996.8,
+   "selection_scoring_seconds_total_per_seed": 0.0018360399873927236,
+   "strategy_wall_seconds_per_seed": 99.6924220400164,
+   "light_share": {
+    "Normal": 0.899,
+    "Twilight": 0.059,
+    "Dark": 0.031,
+    "Bright": 0.011
+   },
+   "weather_share": {
+    "Cloudy": 0.333,
+    "Clear": 0.614,
+    "Rain": 0.052,
+    "Snow": 0.001,
+    "nan": 0.001
+   }
+  },
+  "uncertainty": {
+   "final_map": {
+    "per_seed": [
+     0.5236453346530286,
+     0.5520864928918416,
+     0.5509962717112983,
+     0.5321073409564284,
+     0.5163250327972585
+    ],
+    "mean": 0.5350320946019711,
+    "sd": 0.01607695632881732
+   },
+   "auc_map": {
+    "per_seed": [
+     0.46743680459247905,
+     0.49243782924668844,
+     0.5051903590682695,
+     0.4669838924057944,
+     0.4893370728075858
+    ],
+    "mean": 0.48427719162416344,
+    "sd": 0.016674949848310684
+   },
+   "map_by_budget_mean": [
+    0.4506911764399857,
+    0.456426932316507,
+    0.4676535698469926,
+    0.46522105755130544,
+    0.4638070991966855,
+    0.49145444945481004,
+    0.5183836866128787,
+    0.5184091024931501,
+    0.5350320946019711
+   ],
+   "map_by_budget_sd": [
+    0.02815991289078975,
+    0.04652755536113111,
+    0.06077102855399251,
+    0.040947718059720625,
+    0.03304085181841414,
+    0.021526575491379627,
+    0.0190992433309625,
+    0.02532019375532457,
+    0.01607695632881732
+   ],
+   "final_positive_share_mean": 0.6399999999999999,
+   "final_positives_mean": 230.4,
+   "final_condition_combos_mean": 25.2,
+   "final_video_seconds_mean": 14206.919958877563,
+   "final_train_windows_mean": 21081.6,
+   "selection_scoring_seconds_total_per_seed": 41.31536171988118,
+   "strategy_wall_seconds_per_seed": 122.38813452001196,
+   "light_share": {
+    "Normal": 0.931,
+    "Twilight": 0.05,
+    "Dark": 0.011,
+    "Bright": 0.008
+   },
+   "weather_share": {
+    "Cloudy": 0.341,
+    "Clear": 0.566,
+    "Rain": 0.091,
+    "nan": 0.003
+   },
+   "paired_final_map_diff_vs_random": {
+    "per_seed": [
+     -0.03853415059085241,
+     -0.02103728628674484,
+     0.013565984465022995,
+     -0.014798621330476158,
+     -0.017991535486644006
+    ],
+    "mean": -0.015759121845938882,
+    "sd": 0.01879114848970422,
+    "t95_ci": [
+     -0.03909141441050569,
+     0.007573170718627929
+    ],
+    "seeds_positive": 1,
+    "sign_flip_p_two_sided": 0.125
+   },
+   "paired_auc_diff_vs_random": {
+    "per_seed": [
+     -0.031648277251619006,
+     -0.016133254724290946,
+     -0.022892643744480412,
+     -0.045952809231698866,
+     -0.003801287113556928
+    ],
+    "mean": -0.02408565441312923,
+    "sd": 0.015901927682415138,
+    "t95_ci": [
+     -0.04383050551842396,
+     -0.004340803307834495
+    ],
+    "seeds_positive": 0,
+    "sign_flip_p_two_sided": 0.0625
+   },
+   "video_bootstrap_final_map_diff_vs_random": {
+    "point": -0.015759121845938882,
+    "ci95": [
+     -0.053464999676125294,
+     0.02251869124081591
+    ],
+    "share_resamples_above_0": 0.196,
+    "resamples": 2000,
+    "eval_videos": 256
+   },
+   "overlap_with_random_final_set_mean": 142.2
+  }
+ },
+ "note": "light/weather shares are over the union of all selected sets; pool-level reference is in config (pool positives 510/1020 = 0.500)",
+ "union_selected_light": {
+  "Normal": 872,
+  "Dark": 26,
+  "Twilight": 55,
+  "Bright": 9
+ }
+}

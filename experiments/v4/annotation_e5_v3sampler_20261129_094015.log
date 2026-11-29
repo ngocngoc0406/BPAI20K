@@ -1,0 +1,55 @@
+seed 0 random       final mAP 0.562 pos 0.49 combos 29  147s
+seed 0 uncertainty  final mAP 0.524 pos 0.63 combos 23  357s
+seed 1 random       final mAP 0.573 pos 0.52 combos 26  463s
+seed 1 uncertainty  final mAP 0.552 pos 0.65 combos 26  596s
+seed 2 random       final mAP 0.537 pos 0.45 combos 30  697s
+seed 2 uncertainty  final mAP 0.551 pos 0.64 combos 24  792s
+seed 3 random       final mAP 0.547 pos 0.53 combos 32  864s
+seed 3 uncertainty  final mAP 0.532 pos 0.62 combos 27  953s
+seed 4 random       final mAP 0.534 pos 0.50 combos 25  1025s
+seed 4 uncertainty  final mAP 0.516 pos 0.66 combos 26  1110s
+{
+ "random": {
+  "auc_map_mean": 0.5083628460372926,
+  "final_map_per_seed": [
+   0.5621794852438811,
+   0.5731237791785865,
+   0.5374302872462753,
+   0.5469059622869046,
+   0.5343165682839025
+  ],
+  "final_map_mean": 0.55079121644791,
+  "final_positive_share_mean": 0.49777777777777776,
+  "final_condition_combos_mean": 28.4,
+  "auc_diff_vs_random_per_seed": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "seeds_better_than_random": 0
+ },
+ "uncertainty": {
+  "auc_map_mean": 0.48427719162416344,
+  "final_map_per_seed": [
+   0.5236453346530286,
+   0.5520864928918416,
+   0.5509962717112983,
+   0.5321073409564284,
+   0.5163250327972585
+  ],
+  "final_map_mean": 0.5350320946019711,
+  "final_positive_share_mean": 0.6399999999999999,
+  "final_condition_combos_mean": 25.2,
+  "auc_diff_vs_random_per_seed": [
+   -0.031648277251619006,
+   -0.016133254724290946,
+   -0.022892643744480412,
+   -0.045952809231698866,
+   -0.003801287113556928
+  ],
+  "seeds_better_than_random": 0
+ }
+}
+artefacts: experiments\v4\annotation_e5_v3sampler_20261129_094015

@@ -1,0 +1,180 @@
+{
+ "config": {
+  "argv": [
+   "d:\\SanphambpAI\\safedrive_v4\\evaluation\\annotation_e5.py",
+   "--seeds",
+   "5",
+   "--sampler",
+   "declared",
+   "--out",
+   "experiments/v4/annotation_e5_declared_20261129_094015"
+  ],
+  "sampler": "declared",
+  "seeds": 5,
+  "seed_size": 40,
+  "batch": 40,
+  "budget": 360,
+  "budgets": [
+   40,
+   80,
+   120,
+   160,
+   200,
+   240,
+   280,
+   320,
+   360
+  ],
+  "strategies": [
+   "random",
+   "uncertainty",
+   "disagreement",
+   "rarity",
+   "hybrid"
+  ],
+  "pool_videos": 1020,
+  "pool_positives": 510,
+  "eval_videos": 256,
+  "eval_windows": 768,
+  "eval_positive_windows": 384,
+  "held_out_videos_excluded": 224,
+  "labels": "L7 dense negatives (40/video)",
+  "groups": [
+   "motion",
+   "diff",
+   "rel_none"
+  ],
+  "model": {
+   "kind": "lgbm",
+   "members": 3,
+   "params": {
+    "n_estimators": 400,
+    "num_leaves": 15,
+    "learning_rate": 0.05,
+    "subsample": 0.8,
+    "subsample_freq": 1,
+    "colsample_bytree": 0.5,
+    "min_child_samples": 20
+   }
+  },
+  "train_draws": 2,
+  "uncertainty_stride_steps": 10,
+  "eval_horizons_s": [
+   0.5,
+   1.0,
+   1.5
+  ],
+  "git_commit": "07bd8cb4eb55fd33bf1720e7249f830d27487d14",
+  "started": "2026-11-29T09:40:42",
+  "pool_hash": "6ccb8b85a68ac3b1",
+  "eval_hash": "7f9538bf16368cb7"
+ },
+ "summary": {
+  "random": {
+   "auc_map_mean": 0.520466652755599,
+   "final_map_per_seed": [
+    0.5716998769987128,
+    0.5827019254559188,
+    0.5399740647940412,
+    0.5470298887134618,
+    0.5383665795754397
+   ],
+   "final_map_mean": 0.5559544671075148,
+   "final_positive_share_mean": 0.49777777777777776,
+   "final_condition_combos_mean": 28.4,
+   "auc_diff_vs_random_per_seed": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "seeds_better_than_random": 0
+  },
+  "uncertainty": {
+   "auc_map_mean": 0.48939594497021865,
+   "final_map_per_seed": [
+    0.5294396669789317,
+    0.5179185618688936,
+    0.5347372792158555,
+    0.5417433938060112,
+    0.514090321105222
+   ],
+   "final_map_mean": 0.5275858445949828,
+   "final_positive_share_mean": 0.6366666666666666,
+   "final_condition_combos_mean": 25.2,
+   "auc_diff_vs_random_per_seed": [
+    -0.04309035292069208,
+    -0.020240170206616115,
+    -0.04003617263918402,
+    -0.026971946937396407,
+    -0.02501489622301306
+   ],
+   "seeds_better_than_random": 0
+  },
+  "disagreement": {
+   "auc_map_mean": 0.49321667142831876,
+   "final_map_per_seed": [
+    0.5124772186541976,
+    0.5135941119502362,
+    0.5499631919876792,
+    0.5249755765532915,
+    0.5272299768628562
+   ],
+   "final_map_mean": 0.525648015201652,
+   "final_positive_share_mean": 0.6316666666666666,
+   "final_condition_combos_mean": 25.2,
+   "auc_diff_vs_random_per_seed": [
+    -0.016255518613994713,
+    -0.036862473745929214,
+    -0.039443246827305156,
+    -0.028955840899883456,
+    -0.014732826549288647
+   ],
+   "seeds_better_than_random": 0
+  },
+  "rarity": {
+   "auc_map_mean": 0.5182997051659832,
+   "final_map_per_seed": [
+    0.5505932861559785,
+    0.5793910921736313,
+    0.5525911033760963,
+    0.5576524760845717,
+    0.5638048166484565
+   ],
+   "final_map_mean": 0.5608065548877469,
+   "final_positive_share_mean": 0.5605555555555556,
+   "final_condition_combos_mean": 33.2,
+   "auc_diff_vs_random_per_seed": [
+    0.004978654189392695,
+    0.0021800957544000354,
+    -0.016841244384916187,
+    -0.004327123010296141,
+    0.0031748795033404997
+   ],
+   "seeds_better_than_random": 3
+  },
+  "hybrid": {
+   "auc_map_mean": 0.5156356142414797,
+   "final_map_per_seed": [
+    0.580893123869139,
+    0.5915684951083814,
+    0.569446916735069,
+    0.5571758857414721,
+    0.589461447340544
+   ],
+   "final_map_mean": 0.5777091737589212,
+   "final_positive_share_mean": 0.62,
+   "final_condition_combos_mean": 30.2,
+   "auc_diff_vs_random_per_seed": [
+    -0.007921767095561916,
+    -0.002250108031792153,
+    -0.031297081393589554,
+    -0.010161967921906156,
+    0.027475731872253495
+   ],
+   "seeds_better_than_random": 1
+  }
+ },
+ "minutes": 40.219770118334175
+}

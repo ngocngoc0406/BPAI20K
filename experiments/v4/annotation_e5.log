@@ -1,0 +1,37 @@
+seed 0 random       final mAP 0.572 pos 0.49 combos 29  145s
+seed 0 uncertainty  final mAP 0.529 pos 0.61 combos 25  359s
+seed 0 disagreement final mAP 0.512 pos 0.64 combos 27  486s
+seed 0 rarity       final mAP 0.551 pos 0.56 combos 33  574s
+seed 0 hybrid       final mAP 0.581 pos 0.62 combos 30  691s
+seed 1 random       final mAP 0.583 pos 0.52 combos 26  777s
+seed 1 uncertainty  final mAP 0.518 pos 0.65 combos 23  890s
+seed 1 disagreement final mAP 0.514 pos 0.64 combos 25  1006s
+seed 1 rarity       final mAP 0.579 pos 0.57 combos 33  1089s
+seed 1 hybrid       final mAP 0.592 pos 0.63 combos 29  1204s
+seed 2 random       final mAP 0.540 pos 0.45 combos 30  1291s
+seed 2 uncertainty  final mAP 0.535 pos 0.64 combos 26  1406s
+seed 2 disagreement final mAP 0.550 pos 0.63 combos 24  1534s
+seed 2 rarity       final mAP 0.553 pos 0.56 combos 33  1633s
+seed 2 hybrid       final mAP 0.569 pos 0.60 combos 30  1771s
+seed 3 random       final mAP 0.547 pos 0.53 combos 32  1859s
+seed 3 uncertainty  final mAP 0.542 pos 0.62 combos 27  1991s
+seed 3 disagreement final mAP 0.525 pos 0.62 combos 26  2107s
+seed 3 rarity       final mAP 0.558 pos 0.55 combos 34  2194s
+seed 3 hybrid       final mAP 0.557 pos 0.61 combos 31  2326s
+seed 4 random       final mAP 0.538 pos 0.50 combos 25  2427s
+seed 4 uncertainty  final mAP 0.514 pos 0.66 combos 25  2543s
+seed 4 disagreement final mAP 0.527 pos 0.62 combos 24  2653s
+seed 4 rarity       final mAP 0.564 pos 0.56 combos 33  2734s
+seed 4 hybrid       final mAP 0.589 pos 0.64 combos 31  2842s
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "d:\SanphambpAI\safedrive_v4\evaluation\annotation_e5.py", line 100, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "d:\SanphambpAI\safedrive_v4\evaluation\annotation_e5.py", line 83, in main
+    auc = {s: np.array([np.trapz([c["map"] for c in cv], budgets) / (budgets[-1] - budgets[0]) for cv in res[s]]) for s in STRATEGIES}
+                        ^^^^^^^^
+  File "D:\SanphambpAI\.venv\Lib\site-packages\numpy\__init__.py", line 782, in __getattr__
+    raise AttributeError(f"module {__name__!r} has no attribute {attr!r}")
+AttributeError: module 'numpy' has no attribute 'trapz'. Did you mean: 'trace'?
