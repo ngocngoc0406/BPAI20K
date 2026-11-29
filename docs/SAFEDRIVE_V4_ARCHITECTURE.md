@@ -1,113 +1,128 @@
-# SafeDrive AI v4: Architecture
+# SafeDrive AI v4: Kiến trúc
 
-## 1. Repository audit: the v3 system (unchanged, frozen)
+## 1. Đánh giá repo: hệ thống v3 (giữ nguyên, đã đóng băng)
 ```
-dashcam video ─► src/detection (YOLO, road-user classes only) ─► src/tracking (ByteTrack + ClassStabilizer v3.4.2)
+video dashcam ─► src/detection (YOLO, chỉ các lớp người tham gia giao thông) ─► src/tracking (ByteTrack + ClassStabilizer v3.4.2)
        │                                                                  │
-       ├─► src/features/optical_flow, frame_diff (pixels) ──┐             ▼
-       ├─► src/features/ego_motion (homography, flow-affine) ┼─► src/features/motion_features (object motion, 28 ch)
-       │                                                     └─► src/features/relational (interaction cues, 18 ch)
+       ├─► src/features/optical_flow, frame_diff (điểm ảnh) ──┐            ▼
+       ├─► src/features/ego_motion (homography, flow-affine) ┼─► src/features/motion_features (chuyển động đối tượng, 28 kênh)
+       │                                                     └─► src/features/relational (tín hiệu tương tác, 18 kênh)
        ▼
-src/preprocessing/feature_cache (.npz per video: tracks, motion, diff, ego)
+src/preprocessing/feature_cache (.npz theo video: tracks, motion, diff, ego)
        ▼
-src/features/window_features (W = 1 s, 8 statistics per channel → 528 features)
+src/features/window_features (W = 1 s, 8 thống kê mỗi kênh → 528 đặc trưng)
        ▼
-src/prediction (LightGBM ×5, Platt) ─► src/risk/risk_engine (thresholds at 5/10/20 FA/h) ─► src/live (Live Driving Assistant),
-src/safety/near_miss (Near-Miss Memory), src/reporting (PDF/JSON), pages/ (Streamlit), src/realworld (campaign tooling)
+src/prediction (LightGBM ×5, Platt) ─► src/risk/risk_engine (ngưỡng ở 5/10/20 FA/h) ─► src/live (Trợ lý lái xe trực tiếp),
+src/safety/near_miss (Near-Miss Memory), src/reporting (PDF/JSON), pages/ (Streamlit), src/realworld (công cụ chiến dịch)
 ```
-Frozen: `configs/frozen_v3_hashes.json` covers the model, feature and threshold hashes. The software hash covers `src/`,
-`pages/` and `ui/`.
+**Đóng băng:**
+- `configs/frozen_v3_hashes.json` chứa hash của mô hình, đặc trưng và ngưỡng.
+- Hash phần mềm bao phủ `src/`, `pages/` và `ui/`.
 
-**Reused by v4, read-only:**
+**v4 tái sử dụng ở chế độ chỉ đọc:**
 
-| Module | Used for |
+| Module | Dùng cho |
 |---|---|
-| feature caches | tracks, ego transforms, pixel channels |
-| `window_indices` and `_aggregate` | identical window construction |
-| `derive_relational` and `MotionFeatureComputer` | recomputation for counterfactuals |
-| `scripts/run_ew_study.Study` | folds, samples, OOF streams, paired bootstrap |
-| `streaming.operating_points` / `evaluate_at` | FA/h-budgeted recall |
-| `BaggedEnsemble`, `Calibrator` | ensemble and calibration |
+| Cache đặc trưng | Tracks, biến đổi ego, các kênh điểm ảnh |
+| `window_indices` và `_aggregate` | Dựng cửa sổ giống hệt v3 |
+| `derive_relational` và `MotionFeatureComputer` | Tính lại cho counterfactual |
+| `scripts/run_ew_study.Study` | Fold, mẫu, luồng OOF, bootstrap ghép cặp |
+| `streaming.operating_points` / `evaluate_at` | Recall theo ngân sách FA/h |
+| `BaggedEnsemble`, `Calibrator` | Ensemble và hiệu chỉnh |
 
-## 2. Isolation of v4
-- **Location.** All v4 code is in `safedrive_v4/`, outside `src/`, `pages/` and `ui/`. The v3 software hash and campaign
-  provenance therefore do not change (verified: the readiness audit hash items still PASS).
-- **What v4 writes:** only `data/processed/v4_graph/`, `models/safedrive_v4_research/` and `experiments/v4/`. It never writes
-  `models/safedrive_v3*` or `configs/`.
-- **App.** The single V4 product app (`safedrive_v4/app/`, port 8502) replaces the earlier research dashboard. The frozen v3 app on
-  8501 is untouched and is kept for the campaign; it is not a second V4 product.
+## 2. Cách ly v4
+- **Vị trí.** Toàn bộ mã v4 nằm trong `safedrive_v4/`, ngoài `src/`, `pages/` và `ui/`. Vì vậy hash phần mềm v3 và nguồn gốc
+  chiến dịch không đổi; đã kiểm chứng: các mục hash trong bài kiểm tra sẵn sàng vẫn PASS.
+- **v4 chỉ ghi vào:** `data/processed/v4_graph/`, `models/safedrive_v4_research/` và `experiments/v4/`. Nó không bao giờ ghi
+  vào `models/safedrive_v3*` hay `configs/`.
+- **App.** App sản phẩm V4 duy nhất (`safedrive_v4/app/`, cổng 8502) thay cho dashboard nghiên cứu trước đó. App v3 đóng băng
+  trên cổng 8501 giữ nguyên để phục vụ chiến dịch; nó không phải là sản phẩm V4 thứ hai.
 
-## 3. v4 pipeline
+## 3. Pipeline v4
 ```
-tracked detections + camera transform (v3 perception, per step)
-  ▼ scene_graph/builder.py        incremental Dynamic Traffic Scene Graph (nodes, 12 typed relations, evidence, temporal validity)
-  ▼ reasoning/engine.py + rules   10 rules over the graph + KG (ontology.py) → findings, conflicts, risk evidence, reliability
-  ▼ features/graph_features.py    36 SG + 15 KG per-step channels → window statistics (same 8 as v3)
-  ▼ prediction (research bundle)  LightGBM ×5 on v3 features ⊕ SG ⊕ KG, Platt   |   GNN (direction B), experimental
-  ▼ uncertainty/reliability.py    risk probability · model uncertainty (MI) · perception reliability · OOD percentile
-  ▼ warning/policy.py             LOW / MODERATE / HIGH / INSUFFICIENT_EVIDENCE (thresholds from dev OOF at 20 / 10 FA/h)
-  ▼ explainability/               Tree SHAP (per warning) · graph chains · counterfactuals (on request)
-  ▼ event_memory/trace.py         sealed evidence trace per warning (near-miss memory)
-  ▼ dashboard/app_v4.py           replay UI
+phát hiện đã theo vết + biến đổi camera (nhận thức v3, theo từng bước)
+  ▼ scene_graph/builder.py        Dynamic Traffic Scene Graph tăng dần (nút, 12 loại quan hệ, bằng chứng, hiệu lực thời gian)
+  ▼ reasoning/engine.py + rules   10 luật trên đồ thị + KG (ontology.py) → phát hiện, xung đột, bằng chứng rủi ro, độ tin cậy
+  ▼ features/graph_features.py    36 kênh SG + 15 kênh KG theo bước → thống kê cửa sổ (8 thống kê như v3)
+  ▼ prediction (gói nghiên cứu)   LightGBM ×5 trên đặc trưng v3 ⊕ SG ⊕ KG, Platt   |   GNN (hướng B), thử nghiệm
+  ▼ uncertainty/reliability.py    xác suất rủi ro · bất định mô hình (MI) · độ tin cậy nhận thức · bách phân vị OOD
+  ▼ warning/policy.py             LOW / MODERATE / HIGH / INSUFFICIENT_EVIDENCE (ngưỡng từ OOF dev ở 20 / 10 FA/h)
+  ▼ explainability/               Tree SHAP (mỗi cảnh báo) · chuỗi đồ thị · counterfactual (khi được yêu cầu)
+  ▼ event_memory/trace.py         vết bằng chứng niêm phong cho mỗi cảnh báo (near-miss memory)
+  ▼ dashboard/app_v4.py           giao diện phát lại
 ```
 
-| Folder | Content |
+| Thư mục | Nội dung |
 |---|---|
-| `safedrive_v4/configs` | versioned JSON config (`config_version`; its SHA-256 is recorded in every artefact) |
-| `scene_graph/` | schema and builder |
-| `knowledge_graph/` | ontology, rules export |
-| `reasoning/` | rules and engine |
-| `features/` | graph and KG channels and windows |
-| `prediction/` | GNN, graph tensors |
-| `explainability/` | SHAP, graph chains, counterfactuals |
-| `uncertainty/` | reliability, OOD |
-| `warning/` | policy |
-| `event_memory/` | evidence trace |
-| `dashboard/` | Streamlit app |
-| `evaluation/` | precompute, ablation, XAI evaluation |
-| `pipeline.py` | streaming orchestration and latency |
+| `safedrive_v4/configs` | Cấu hình JSON có phiên bản (`config_version`; SHA-256 được ghi vào mọi kết quả) |
+| `scene_graph/` | Lược đồ và bộ dựng |
+| `knowledge_graph/` | Ontology, xuất luật |
+| `reasoning/` | Luật và bộ máy suy luận |
+| `features/` | Kênh đồ thị, KG và cửa sổ |
+| `prediction/` | GNN, tensor đồ thị |
+| `explainability/` | SHAP, chuỗi đồ thị, counterfactual |
+| `uncertainty/` | Độ tin cậy, OOD |
+| `warning/` | Chính sách cảnh báo |
+| `event_memory/` | Vết bằng chứng |
+| `annotation/` | Gán nhãn dựa trên bằng chứng (lược đồ, kho, đồng thuận, KG, chủ động, xuất) |
+| `dashboard/` | App Streamlit |
+| `evaluation/` | Tính trước, ablation, đánh giá XAI |
+| `pipeline.py` | Điều phối luồng và đo độ trễ |
 
-Tests are in `tests/test_v4_*.py`.
+Kiểm thử nằm ở `tests/test_v4_*.py`.
 
-## 4. Engineering properties
-- **Incremental graph.** Only the current step's tracks are processed. Per-track history is bounded (20 steps), the persistence
-  deques are bounded (3), and lost tracks are forgotten.
-- **Asynchronous explanation.** The warning decision does not wait for explanations. SHAP runs only for new warning onsets (a few
-  ms); counterfactuals run only on request (UI button or `xai_eval`). Graph drawing is UI-only.
-- **Provenance.** The bundle records `feature_schema` (`v4feat-1.0`), the scene-graph schema (`sg-1.0`), the KG schema
-  (`kg-1.0`), the config hash and the training stamp. Loading a bundle with another feature schema raises an error (tested).
-- **Logging, typing and errors.** The code is type-annotated. Experiments log to `experiments/v4/*.log`. A missing model gives a
-  clear message in the UI.
-- **Resource use.** Measured values are in [SAFEDRIVE_V4_TEST_REPORT.md](SAFEDRIVE_V4_TEST_REPORT.md) §4.
+## 4. Thuộc tính kỹ thuật
+- **Đồ thị tăng dần.**
+  - Mỗi bước chỉ xử lý các track của bước đó.
+  - Lịch sử mỗi track bị giới hạn ở 20 bước; hàng đợi duy trì bị giới hạn ở 3.
+  - Track bị mất sẽ bị quên.
+- **Giải thích bất đồng bộ.**
+  - Quyết định cảnh báo không chờ phần giải thích.
+  - SHAP chỉ chạy khi có cảnh báo mới bắt đầu (vài ms).
+  - Counterfactual chỉ chạy khi được yêu cầu (nút trên giao diện hoặc `xai_eval`).
+  - Vẽ đồ thị chỉ làm ở giao diện.
+- **Nguồn gốc.**
+  - Gói mô hình ghi lại: `feature_schema` (`v4feat-1.0`), lược đồ scene graph (`sg-1.0`), lược đồ KG (`kg-1.0`), hash cấu hình
+    và dấu thời gian huấn luyện.
+  - Nạp gói có lược đồ đặc trưng khác sẽ báo lỗi (đã kiểm thử).
+- **Log, kiểu và lỗi.**
+  - Mã có chú thích kiểu.
+  - Thí nghiệm ghi log vào `experiments/v4/*.log`.
+  - Thiếu mô hình thì giao diện báo rõ ràng.
+- **Tài nguyên.** Số đo nằm trong [SAFEDRIVE_V4_TEST_REPORT.md](SAFEDRIVE_V4_TEST_REPORT.md) §4.
 
-## 5. Product round: single app, live mode, near-miss intelligence (V4 product prompt)
+## 5. Vòng sản phẩm: app duy nhất, chế độ trực tiếp, near-miss intelligence
 ```
-camera / demo video ─► src/live CaptureThread (v3, newest frame) ─► 10 Hz grid ─► V4LiveEngine (= v3 LiveEngine + ego motion)
-     │                                                                              │ rows, camera transform, v3 probability
+camera / video demo ─► src/live CaptureThread (v3, khung mới nhất) ─► lưới 10 Hz ─► V4LiveEngine (= LiveEngine v3 + chuyển động ego)
+     │                                                                              │ dòng, biến đổi camera, xác suất v3
      └► InputQualityMonitor ─────────────────────────────────────────────────────┐ ▼
-                                  V4Pipeline.step: scene graph ─► uncertainty-aware reasoning ─► 5-state policy ─► trace
+                                  V4Pipeline.step: scene graph ─► suy luận có xét bất định ─► chính sách 5 trạng thái ─► vết
                                                                                    ▼
-                          v3 EventRecorder (5 s before / 5 s after) ─► EventStore (inside the encrypted volume V:)
-video file ─► v3 FeatureExtractor (YOLO, ByteTrack, flow, frame difference, ego) ─► V4Pipeline.process_video ─► TripStore
+                          EventRecorder v3 (5 s trước / 5 s sau) ─► EventStore (trong ổ mã hoá V:)
+file video ─► FeatureExtractor v3 (YOLO, ByteTrack, flow, hiệu khung hình, ego) ─► V4Pipeline.process_video ─► TripStore
 ```
 
-| Module | Role |
+| Module | Vai trò |
 |---|---|
-| `uncertainty/subjective_logic.py` | opinions, conjunction, fusion, discounting |
-| `reasoning/uncertain_engine.py` | opinion-based findings, step / temporal risk, observation reliability |
+| `uncertainty/subjective_logic.py` | Opinion, phép hội, hợp nhất, chiết khấu |
+| `reasoning/uncertain_engine.py` | Phát hiện dựa trên opinion, rủi ro theo bước / theo thời gian, độ tin cậy quan sát |
 | `uncertainty/input_quality.py` | DEGRADED_INPUT |
-| `warning/policy.py` | LOW / MODERATE / HIGH (+ cautious) / INSUFFICIENT_EVIDENCE / DEGRADED_INPUT |
-| `event_memory/store.py` | automatic categories (never collision), review (confirm / reject / relabel; collision needs evidence), clips only in the encrypted store, export |
-| `app/core.py` | trips, video / clip analysis, annotated clips re-read from the source, trip report and PDF |
-| `app/live.py` | live controller on a thread with 10 Hz pacing |
-| `app/Home.py` + `pages/1–7` | the 7 product screens |
+| `warning/policy.py` | LOW / MODERATE / HIGH (+ thận trọng) / INSUFFICIENT_EVIDENCE / DEGRADED_INPUT |
+| `event_memory/store.py` | Loại sự kiện tự động (không bao giờ là collision); xem xét (xác nhận / bác bỏ / đổi nhãn; collision cần bằng chứng); clip chỉ nằm trong kho mã hoá; xuất |
+| `app/core.py` | Chuyến đi, phân tích video / clip, clip có chú thích đọc lại từ nguồn, báo cáo chuyến đi và PDF |
+| `app/live.py` | Bộ điều khiển trực tiếp chạy trên luồng riêng, nhịp 10 Hz |
+| `app/Home.py` + `pages/1–8` | Các màn hình sản phẩm (trang 8: Annotation Intelligence) |
 
-**Reused from v3, read-only:** `LiveEngine` (subclassed, only `needs_ego`), `CaptureThread`, `CameraSource` / `VideoFileSource`,
-`EventRecorder`, `FeatureExtractor`, `draw_frame` / `write_video`, `TabularPredictor`, and the fpdf report style.
+**Tái sử dụng từ v3 ở chế độ chỉ đọc:**
+- `LiveEngine` (kế thừa, chỉ thêm `needs_ego`);
+- `CaptureThread`, `CameraSource` / `VideoFileSource`;
+- `EventRecorder`, `FeatureExtractor`;
+- `draw_frame` / `write_video`, `TabularPredictor`;
+- kiểu báo cáo fpdf.
 
-**Graceful degradation:**
-- camera failure: DEGRADED_INPUT and the loop stops;
-- stream gap > 1 s: engine and graph reset;
-- encrypted store missing: no clips and no uploads;
-- missing replay data: a message instead of a graph;
-- errors in the live thread: status "error" with the traceback in the UI.
+**Suy giảm có kiểm soát:**
+- camera lỗi: DEGRADED_INPUT và vòng lặp dừng;
+- luồng bị gián đoạn > 1 s: đặt lại bộ máy và đồ thị;
+- thiếu kho mã hoá: không lưu clip, không nhận tải lên;
+- thiếu dữ liệu phát lại: hiện thông báo thay vì đồ thị;
+- lỗi trong luồng trực tiếp: trạng thái "error", kèm traceback trên giao diện.

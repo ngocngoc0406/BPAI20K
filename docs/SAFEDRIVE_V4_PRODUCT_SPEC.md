@@ -1,60 +1,61 @@
-# SafeDrive AI V4: Product Specification
+# SafeDrive AI V4: Đặc tả sản phẩm
 
-## 1. Product
-**One application:** an intelligent driving-safety copilot for a private car driver with a dashcam.
-- **Inputs:** a camera, or a recorded dashcam video.
-- **What it does:**
-  - understands the traffic situation and estimates collision risk;
-  - says when its evidence is weak;
-  - explains every warning with real evidence;
-  - keeps dangerous moments for review;
-  - analyses each trip.
+## 1. Sản phẩm
+**Một ứng dụng duy nhất:** trợ lý an toàn lái xe thông minh cho người lái xe cá nhân có camera hành trình.
+- **Đầu vào:** camera, hoặc video dashcam đã ghi.
+- **Chức năng:**
+  - hiểu tình huống giao thông và ước lượng nguy cơ va chạm;
+  - cho biết khi nào bằng chứng của nó yếu;
+  - giải thích mọi cảnh báo bằng bằng chứng thật;
+  - lưu lại các khoảnh khắc nguy hiểm để xem lại;
+  - phân tích từng chuyến đi.
 
-**What it is not:**
-- not a vehicle controller: it never brakes, steers or intervenes;
-- not a certified ADAS, and it cannot prevent accidents;
-- not a fleet-management product, and it has no second dashboard.
+**Sản phẩm không phải là:**
+- bộ điều khiển xe: không bao giờ phanh, đánh lái hay can thiệp;
+- ADAS đã được chứng nhận, và không thể ngăn tai nạn;
+- sản phẩm quản lý đội xe, và không có dashboard thứ hai.
 
-Run: `streamlit run safedrive_v4/app/Home.py --server.port 8502 --server.address localhost` (localhost only).
+Chạy: `streamlit run safedrive_v4/app/Home.py --server.port 8502 --server.address localhost` (chỉ localhost).
 
-The frozen v3 app (port 8501) is the previous version and is kept unchanged for the data-collection campaign. It is not a
-second V4 product.
+App v3 đóng băng (cổng 8501) là phiên bản trước, giữ nguyên cho chiến dịch thu thập dữ liệu. Nó không phải sản phẩm V4 thứ hai.
 
-## 2. Screens
-| # | Screen | Content |
+## 2. Màn hình
+| # | Màn hình | Nội dung |
 |---|---|---|
-| 1 | Live Driving Assistant | Camera (opened only on Start) or demo video; video with boxes and track ids; risk state (5 states); FPS; latency; input quality; evidence explanation. Events are recorded with 5 s before and 5 s after |
-| 2 | Video Analysis | Nexar clip (cached perception) or any video file / upload (full YOLO + ByteTrack perception). Risk timeline, states and events |
-| 3 | Traffic Scene Graph | Frame with boxes; dynamic graph at any time (edge width = confidence; hover: since when, belief, uncertainty, evidence); road users interacting with the ego car; "is it getting worse?" (3 s trend of KG risk evidence and uncertainty) |
-| 4 | Risk Explanation | Per warning: level and reasons, trace integrity, evidence frame, road users, KG reasoning path with opinions, SHAP by group (then features), uncertainty, what the system could not determine, counterfactuals on request, full sealed trace |
-| 5 | Near-Miss Memory | Filter by category and status; clip with before / event / after; risk timeline; track history; review (confirm / reject / relabel; a collision needs written evidence); review log; JSON export |
-| 6 | Trip Report | Counts (events, to review, confirmed near-miss, rejected false alarms); time share per state; frequent risk factors; event timeline; limitations; PDF and JSON export. **No safety score** |
-| 7 | Model & System Diagnostics | Provenance and frozen-hash check; held-out benchmark table; hypothesis verdicts; latency per trip; CPU / RAM / VRAM; encrypted-store status; state shares |
+| 1 | Trợ lý lái xe trực tiếp | Camera (chỉ mở khi bấm Start) hoặc video demo. Video có khung và id theo vết; trạng thái rủi ro (5 trạng thái); FPS; độ trễ; chất lượng đầu vào; giải thích bằng chứng. Sự kiện được ghi kèm 5 s trước và 5 s sau |
+| 2 | Phân tích video | Clip Nexar (nhận thức đã cache), hoặc file video / tải lên bất kỳ (nhận thức YOLO + ByteTrack đầy đủ). Dòng thời gian rủi ro, trạng thái và sự kiện |
+| 3 | Đồ thị cảnh giao thông | Khung hình có khung bao. Đồ thị động tại mọi thời điểm (độ dày cạnh = độ tin cậy; di chuột: từ khi nào, belief, bất định, bằng chứng). Người tham gia giao thông đang tương tác với xe mình. "Tình hình có xấu đi không?" (xu hướng 3 s của bằng chứng rủi ro KG và bất định) |
+| 4 | Giải thích rủi ro | Với mỗi cảnh báo: mức và lý do; tính toàn vẹn của vết; khung bằng chứng; người tham gia giao thông. Ba loại giải thích riêng biệt: mô hình (SHAP theo nhóm), bằng chứng (track đo được + khung hình bằng chứng của người đã phân xử), luật KG (đường suy luận kèm opinion). Cùng với đó là bất định, những gì hệ thống không xác định được, counterfactual khi được yêu cầu, và toàn bộ vết niêm phong |
+| 5 | Bộ nhớ near-miss | Lọc theo loại và trạng thái. Clip có đoạn trước / sự kiện / sau; dòng thời gian rủi ro; lịch sử track. Xem xét (xác nhận / bác bỏ / đổi nhãn; collision cần bằng chứng viết); nhật ký xem xét; xuất JSON |
+| 6 | Báo cáo chuyến đi | Số đếm: sự kiện, cần xem xét, near-miss đã xác nhận, báo động giả đã bác bỏ. Tỉ lệ thời gian theo trạng thái; yếu tố rủi ro thường gặp; dòng thời gian sự kiện; giới hạn; xuất PDF và JSON. **Không có điểm an toàn** |
+| 7 | Chẩn đoán mô hình và hệ thống | Nguồn gốc và kiểm tra hash đóng băng; bảng benchmark held-out; kết luận giả thuyết; độ trễ theo chuyến; CPU / RAM / VRAM; trạng thái kho mã hoá; tỉ lệ trạng thái |
+| 8 | Annotation Intelligence | Gán nhãn của người, có bằng chứng, bất định, nhiều người gán nhãn, phân xử và xuất (xem `SAFEDRIVE_V4_ANNOTATION_USER_GUIDE.md`) |
 
-## 3. Warning states
-| State | When | Shown as |
+## 3. Trạng thái cảnh báo
+| Trạng thái | Khi nào | Hiển thị |
 |---|---|---|
-| LOW | risk below the MODERATE threshold | 🟢 |
-| MODERATE | p ≥ threshold at 20 FA/h (dev) for 3 steps | 🟠 |
-| HIGH | p ≥ threshold at 10 FA/h (dev) for 3 steps | 🔴. If perception is unreliable: 🔴 **low confidence (cautious)**. A high risk is never hidden |
-| INSUFFICIENT_EVIDENCE | not HIGH, and perception reliability < 0.45, or OOD, or high model disagreement | ⚪ |
-| DEGRADED_INPUT | camera stall / black / saturated / frozen / blurred | ⚫. Risk is not interpreted, and the onset counter is reset |
+| LOW | Rủi ro dưới ngưỡng MODERATE | 🟢 |
+| MODERATE | p ≥ ngưỡng ở 20 FA/h (dev) trong 3 bước | 🟠 |
+| HIGH | p ≥ ngưỡng ở 10 FA/h (dev) trong 3 bước | 🔴. Nếu nhận thức không đáng tin: 🔴 **độ tin cậy thấp (thận trọng)**. Rủi ro cao không bao giờ bị giấu |
+| INSUFFICIENT_EVIDENCE | Không phải HIGH, và độ tin cậy nhận thức < 0.45, hoặc OOD, hoặc các thành viên mô hình bất đồng nhiều | ⚪ |
+| DEGRADED_INPUT | Camera đứng hình / đen / cháy sáng / đóng băng / mờ | ⚫. Không diễn giải rủi ro; bộ đếm bắt đầu được đặt lại |
 
-## 4. Events (Near-Miss Intelligence)
-**Automatic proposals:**
-- `potential_near_miss`: HIGH, not cautious, with KG risk evidence;
-- `risk_event`: MODERATE, or HIGH without KG evidence;
-- `uncertain`: a cautious HIGH.
+## 4. Sự kiện (Near-Miss Intelligence)
+**Đề xuất tự động:**
+- `potential_near_miss`: HIGH, không thận trọng, có bằng chứng rủi ro KG;
+- `risk_event`: MODERATE, hoặc HIGH không có bằng chứng KG;
+- `uncertain`: HIGH thận trọng.
 
-**Human categories:** collision (written evidence required), near_miss, risk_event, normal (false alarm), uncertain. Every
-review is logged.
+**Loại do người gán:** collision (bắt buộc có bằng chứng viết), near_miss, risk_event, normal (báo động giả), uncertain. Mọi
+lần xem xét đều được ghi log.
 
-**Storage:** events and clips live **inside the encrypted session volume** (VeraCrypt V:, next to `data/sessions`). When it is
-not mounted, clips are not written and uploads are refused.
+**Lưu trữ:** sự kiện và clip nằm **trong ổ phiên mã hoá** (VeraCrypt V:, cạnh `data/sessions`). Khi ổ chưa được mount, clip
+không được ghi và việc tải lên bị từ chối.
 
-## 5. Data honesty
-- **Data kind.** Each trip records its data kind. Only `real_driving` (a consented campaign session) counts as real-world
-  driving; Nexar and demo videos never do.
-- **Measured quality.** The model's measured limits are shown in the app: about 12 % recall at about 9 FA/h, and fewer than 5 %
-  of events warned 2 s ahead.
-- **Unknowns.** Every warning lists what the system could not determine.
+## 5. Trung thực về dữ liệu
+- **Loại dữ liệu.** Mỗi chuyến đi ghi lại loại dữ liệu. Chỉ `real_driving` (phiên chiến dịch có đồng thuận) mới được tính là lái
+  xe thực tế; video Nexar và demo thì không bao giờ.
+- **Chất lượng đo được.** Giới hạn đo được của mô hình được hiển thị trong app:
+  - recall khoảng 12 % ở khoảng 9 FA/h;
+  - dưới 5 % sự kiện được cảnh báo trước 2 s.
+- **Điều chưa biết.** Mỗi cảnh báo đều liệt kê những gì hệ thống không xác định được.
