@@ -1,79 +1,83 @@
-# SafeDrive AI v4: Dynamic Traffic Scene Graph (schema sg-1.0)
+# SafeDrive AI v4: Dynamic Traffic Scene Graph (lược đồ sg-1.0)
 
-Code:
-- `safedrive_v4/scene_graph/schema.py` (types)
-- `safedrive_v4/scene_graph/builder.py` (incremental builder)
+Mã nguồn:
+- `safedrive_v4/scene_graph/schema.py` (kiểu dữ liệu)
+- `safedrive_v4/scene_graph/builder.py` (bộ dựng tăng dần)
 
-Tests: `tests/test_v4_graph_reasoning.py`.
+Kiểm thử: `tests/test_v4_graph_reasoning.py`.
 
-## 1. Input and coordinate system
-- **Input.** At each step (10 Hz), the tracked detections of the v3 perception: YOLO, then ByteTrack, giving
-  `[track_id, coco_class, conf, x1, y1, x2, y2]` in normalised frame coordinates.
-- **Ego motion.** The camera transform of that step, a homography estimated by v3 (`src/features/ego_motion.py`), plus scene
-  context: optical-flow magnitude, median horizontal flow, brightness and mean detector confidence.
-- **Image-plane only.**
-  - Velocities are *scene-relative* image motion: the box at t−k is mapped through the accumulated camera transform, and the
-    difference to the observed box is the object's own motion.
-  - The scale growth `g` is in 1/s.
-  - `tau_s = 1 / g` is the image time-to-contact proxy (Lee 1976), valid only under constant closing speed.
-- **Not claimed.** No physical distance, speed or TTC is claimed. Unknown values stay `None`: a track younger than k = 3 steps
-  has no velocity.
+## 1. Đầu vào và hệ toạ độ
+- **Đầu vào.** Ở mỗi bước (10 Hz), lấy các phát hiện đã theo vết của nhận thức v3 (YOLO rồi ByteTrack), dạng
+  `[track_id, coco_class, conf, x1, y1, x2, y2]` theo toạ độ khung hình đã chuẩn hoá.
+- **Chuyển động ego.**
+  - Biến đổi camera của bước đó: homography do v3 ước lượng (`src/features/ego_motion.py`).
+  - Ngữ cảnh cảnh: độ lớn optical flow, flow ngang trung vị, độ sáng, độ tin cậy trung bình của detector.
+- **Chỉ trên mặt phẳng ảnh.**
+  - Vận tốc là chuyển động ảnh *tương đối với cảnh*: khung bao tại t−k được ánh xạ qua biến đổi camera tích luỹ, và phần chênh
+    với khung quan sát được là chuyển động riêng của đối tượng.
+  - Tốc độ phóng to `g` tính theo 1/s.
+  - `tau_s = 1 / g` là đại lượng thay thế cho time-to-contact trên ảnh (Lee 1976), chỉ đúng khi tốc độ tiến lại không đổi.
+- **Không tuyên bố.** Không có khoảng cách, tốc độ hay TTC vật lý nào được tuyên bố. Giá trị chưa biết để là `None`; ví dụ track
+  chưa đủ k = 3 bước thì không có vận tốc.
 
-## 2. Nodes
-| Type | Produced? | Attributes |
+## 2. Nút
+| Loại | Có được tạo? | Thuộc tính |
 |---|---|---|
-| EgoVehicle | always (`ego`) | forward-motion proxy (flow magnitude), turn proxy (median horizontal flow); image-based |
-| Car, Bus, Truck, Motorcycle, Bicycle, Pedestrian | from tracks | object_id, class, confidence, bbox, centre, velocity, scale growth, acceleration, tau, bounded track history (≤ 20 steps), track age, visibility (visible / partially_occluded / truncated / new), uncertainty 0..1, region |
-| RoadRegion | always: `ego_corridor` (\|x − 0.5\| < 0.2, y > 0.35), `left_adjacent`, `right_adjacent` | **fixed image regions**, no lane detection |
-| TrafficLight | **never**: the v3 detector keeps only road users | schema slot only |
-| RiskEvent | created by the pipeline for a warning (evidence trace), not by the builder | — |
+| EgoVehicle | Luôn có (`ego`) | Đại lượng thay thế cho chuyển động tiến (độ lớn flow) và cho rẽ (flow ngang trung vị); dựa trên ảnh |
+| Car, Bus, Truck, Motorcycle, Bicycle, Pedestrian | Từ track | object_id, lớp, độ tin cậy, bbox, tâm, vận tốc, tốc độ phóng to, gia tốc, tau, lịch sử track có giới hạn (≤ 20 bước), tuổi track, tầm nhìn (visible / partially_occluded / truncated / new), bất định 0..1, vùng |
+| RoadRegion | Luôn có: `ego_corridor` (\|x − 0.5\| < 0.2, y > 0.35), `left_adjacent`, `right_adjacent` | **Vùng ảnh cố định**, không phát hiện làn đường |
+| TrafficLight | **Không bao giờ**: detector v3 chỉ giữ người tham gia giao thông | Chỉ có chỗ trong lược đồ |
+| RiskEvent | Do pipeline tạo cho một cảnh báo (vết bằng chứng), không do bộ dựng tạo | — |
 
-**Node uncertainty** = 1 − reliability, where reliability = confidence term × track-age term × velocity stability ×
-(0.8 if truncated). Partial occlusion adds 0.2.
+**Bất định của nút** = 1 − độ tin cậy.
+- Độ tin cậy = hệ số độ tin cậy detector × hệ số tuổi track × độ ổn định vận tốc × (0.8 nếu bị cắt mép).
+- Bị che một phần thì cộng thêm 0.2 vào bất định.
 
-## 3. Edges
-Each edge has:
-- source, target, relation type and confidence;
-- timestamp;
-- `evidence_features`, the numbers that triggered it;
-- `temporal_validity`: first_seen, last_seen, valid_since and support (m of n).
+## 3. Cạnh
+Mỗi cạnh có:
+- nguồn, đích, loại quan hệ và độ tin cậy;
+- dấu thời gian;
+- `evidence_features`: các con số đã kích hoạt nó;
+- `temporal_validity`: first_seen, last_seen, valid_since và độ ủng hộ (m trên n).
 
-**Emission rules:**
-- both tracks are older than k steps (a velocity exists);
-- confidence ≥ 0.30 and area ≥ 0.002;
-- the condition holds in **≥ 2 of the last 3 steps, including the current one**.
+**Điều kiện sinh cạnh:**
+- cả hai track đều lớn hơn k bước tuổi (đã có vận tốc);
+- độ tin cậy ≥ 0.30 và diện tích ≥ 0.002;
+- điều kiện đúng ở **≥ 2 trong 3 bước gần nhất, kể cả bước hiện tại**.
 
-| Relation | Condition (image-based) | Evidence |
+| Quan hệ | Điều kiện (dựa trên ảnh) | Bằng chứng |
 |---|---|---|
-| APPROACHING (obj→ego) | in corridor / adjacent, g > 0.15 /s | scale_growth, tau_s |
-| MOVING_AWAY (obj→ego) | in corridor / adjacent, g < −0.15 /s | scale_growth |
-| CUTTING_IN_FRONT_OF (obj→ego) | vehicle or motorcycle in an adjacent region, moving inward > 0.08 frame/s, reaching the corridor within 1.5 s | lateral_in, gap, time_to_corridor |
-| CROSSING_PATH (obj→ego) | pedestrian or bicycle in the path region, lateral speed > 0.10 frame/s | lateral speed |
-| NEAR (obj→ego) | bottom edge > 0.85 in corridor / adjacent | bottom_y, area |
-| NEAR (obj↔obj) | centre distance < 1.5 × mean box size | relative distance |
-| FOLLOWING (ego→lead) | lead = lowest box in the corridor, little lateral motion | lateral_in, bottom_y |
-| SAME_DIRECTION (lead→ego) | ego moving (flow > 0.01) and lead scale nearly constant | g, ego flow |
-| OPPOSITE_DIRECTION | **disabled by default** (`enable_opposite_direction=false`): a monocular image without lane or heading cues cannot support it | — |
-| POTENTIAL_CONFLICT (obj→ego) | constant-velocity image prediction reaches the ego zone within 1.5 s, or tau < 2 s in the corridor | predicted point, tau |
-| INTERACTING_WITH (obj↔obj) | converging pair, image time to meet < 2 s | closing rate, time to meet |
-| OCCLUDING (front→back) | IoU > 0.2; front = lower bottom edge | IoU |
-| LOCATED_IN (obj→region) | region membership | centre |
+| APPROACHING (obj→ego) | Trong hành lang / vùng kề, g > 0.15 /s | scale_growth, tau_s |
+| MOVING_AWAY (obj→ego) | Trong hành lang / vùng kề, g < −0.15 /s | scale_growth |
+| CUTTING_IN_FRONT_OF (obj→ego) | Ô tô hoặc xe máy ở vùng kề, di chuyển vào trong > 0.08 khung/s, tới hành lang trong vòng 1.5 s | lateral_in, gap, time_to_corridor |
+| CROSSING_PATH (obj→ego) | Người đi bộ hoặc xe đạp trong vùng đường đi, tốc độ ngang > 0.10 khung/s | Tốc độ ngang |
+| NEAR (obj→ego) | Mép dưới > 0.85 trong hành lang / vùng kề | bottom_y, diện tích |
+| NEAR (obj↔obj) | Khoảng cách tâm < 1.5 × kích thước khung trung bình | Khoảng cách tương đối |
+| FOLLOWING (ego→xe trước) | Xe trước = khung thấp nhất trong hành lang, ít chuyển động ngang | lateral_in, bottom_y |
+| SAME_DIRECTION (xe trước→ego) | Xe mình đang chạy (flow > 0.01) và kích thước xe trước gần như không đổi | g, flow ego |
+| OPPOSITE_DIRECTION | **Mặc định tắt** (`enable_opposite_direction=false`): ảnh một camera, không có làn hay hướng, không đủ để suy ra | — |
+| POTENTIAL_CONFLICT (obj→ego) | Dự đoán ảnh với vận tốc không đổi tới vùng ego trong vòng 1.5 s, hoặc tau < 2 s trong hành lang | Điểm dự đoán, tau |
+| INTERACTING_WITH (obj↔obj) | Cặp đang hội tụ, thời gian gặp nhau trên ảnh < 2 s | Tốc độ tiến lại, thời gian gặp |
+| OCCLUDING (trước→sau) | IoU > 0.2; đối tượng phía trước = mép dưới thấp hơn | IoU |
+| LOCATED_IN (obj→vùng) | Thuộc vùng | Tâm |
 
-**Confidence** = min(node reliabilities) × (support / n) × evidence strength, clipped to 0..1.
+**Độ tin cậy** = min(độ tin cậy các nút) × (độ ủng hộ / n) × độ mạnh của bằng chứng, cắt về 0..1.
 
-## 4. Temporal graph
-| Mechanism | Implementation |
+## 4. Đồ thị theo thời gian
+| Cơ chế | Cài đặt |
 |---|---|
-| Sliding temporal window | window features use the steps in (t − W, t], with W ∈ {0.5, 1, 2} s compared in the ablation |
-| Graph snapshot sequence | one `Snapshot` per step, consumed by the reasoning engine and by the GNN (per-step tensors) |
-| Temporal edge update | a persistence deque per (source, target, relation); a key evaluated false is appended a miss, and keys are dropped when all-false |
-| Track-level interaction history | per-track deques (positions, velocities, scale growth) of 20 steps; lost tracks are forgotten after 20 steps |
+| Cửa sổ thời gian trượt | Đặc trưng cửa sổ dùng các bước trong (t − W, t], với W ∈ {0.5, 1, 2} s được so sánh trong ablation |
+| Chuỗi snapshot đồ thị | Mỗi bước một `Snapshot`, dùng bởi bộ máy suy luận và GNN (tensor theo bước) |
+| Cập nhật cạnh theo thời gian | Mỗi (nguồn, đích, quan hệ) có một hàng đợi duy trì. Khoá nào bị đánh giá sai thì được ghi thêm một lần trượt; khi toàn bộ là sai thì khoá bị bỏ |
+| Lịch sử tương tác theo track | Mỗi track có hàng đợi 20 bước (vị trí, vận tốc, tốc độ phóng to); track mất sẽ bị quên sau 20 bước |
 
-**Incremental and bounded.** Only the current step's tracks are processed, so memory does not grow with video length. Measured
-cost over 1,500 videos: **0.99 ms per step** on CPU (`experiments/v4/precompute.log`).
+**Tăng dần và có giới hạn.** Mỗi bước chỉ xử lý track của bước đó, nên bộ nhớ không tăng theo độ dài video. Chi phí đo trên
+1.500 video: **0.99 ms mỗi bước** trên CPU (`experiments/v4/precompute.log`).
 
-## 5. Known limitations
-- Fixed corridor regions: on curves and at intersections the "path" is approximate.
-- Image-plane relations: an object far away and one close can produce the same image motion.
-- Heading is not observable, so same / opposite direction are weak or disabled.
-- Track id switches create a new node without history. No relation is copied across ids (tested).
+## 5. Giới hạn đã biết
+- Vùng hành lang cố định: ở khúc cua và giao lộ, "đường đi" chỉ gần đúng.
+- Quan hệ trên mặt phẳng ảnh: một đối tượng ở xa và một đối tượng ở gần có thể cho cùng chuyển động ảnh.
+- Không quan sát được hướng đi, nên quan hệ cùng / ngược chiều yếu hoặc bị tắt.
+- Track bị đổi id sẽ tạo nút mới không có lịch sử. Không quan hệ nào được sao chép giữa các id (đã kiểm thử).
+- **Quan hệ không ổn định** (AI core audit, C2): thời gian tồn tại trung vị của quan hệ là 0.2 s. Một nguyên nhân là track có
+  nhiều khoảng trống. Phase B1 (bình phương tối thiểu trên 1 s + hysteresis) chưa được áp dụng.
