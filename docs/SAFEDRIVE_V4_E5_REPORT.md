@@ -135,6 +135,15 @@ nhiều seed hơn.
 Các nguyên nhân 1–2 khớp với hiện tượng đã biết trong nghiên cứu học chủ động: chọn theo bất định thuần tuý dễ bị lệch và thiếu
 đa dạng. Chưa có thí nghiệm ablation tách riêng từng nguyên nhân.
 
+**Bổ sung sau audit (2026-11-29, `experiments/v4/e5_audit.json`, `SAFEDRIVE_V4_HYBRID_SAMPLING_DESIGN.md` Phase A):**
+- **Ý 1 (lệch tỉ lệ sự kiện) bị làm yếu.** Hybrid có tỉ lệ sự kiện gần bằng uncertainty (0.62 so với 0.64) và tỉ lệ cửa sổ âm gần
+  bằng (0.754 so với 0.740), nhưng mAP cuối cao hơn (0.578 so với 0.528). Lệch tỉ lệ sự kiện một mình không giải thích được kết
+  quả.
+- **Ý 3 (khởi đầu lạnh) yếu.** Random cũng giảm mAP từ 40 lên 80 video ở 3/5 seed, so với 2/5 seed của uncertainty.
+- **Đa dạng có liên hệ mạnh nhất với kết quả.** Entropy tổ hợp điều kiện có ρ = +0.69 với mAP cuối trên 25 lần chạy. Đây là mô tả,
+  có biến gây nhiễu, không phải quan hệ nhân quả.
+- **Các ý trên là giả thuyết hậu kiểm.** Chúng sẽ được kiểm định bằng E7 (đăng ký trước, fold đánh giá mới).
+
 ## 9. Hạn chế
 - Chỉ 5 seed, một tập đánh giá (fold 0, 256 video). Kiểm định có độ nhạy thấp.
 - Oracle là nhãn clip Nexar, tức mô phỏng. Chưa đo thời gian hay chất lượng gán nhãn thật.
