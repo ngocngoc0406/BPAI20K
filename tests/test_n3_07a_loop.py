@@ -49,8 +49,8 @@ def test_blur_is_required_for_the_main_protocol(small):
         loop.prepare(st, 2, "S", decoded={"x": (0.5, 10.0, 0.0)}, require_blur=True)
 
 
-def test_evaluation_is_locked(small):
+def test_evaluation_needs_the_eval_set(small):
     from safedrive_v4.n3_07a import loop
     st, prep = small
-    with pytest.raises(NotImplementedError):
+    with pytest.raises(ValueError):
         loop.run_unit(st, 2, 0, prep, strategies=("I1_random",), budgets=(20, 40), n_members=3, evaluate=True)

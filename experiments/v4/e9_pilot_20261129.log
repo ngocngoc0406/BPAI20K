@@ -1,0 +1,15 @@
+fold 1: prepare 136s, 38364 candidates, 768 eval windows
+unit_k1_s0 done in 69s
+unit_k1_s1 done in 65s
+{
+ "ran": [
+  "unit_k1_s0",
+  "unit_k1_s1"
+ ],
+ "skipped_finished": [],
+ "run_dir": "experiments\\v4\\e9_pilot_20261129"
+}
+
+real	4m32.225s
+user	0m0.000s
+sys	0m0.015s

@@ -1,0 +1,50 @@
+{
+ "protocol": "E9-N3-07A",
+ "lock_file": "experiments/v4/n3_07a_protocol_lock.json",
+ "created": "2026-11-29T12:29:30",
+ "rule": "the lock file is never edited; changes and clarifications are recorded here with reason, impact and approval status",
+ "amendments": {
+  "A1": {
+   "topic": "stage-0 training draw",
+   "status": "PENDING_APPROVAL",
+   "approved_option": null,
+   "problem": "lock \u00a75 asks for 1600 track-S frames of one fold-0 half drawn 'under the sampling rules of \u00a72'. The draw is a single batch, so the batch cap (4 per video) and the total cap (8 per video) allow only 364 (half A) / 357 (half B) frames (dry run, no training). The locked number 1600 is not reachable.",
+   "options": {
+    "spacing_only": "keep the 1.0 s spacing, do not apply the batch / total caps to this single random reference draw -> 1600 frames (dry run: 68 / 70 positives). The caps exist to limit redundancy across active-learning batches, not for a random reference sample.",
+    "locked_rules": "apply all \u00a72 rules -> about 360 frames (exhausted; dry run: 108 / 101 positives); the locked 1600 is abandoned"
+   },
+   "recommended": "spacing_only",
+   "impact": "only the stage-0 reference model; the main experiment is not affected (per-batch capacity 4 x 1020 videos = 4080 >= every batch)"
+  },
+  "A2": {
+   "topic": "stage-0 consistency between the two directions",
+   "status": "ADOPTED (requested in the user's B1 instruction, 2026-11-29)",
+   "rule": "the pooled winner must also be in the tie set (within 0.01 of the maximum) of each direction; otherwise status INCONSISTENT and no metric is selected (human decision)",
+   "impact": "can only prevent a selection, never changes which metric wins"
+  },
+  "A3": {
+   "topic": "stage-0 model and bootstrap seeds (unspecified in the lock)",
+   "status": "ADOPTED before any stage-0 run",
+   "rule": "model seeds 10003 (A->B) and 10004 (B->A); bootstrap seed 10005",
+   "impact": "none (fixes an unspecified value)"
+  },
+  "A4": {
+   "topic": "NA handling (requested in the user's B2 instruction)",
+   "status": "ADOPTED",
+   "rule": "mAP = NA with reason when the training set is single-class (degenerate model) or a horizon lacks both classes; a unit whose AUC-mAP needs an NA point is excluded from that comparison and counted",
+   "impact": "replaces a constant-prediction AP by NA; expected rarely (P(seed set without positives) ~ 1 %)"
+  },
+  "A5": {
+   "topic": "exhaustion in the analysis",
+   "status": "ADOPTED (operationalises lock \u00a72)",
+   "rule": "in a unit, budget points >= the first exhausted point of ANY strategy are dropped for ALL strategies; AUC-mAP is then computed over the remaining common budgets (normalised by their log2 range); final mAP of that unit = NA",
+   "impact": "none unless exhaustion happens (none in the pilot)"
+  },
+  "A6": {
+   "topic": "code integrity",
+   "status": "ADOPTED",
+   "rule": "code hashes in the lock file describe the code at lock time; every run records the hashes of the code it used (run manifest); a resume with different code / lock / amendments / stage-0 artefact is refused",
+   "impact": "none on results"
+  }
+ }
+}

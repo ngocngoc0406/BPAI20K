@@ -40,3 +40,31 @@ Các tệp test: `tests/test_n3_07a_sampler.py` (17, tổng hợp), `tests/test_
 - Test dùng 30 video × giới hạn tích luỹ 8 = 240 < ngân sách 300.
 - Bộ chọn mẫu đã báo cạn ứng viên đúng thiết kế.
 - Đã sửa test (80 video). Mã của bộ chọn mẫu không đổi.
+
+## 5. Bổ sung B1–B4 (2026-11-29)
+- **Toàn bộ bộ test:** **269 đạt, 0 lỗi** (260 s).
+- **Test mới** trong `tests/test_n3_07a_b1_b4.py` (13 test), cùng một test cập nhật trong `test_n3_07a_loop.py`:
+  - `test_evaluation_is_locked` được thay bằng `test_evaluation_needs_the_eval_set`.
+
+| Yêu cầu | Test |
+|---|---|
+| Tái lập tất định | `test_stage0_fold0_only_deterministic_and_complete` (JSON giống hệt); runner chạy lại cho cùng id khung và cùng mAP; `test_bootstrap_known_answers_and_reproducibility` |
+| Chọn chỉ số đúng quy tắc | `test_stage0_decision_rule` |
+| Cô lập fold | Giai đoạn 0 chỉ nạp fold 0; runner và `EvalSet` từ chối fold 0 |
+| Không truy cập held-out | Runner test (không cache held-out nào được nạp) |
+| Không rò rỉ nhãn | `test_runner_stops_on_leakage`; `validate_unit` |
+| Tập đánh giá nhất quán | Sha của tập đánh giá theo đơn vị; phân tích kiểm tra giống nhau trong fold |
+| Checkpoint / chạy tiếp / không chạy trùng | `test_runner_checkpoint_resume_no_duplicates_and_guards` |
+| Bootstrap: tái lập, kết quả biết trước, độ phủ khi rỗng | `test_bootstrap_known_answers_and_reproducibility`, `test_null_effect_ci_coverage` |
+| Holm | `test_holm_and_auc_log2` |
+| Xử lý NA và cạn ứng viên | `test_na_and_exhaustion_handling`, `test_eval_set_labels_and_video_disjointness` |
+| Nhất quán hash protocol | `test_protocol_hash_consistency` |
+| Weighted AP | `test_weighted_ap_equals_sklearn_and_nexar_map` |
+| Nhãn PILOT | `test_pilot_decisions_are_labelled` |
+
+**Hai test ban đầu thất bại, cả hai đều do cách dựng test:**
+- Dữ liệu "rỗng" giả lập lúc đầu cho I2 yếu hơn I1, tức không thực sự rỗng. Đã sửa thành cùng phân phối và kiểm tra độ phủ trên 10
+  bộ dữ liệu.
+- Kết luận của pilot nay được gắn nhãn, nên test kết luận dùng chế độ "SYNTHETIC".
+
+Mã phân tích không thay đổi vì các lỗi này.
