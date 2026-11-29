@@ -16,7 +16,7 @@ bài kiểm thử tổng hợp, nằm trong thư mục tạm.
 | E2 | Tương tác: có đồng thuận về đối tượng và quan hệ không? | **NOT EVALUATED** |
 | E3 | Độ bất định: bất đồng có tập trung ở các nhãn uncertain / độ tin cậy thấp không? | **NOT EVALUATED** |
 | E4 | Gắn bằng chứng: bắt buộc khung hình bằng chứng có thay đổi độ đồng thuận hoặc thời gian gán nhãn không? | **NOT EVALUATED** |
-| E5 | Gán nhãn chủ động so với chọn ngẫu nhiên, cùng ngân sách | **Chưa có kết quả hoàn chỉnh**: lần chạy bị dừng (xem bên dưới) |
+| E5 | Gán nhãn chủ động so với chọn ngẫu nhiên, cùng ngân sách | **Đã đánh giá (mô phỏng, chỉ dev, 5 seed):** uncertainty **không tốt hơn** random; đường học kém hơn ở 5/5 seed (chi tiết: `SAFEDRIVE_V4_E5_REPORT.md`) |
 | E6 | Scene graph tự động có đúng so với tương tác do người gán không? | **NOT EVALUATED** (cần tương tác của người, có id theo vết) |
 
 ## E1: Đồng thuận về sự kiện theo thời gian
@@ -95,18 +95,28 @@ bài kiểm thử tổng hợp, nằm trong thư mục tạm.
   - số tổ hợp điều kiện khác nhau được phủ;
   - chênh lệch AUC ghép cặp so với random, theo từng seed.
 
-### Kết quả E5
-**Trạng thái: CHƯA HOÀN THÀNH.** Lần chạy (`python -m safedrive_v4.evaluation.annotation_e5 --seeds 5`, ước tính ~75 phút) bị
-dừng khi phiên làm việc kết thúc. Nó mới xong seed 0 cho 2/5 chiến lược:
+### Kết quả E5 (2026-11-29; báo cáo đầy đủ: `SAFEDRIVE_V4_E5_REPORT.md`)
+**Trạng thái: ĐÃ ĐÁNH GIÁ** (mô phỏng với nhãn Nexar có sẵn, chỉ dev, 5 seed). Lần chạy chính tái lập đúng 100 % log của lần chạy
+trước (25/25 tổ hợp seed × chiến lược).
 
-| Seed 0, ngân sách 360 video | mAP đánh giá cuối | Tỉ lệ video có sự kiện | Số tổ hợp điều kiện |
-|---|---|---|---|
-| random | 0.572 | 0.49 | 29 |
-| uncertainty | 0.529 | 0.61 | 25 |
+| Chiến lược | mAP cuối (360 video), TB ± SD | AUC-mAP, TB ± SD | Δ AUC so với random [t-CI 95 %] | Seed > random (AUC) | Tỉ lệ video có sự kiện | Số tổ hợp điều kiện |
+|---|---|---|---|---|---|---|
+| random | 0.5560 ± 0.0200 | 0.5205 ± 0.0138 | — | — | 0.50 | 28.4 |
+| uncertainty | 0.5276 ± 0.0115 | 0.4894 ± 0.0120 | −0.0311 [−0.0434, −0.0187] | 0/5 | 0.64 | 25.2 |
+| disagreement | 0.5256 ± 0.0151 | 0.4932 ± 0.0108 | −0.0272 [−0.0414, −0.0131] | 0/5 | 0.63 | 25.2 |
+| rarity | 0.5608 ± 0.0116 | 0.5183 ± 0.0066 | −0.0022 [−0.0132, +0.0089] | 3/5 | 0.56 | 33.2 |
+| hybrid | 0.5777 ± 0.0144 | 0.5156 ± 0.0136 | −0.0048 [−0.0311, +0.0214] | 1/5 | 0.62 | 30.2 |
 
-Một seed **không đủ để kết luận**. Chọn theo độ bất định lấy được nhiều video có sự kiện hơn, nhưng mAP thấp hơn và phủ ít điều
-kiện hơn ở seed này. Cần chạy lại đủ 5 seed, rồi mới báo cáo chênh lệch AUC và khoảng biến thiên theo seed
-(`experiments/v4/annotation_e5.json`).
+- **mAP cuối, uncertainty so với random:** Δ −0.0284, t-CI 95 % [−0.0600, +0.0033], bootstrap theo video [−0.0704, +0.0116]. Không
+  có ý nghĩa thống kê.
+- **Độ nhạy** (rút mẫu đúng công thức v3): Δ AUC −0.0241 [−0.0438, −0.0043], Δ mAP cuối −0.0158 [−0.0391, +0.0076]. Kết luận
+  không đổi.
+- **Hybrid** cao hơn random ở mAP cuối trong 5/5 seed (+0.022), nhưng CI chứa 0, AUC không tốt hơn, và đây là so sánh phụ. Chỉ là
+  giả thuyết cho thí nghiệm sau.
+- **Nguyên nhân khả dĩ:**
+  - uncertainty chọn quá nhiều video có sự kiện (64 %), làm giảm 18 % cửa sổ huấn luyện và nhất là mẫu âm;
+  - kém đa dạng điều kiện (ít video ban đêm);
+  - khởi đầu lạnh.
 
 ## E6: Kiểm chứng scene graph bằng tương tác của con người
 - **Phương pháp:** `kg_link.scene_graph_validation` so sánh quan hệ obj→ego tự động với khoảng tương tác do người gán trên

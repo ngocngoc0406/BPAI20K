@@ -96,3 +96,16 @@
 - Tài liệu: `SAFEDRIVE_V4_ANNOTATION_{DESIGN, DATA_SCHEMA, EXPERIMENTS, USER_GUIDE}.md`.
 - Tài liệu V4 và README được dịch sang tiếng Việt (2026-11-29).
 - v3 vẫn giữ nguyên.
+
+## E5 hoàn tất (2026-11-29)
+- `evaluation/annotation_e5.py`:
+  - sửa `np.trapz` → `np.trapezoid` (numpy 2.5);
+  - lưu kết quả riêng từng seed (đường học, id video được chọn mỗi vòng, thời gian), dự đoán ở ngân sách cuối và cấu hình;
+  - assert chống rò rỉ dữ liệu;
+  - tuỳ chọn `--sampler v3` cho lần chạy độ nhạy.
+  Giao thức đã công bố (`--sampler declared`) giữ nguyên và tái lập 25/25.
+- Mới: `evaluation/annotation_e5_analyze.py` (thống kê ghép cặp theo seed, t-CI, kiểm định hoán vị dấu, bootstrap theo video).
+- **Kết quả:** uncertainty sampling không tốt hơn random. Δ AUC-mAP −0.031 [−0.043, −0.019], 0/5 seed; Δ mAP cuối −0.028, không
+  có ý nghĩa. Xem `SAFEDRIVE_V4_E5_REPORT.md`.
+- Tài liệu mới: `SAFEDRIVE_V4_E5_REPORT.md`, `SAFEDRIVE_V4_ANNOTATION_REPORT.md`, `SAFEDRIVE_V4_ANNOTATION_TEST_REPORT.md`.
+- Bộ test: 228/228 đạt. Hash v3 không đổi.

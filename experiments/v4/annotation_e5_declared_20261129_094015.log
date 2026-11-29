@@ -1,0 +1,133 @@
+seed 0 random       final mAP 0.572 pos 0.49 combos 29  109s
+seed 0 uncertainty  final mAP 0.529 pos 0.61 combos 25  269s
+seed 0 disagreement final mAP 0.512 pos 0.64 combos 27  366s
+seed 0 rarity       final mAP 0.551 pos 0.56 combos 33  443s
+seed 0 hybrid       final mAP 0.581 pos 0.62 combos 30  527s
+seed 1 random       final mAP 0.583 pos 0.52 combos 26  581s
+seed 1 uncertainty  final mAP 0.518 pos 0.65 combos 23  651s
+seed 1 disagreement final mAP 0.514 pos 0.64 combos 25  731s
+seed 1 rarity       final mAP 0.579 pos 0.57 combos 33  808s
+seed 1 hybrid       final mAP 0.592 pos 0.63 combos 29  907s
+seed 2 random       final mAP 0.540 pos 0.45 combos 30  998s
+seed 2 uncertainty  final mAP 0.535 pos 0.64 combos 26  1109s
+seed 2 disagreement final mAP 0.550 pos 0.63 combos 24  1225s
+seed 2 rarity       final mAP 0.553 pos 0.56 combos 33  1315s
+seed 2 hybrid       final mAP 0.569 pos 0.60 combos 30  1435s
+seed 3 random       final mAP 0.547 pos 0.53 combos 32  1527s
+seed 3 uncertainty  final mAP 0.542 pos 0.62 combos 27  1646s
+seed 3 disagreement final mAP 0.525 pos 0.62 combos 26  1764s
+seed 3 rarity       final mAP 0.558 pos 0.55 combos 34  1854s
+seed 3 hybrid       final mAP 0.557 pos 0.61 combos 31  1967s
+seed 4 random       final mAP 0.538 pos 0.50 combos 25  2024s
+seed 4 uncertainty  final mAP 0.514 pos 0.66 combos 25  2123s
+seed 4 disagreement final mAP 0.527 pos 0.62 combos 24  2235s
+seed 4 rarity       final mAP 0.564 pos 0.56 combos 33  2310s
+seed 4 hybrid       final mAP 0.589 pos 0.64 combos 31  2413s
+{
+ "random": {
+  "auc_map_mean": 0.520466652755599,
+  "final_map_per_seed": [
+   0.5716998769987128,
+   0.5827019254559188,
+   0.5399740647940412,
+   0.5470298887134618,
+   0.5383665795754397
+  ],
+  "final_map_mean": 0.5559544671075148,
+  "final_positive_share_mean": 0.49777777777777776,
+  "final_condition_combos_mean": 28.4,
+  "auc_diff_vs_random_per_seed": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "seeds_better_than_random": 0
+ },
+ "uncertainty": {
+  "auc_map_mean": 0.48939594497021865,
+  "final_map_per_seed": [
+   0.5294396669789317,
+   0.5179185618688936,
+   0.5347372792158555,
+   0.5417433938060112,
+   0.514090321105222
+  ],
+  "final_map_mean": 0.5275858445949828,
+  "final_positive_share_mean": 0.6366666666666666,
+  "final_condition_combos_mean": 25.2,
+  "auc_diff_vs_random_per_seed": [
+   -0.04309035292069208,
+   -0.020240170206616115,
+   -0.04003617263918402,
+   -0.026971946937396407,
+   -0.02501489622301306
+  ],
+  "seeds_better_than_random": 0
+ },
+ "disagreement": {
+  "auc_map_mean": 0.49321667142831876,
+  "final_map_per_seed": [
+   0.5124772186541976,
+   0.5135941119502362,
+   0.5499631919876792,
+   0.5249755765532915,
+   0.5272299768628562
+  ],
+  "final_map_mean": 0.525648015201652,
+  "final_positive_share_mean": 0.6316666666666666,
+  "final_condition_combos_mean": 25.2,
+  "auc_diff_vs_random_per_seed": [
+   -0.016255518613994713,
+   -0.036862473745929214,
+   -0.039443246827305156,
+   -0.028955840899883456,
+   -0.014732826549288647
+  ],
+  "seeds_better_than_random": 0
+ },
+ "rarity": {
+  "auc_map_mean": 0.5182997051659832,
+  "final_map_per_seed": [
+   0.5505932861559785,
+   0.5793910921736313,
+   0.5525911033760963,
+   0.5576524760845717,
+   0.5638048166484565
+  ],
+  "final_map_mean": 0.5608065548877469,
+  "final_positive_share_mean": 0.5605555555555556,
+  "final_condition_combos_mean": 33.2,
+  "auc_diff_vs_random_per_seed": [
+   0.004978654189392695,
+   0.0021800957544000354,
+   -0.016841244384916187,
+   -0.004327123010296141,
+   0.0031748795033404997
+  ],
+  "seeds_better_than_random": 3
+ },
+ "hybrid": {
+  "auc_map_mean": 0.5156356142414797,
+  "final_map_per_seed": [
+   0.580893123869139,
+   0.5915684951083814,
+   0.569446916735069,
+   0.5571758857414721,
+   0.589461447340544
+  ],
+  "final_map_mean": 0.5777091737589212,
+  "final_positive_share_mean": 0.62,
+  "final_condition_combos_mean": 30.2,
+  "auc_diff_vs_random_per_seed": [
+   -0.007921767095561916,
+   -0.002250108031792153,
+   -0.031297081393589554,
+   -0.010161967921906156,
+   0.027475731872253495
+  ],
+  "seeds_better_than_random": 1
+ }
+}
+artefacts: experiments\v4\annotation_e5_declared_20261129_094015
