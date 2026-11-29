@@ -1,5 +1,7 @@
 # SafeDrive V4: N3-07A: Chọn ảnh khó theo độ bất định của mô hình: Thiết kế
 
+> **Cập nhật 2026-11-29:** protocol đã được khoá trong `SAFEDRIVE_V4_N3_07A_PROTOCOL_LOCK.md`; khi có khác biệt, bản khoá có hiệu lực (ánh xạ khung `ceil`, giới hạn tích luỹ 8, giai đoạn 0 chỉ trên fold 0 có chia đôi, bootstrap hai tầng). Trạng thái thí nghiệm: xem `SAFEDRIVE_V4_N3_07A_FRAME_SAMPLER_REPORT.md` §6.
+
 **Ngày:** 2026-11-29.
 **Nhánh:** `v4-ai-core`.
 **Trạng thái:** **chỉ audit và thiết kế. NOT READY TO RUN** (lý do ở §8). Chưa chạy, chưa huấn luyện, chưa đổi V3.

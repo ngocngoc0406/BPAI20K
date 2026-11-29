@@ -1,5 +1,7 @@
 # SafeDrive V4: Giao thức thí nghiệm ở mức ảnh (E9, N3-07A)
 
+> **Cập nhật 2026-11-29:** protocol đã được khoá trong `SAFEDRIVE_V4_N3_07A_PROTOCOL_LOCK.md`; khi có khác biệt, bản khoá có hiệu lực (ánh xạ khung `ceil`, giới hạn tích luỹ 8, giai đoạn 0 chỉ trên fold 0 có chia đôi, bootstrap hai tầng). Trạng thái thí nghiệm: xem `SAFEDRIVE_V4_N3_07A_FRAME_SAMPLER_REPORT.md` §6.
+
 **Ngày:** 2026-11-29.
 **Trạng thái:** đăng ký trước; **NOT READY TO RUN**. Mã chưa viết; hướng R cần người gán nhãn.
 **Bản máy đọc được:** `experiments/v4/n3_07a_image_selection_design.json`.

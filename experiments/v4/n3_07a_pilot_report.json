@@ -1,0 +1,363 @@
+{
+ "note": "resource pilot only; no performance metric computed; not evidence for any method",
+ "fold": 1,
+ "seed": 0,
+ "budgets": [
+  100,
+  200,
+  400
+ ],
+ "track": "S",
+ "primary_u_placeholder": "U-H (stage 0 not run)",
+ "time_study_init_s": 0.15404329996090382,
+ "candidate_grid": {
+  "pool_videos": 1020,
+  "keyframes_2hz": 77305,
+  "status_counts": {
+   "clip_weak_negative": 36718,
+   "unknown_post_event": 19699,
+   "unknown_pre_alert": 17202,
+   "ineligible_no_window": 2040,
+   "interval_positive": 1646
+  },
+  "eligible_track_S_share": 0.496268029234849,
+  "eligible_track_R_share": 0.9736110212793481,
+  "time_s": 3.246013900032267
+ },
+ "prepare": {
+  "candidates": 38364,
+  "prev_frames": 37854,
+  "feature_dim": 528,
+  "timing_s": {
+   "candidates": 0.1991251000436023,
+   "features": 105.44704969995655,
+   "embedding": 1.076632700045593,
+   "proxies_rarity": 1.5249176999786869
+  },
+  "blur_in_R": false,
+  "features_rows_per_s": 722.8082740756986
+ },
+ "decode": {
+  "videos": 25,
+  "frames": 77,
+  "seconds": 11.292831299942918,
+  "s_per_video": 0.4517132519977167,
+  "extrapolated_pool_minutes": 7.5360827541619075,
+  "extrapolated_all_dev_minutes": 9.606435159151442
+ },
+ "eval_windows": {
+  "n": 768,
+  "time_s": 25.187942999997176
+ },
+ "unit_time_s": 56.95828159991652,
+ "peak_rss_gb": 0.853426176,
+ "cpu_seconds": 357.890625,
+ "wall_seconds": 205.19632550003007,
+ "mean_cpu_cores_busy": 1.7441375917813282,
+ "logical_cpus": 12,
+ "strategies": {
+  "I1_random": {
+   "audit": {
+    "spacing": 0,
+    "total_cap": 0,
+    "duplicates": 0
+   },
+   "final_n": 400,
+   "rounds": [
+    {
+     "round": 1,
+     "requested": 100,
+     "selected": 100,
+     "shortfall": 0,
+     "exhausted": false,
+     "feasible_at_start": 38077,
+     "cold_start": true,
+     "max_per_video_in_batch": 2,
+     "videos": 93,
+     "degenerate_model": false,
+     "bootstrap_redraws": 0,
+     "revealed_unknown": 0,
+     "time_train_s": 0.45555549999698997,
+     "time_uncertainty_s": 1.6336980999913067,
+     "time_select_s": 0.06384210009127855
+    },
+    {
+     "round": 2,
+     "requested": 200,
+     "selected": 200,
+     "shortfall": 0,
+     "exhausted": false,
+     "feasible_at_start": 37780,
+     "cold_start": true,
+     "max_per_video_in_batch": 2,
+     "videos": 174,
+     "degenerate_model": false,
+     "bootstrap_redraws": 0,
+     "revealed_unknown": 0,
+     "time_train_s": 0.8994989999337122,
+     "time_uncertainty_s": 2.129526700009592,
+     "time_select_s": 0.07616300007794052
+    }
+   ],
+   "reveal_rounds": [
+    0,
+    1,
+    2
+   ]
+  },
+  "I2_uncertainty": {
+   "audit": {
+    "spacing": 0,
+    "total_cap": 0,
+    "duplicates": 0
+   },
+   "final_n": 400,
+   "rounds": [
+    {
+     "round": 1,
+     "requested": 100,
+     "selected": 100,
+     "shortfall": 0,
+     "exhausted": false,
+     "feasible_at_start": 38077,
+     "cold_start": true,
+     "max_per_video_in_batch": 4,
+     "videos": 79,
+     "degenerate_model": false,
+     "bootstrap_redraws": 0,
+     "revealed_unknown": 0,
+     "time_train_s": 0.395102999988012,
+     "time_uncertainty_s": 1.641367799951695,
+     "time_select_s": 0.07012719998601824
+    },
+    {
+     "round": 2,
+     "requested": 200,
+     "selected": 200,
+     "shortfall": 0,
+     "exhausted": false,
+     "feasible_at_start": 37786,
+     "cold_start": true,
+     "max_per_video_in_batch": 4,
+     "videos": 126,
+     "degenerate_model": false,
+     "bootstrap_redraws": 0,
+     "revealed_unknown": 0,
+     "time_train_s": 0.9562712999759242,
+     "time_uncertainty_s": 2.2937258000019938,
+     "time_select_s": 0.07913830003235489
+    }
+   ],
+   "reveal_rounds": [
+    0,
+    1,
+    2
+   ]
+  },
+  "I3_diversity": {
+   "audit": {
+    "spacing": 0,
+    "total_cap": 0,
+    "duplicates": 0
+   },
+   "final_n": 400,
+   "rounds": [
+    {
+     "round": 1,
+     "requested": 100,
+     "selected": 100,
+     "shortfall": 0,
+     "exhausted": false,
+     "feasible_at_start": 38077,
+     "cold_start": true,
+     "max_per_video_in_batch": 4,
+     "videos": 64,
+     "degenerate_model": false,
+     "bootstrap_redraws": 0,
+     "revealed_unknown": 0,
+     "time_train_s": 0.39563869999255985,
+     "time_uncertainty_s": 1.6746622000355273,
+     "time_select_s": 2.609230999951251
+    },
+    {
+     "round": 2,
+     "requested": 200,
+     "selected": 200,
+     "shortfall": 0,
+     "exhausted": false,
+     "feasible_at_start": 37800,
+     "cold_start": false,
+     "max_per_video_in_batch": 4,
+     "videos": 132,
+     "degenerate_model": false,
+     "bootstrap_redraws": 0,
+     "revealed_unknown": 0,
+     "time_train_s": 0.9425055999308825,
+     "time_uncertainty_s": 2.1285264000762254,
+     "time_select_s": 4.391154299955815
+    }
+   ],
+   "reveal_rounds": [
+    0,
+    1,
+    2
+   ]
+  },
+  "I4_class_balanced": {
+   "audit": {
+    "spacing": 0,
+    "total_cap": 0,
+    "duplicates": 0
+   },
+   "final_n": 400,
+   "rounds": [
+    {
+     "round": 1,
+     "requested": 100,
+     "selected": 100,
+     "shortfall": 0,
+     "exhausted": false,
+     "feasible_at_start": 38077,
+     "cold_start": true,
+     "max_per_video_in_batch": 3,
+     "videos": 92,
+     "degenerate_model": false,
+     "bootstrap_redraws": 0,
+     "revealed_unknown": 0,
+     "time_train_s": 0.4253068999387324,
+     "time_uncertainty_s": 1.569411400007084,
+     "time_select_s": 0.07495340006425977
+    },
+    {
+     "round": 2,
+     "requested": 200,
+     "selected": 200,
+     "shortfall": 0,
+     "exhausted": false,
+     "feasible_at_start": 37785,
+     "cold_start": true,
+     "max_per_video_in_batch": 3,
+     "videos": 167,
+     "degenerate_model": false,
+     "bootstrap_redraws": 0,
+     "revealed_unknown": 0,
+     "time_train_s": 0.8891630000434816,
+     "time_uncertainty_s": 2.1641540999989957,
+     "time_select_s": 0.0811099000275135
+    }
+   ],
+   "reveal_rounds": [
+    0,
+    1,
+    2
+   ]
+  },
+  "I5_unc_div": {
+   "audit": {
+    "spacing": 0,
+    "total_cap": 0,
+    "duplicates": 0
+   },
+   "final_n": 400,
+   "rounds": [
+    {
+     "round": 1,
+     "requested": 100,
+     "selected": 100,
+     "shortfall": 0,
+     "exhausted": false,
+     "feasible_at_start": 38077,
+     "cold_start": true,
+     "max_per_video_in_batch": 4,
+     "videos": 70,
+     "degenerate_model": false,
+     "bootstrap_redraws": 0,
+     "revealed_unknown": 0,
+     "time_train_s": 0.44131640007253736,
+     "time_uncertainty_s": 1.6531745999818668,
+     "time_select_s": 2.9269534000195563
+    },
+    {
+     "round": 2,
+     "requested": 200,
+     "selected": 200,
+     "shortfall": 0,
+     "exhausted": false,
+     "feasible_at_start": 37787,
+     "cold_start": false,
+     "max_per_video_in_batch": 4,
+     "videos": 137,
+     "degenerate_model": false,
+     "bootstrap_redraws": 0,
+     "revealed_unknown": 0,
+     "time_train_s": 0.8542660999810323,
+     "time_uncertainty_s": 2.3039305000565946,
+     "time_select_s": 5.758409800007939
+    }
+   ],
+   "reveal_rounds": [
+    0,
+    1,
+    2
+   ]
+  },
+  "I6_unc_div_rar": {
+   "audit": {
+    "spacing": 0,
+    "total_cap": 0,
+    "duplicates": 0
+   },
+   "final_n": 400,
+   "rounds": [
+    {
+     "round": 1,
+     "requested": 100,
+     "selected": 100,
+     "shortfall": 0,
+     "exhausted": false,
+     "feasible_at_start": 38077,
+     "cold_start": true,
+     "max_per_video_in_batch": 4,
+     "videos": 61,
+     "degenerate_model": false,
+     "bootstrap_redraws": 0,
+     "revealed_unknown": 0,
+     "time_train_s": 0.40713170007802546,
+     "time_uncertainty_s": 1.6446752999909222,
+     "time_select_s": 3.2908708000322804
+    },
+    {
+     "round": 2,
+     "requested": 200,
+     "selected": 200,
+     "shortfall": 0,
+     "exhausted": false,
+     "feasible_at_start": 37792,
+     "cold_start": false,
+     "max_per_video_in_batch": 4,
+     "videos": 118,
+     "degenerate_model": false,
+     "bootstrap_redraws": 0,
+     "revealed_unknown": 0,
+     "time_train_s": 0.9175404999405146,
+     "time_uncertainty_s": 2.2909055000636727,
+     "time_select_s": 6.330601699999534
+    }
+   ],
+   "reveal_rounds": [
+    0,
+    1,
+    2
+   ]
+  }
+ },
+ "seed_set_size": 100,
+ "same_seed_set_for_all_strategies": true,
+ "same_pool_for_all_strategies": true,
+ "extrapolation": {
+  "unit_seconds_6_strategies_to_3200": 452.1250994193251,
+  "units_main": 40,
+  "main_hours": 5.023612215770279,
+  "note": "prepare() is per fold (4x) but counted per unit here: conservative"
+ }
+}
