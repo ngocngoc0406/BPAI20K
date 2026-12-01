@@ -48,7 +48,10 @@ def test_warning_policy_separates_uncertainty_from_risk():
     assert lv == ["LOW", "LOW", "HIGH"]                              # onset needs k consecutive steps
     p.reset()
     lv = [p.decide(0.1, 0.0, 0.2).level for _ in range(3)]
-    assert lv[-1] == "INSUFFICIENT_EVIDENCE"                         # degraded input is not reported as risk
+    assert lv[-1] == "LOW"                                           # audit C1: low SL reliability is recorded, not a gate
+    p.reset()
+    lv = [p.decide(0.1, 0.0, 0.9, input_degraded=True).level for _ in range(3)]
+    assert lv[-1] == "DEGRADED_INPUT"                                # degraded input is not reported as risk
     p.reset()
     d = [p.decide(0.95, 0.0, 0.2) for _ in range(3)][-1]
     assert d.level == "HIGH" and d.perception_reliability == 0.2    # high risk is never hidden by low reliability

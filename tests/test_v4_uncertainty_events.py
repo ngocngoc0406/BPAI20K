@@ -86,12 +86,17 @@ def test_warning_policy_five_states():
     p = WarningPolicy(0.5, 0.8, 3, 0.45)
     assert [p.decide(0.9, 0, 0.9).level for _ in range(3)][-1] == "HIGH"
     d = p.decide(0.9, 0, 0.2)
-    assert d.level == "HIGH" and d.cautious                                  # high risk, unreliable perception -> cautious HIGH
+    assert d.level == "HIGH" and not d.cautious                              # audit C1: low SL reliability is not a gate
+    assert d.perception_reliability == 0.2 and d.flags["perception_reliability_below_display_threshold"]
+    d = p.decide(0.9, 0, 0.9, ood=0.995)
+    assert d.level == "HIGH" and d.cautious                                  # an independent condition (OOD) still flags HIGH
     d = p.decide(0.9, 0, 0.9, input_degraded=True, input_reasons=["image black"])
     assert d.level == "DEGRADED_INPUT" and d.input_degraded
     assert [p.decide(0.9, 0, 0.9).level for _ in range(3)][-1] == "HIGH"      # onset counter restarted after degraded input
     p.reset()
-    assert [p.decide(0.1, 0, 0.2).level for _ in range(3)][-1] == "INSUFFICIENT_EVIDENCE"
+    assert [p.decide(0.1, 0, 0.2).level for _ in range(3)][-1] == "LOW"           # audit C1: low SL alone changes nothing
+    p.reset()
+    assert [p.decide(0.1, 0, 0.9, ood=0.995).level for _ in range(3)][-1] == "INSUFFICIENT_EVIDENCE"   # OOD still does
     g = WarningPolicy(0.5, 0.8, 3, 0.45, evidence_min=0.3)                   # optional evidence gate (H4 policy P1)
     assert [g.decide(0.9, 0, 0.9, kg_evidence=0.1).level for _ in range(3)][-1] == "LOW"
     g.reset()

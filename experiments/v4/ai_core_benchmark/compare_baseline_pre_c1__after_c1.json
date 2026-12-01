@@ -1,0 +1,153 @@
+{
+ "before": "baseline_pre_c1",
+ "after": "after_c1",
+ "same_protocol": {
+  "splits_full_sha256": true,
+  "annotations_csv_sha256_raw_bytes": true,
+  "dev_feature_caches": true,
+  "dev_sl_channel_caches": true,
+  "dev_ids_digest": true,
+  "libraries": true,
+  "benchmark_code": true
+ },
+ "code_changed_between_runs": [
+  "safedrive_v4/warning/policy.py"
+ ],
+ "v3_risk_streams_identical": true,
+ "step_levels": {
+  "before": {
+   "LOW": 198950,
+   "MODERATE": 859,
+   "HIGH": 800,
+   "INSUFFICIENT_EVIDENCE": 38728,
+   "DEGRADED_INPUT": 1650
+  },
+  "after": {
+   "LOW": 237661,
+   "MODERATE": 876,
+   "HIGH": 800,
+   "INSUFFICIENT_EVIDENCE": 0,
+   "DEGRADED_INPUT": 1650
+  },
+  "n_steps": 240987
+ },
+ "step_transitions_before_to_after": {
+  "INSUFFICIENT_EVIDENCE -> LOW": 38711,
+  "INSUFFICIENT_EVIDENCE -> MODERATE": 17
+ },
+ "blocked_before": {
+  "moderate_steps_shown_as_insufficient": 17,
+  "high_steps_hidden": 0,
+  "low_steps_shown_as_insufficient": 38711,
+  "high_steps_flagged_cautious_by_sl": 10,
+  "insufficient_due_to_sl_steps": 38728
+ },
+ "after_checks": {
+  "insufficient_due_to_sl_steps": 0,
+  "high_cautious_due_to_sl_steps": 0
+ },
+ "restored_alert_episodes": {
+  "positive_videos": 3,
+  "negative_videos": 1
+ },
+ "positive_outcome_changes_moderate_or_high": {
+  "late_only -> late_only": 79,
+  "late_only -> timely": 1,
+  "missed -> late_only": 1,
+  "missed -> missed": 408,
+  "timely -> timely": 149
+ },
+ "positive_outcome_change_examples": {
+  "00144": {
+   "before": "late_only",
+   "after": "timely",
+   "lead_before_s": null,
+   "lead_after_s": 0.032999237060547415,
+   "event_time_s": 20.233
+  },
+  "00328": {
+   "before": "miss_early_only",
+   "after": "late_only",
+   "lead_before_s": null,
+   "lead_after_s": null,
+   "event_time_s": 19.355
+  }
+ },
+ "false_alarms_moderate_or_high_on_negatives": {
+  "before_episodes": 135,
+  "after_episodes": 136,
+  "hours": 6.522777787049598,
+  "videos_more": 1,
+  "videos_fewer": 0,
+  "before_per_hour": 20.696703828855036,
+  "after_per_hour": 20.850012746105815
+ },
+ "decision_alerts": {
+  "alert_moderate_or_high": {
+   "before": {
+    "timely": 149,
+    "late_only": 80,
+    "missed": 409,
+    "recall_timely": 0.2335423197492163,
+    "late_rate": 0.12539184952978055,
+    "miss_rate": 0.6410658307210031,
+    "lead_p50_s": 0.8649996185302733,
+    "neg_episodes_per_hour": 20.696703828854993
+   },
+   "after": {
+    "timely": 150,
+    "late_only": 80,
+    "missed": 408,
+    "recall_timely": 0.23510971786833856,
+    "late_rate": 0.12539184952978055,
+    "miss_rate": 0.6394984326018809,
+    "lead_p50_s": 0.8659998092651371,
+    "neg_episodes_per_hour": 20.850012746105772
+   }
+  },
+  "alert_high": {
+   "before": {
+    "timely": 106,
+    "late_only": 49,
+    "missed": 483,
+    "recall_timely": 0.16614420062695925,
+    "late_rate": 0.0768025078369906,
+    "miss_rate": 0.7570532915360502,
+    "lead_p50_s": 0.775500381469727,
+    "neg_episodes_per_hour": 9.965079621300552
+   },
+   "after": {
+    "timely": 106,
+    "late_only": 49,
+    "missed": 483,
+    "recall_timely": 0.16614420062695925,
+    "late_rate": 0.0768025078369906,
+    "miss_rate": 0.7570532915360502,
+    "lead_p50_s": 0.775500381469727,
+    "neg_episodes_per_hour": 9.965079621300552
+   }
+  },
+  "alert_insufficient_evidence": {
+   "before": {
+    "timely": 241,
+    "late_only": 200,
+    "missed": 197,
+    "recall_timely": 0.3777429467084639,
+    "late_rate": 0.31347962382445144,
+    "miss_rate": 0.30877742946708464,
+    "lead_p50_s": 3.4329996185302747,
+    "neg_episodes_per_hour": 687.1305671179858
+   },
+   "after": {
+    "timely": 0,
+    "late_only": 0,
+    "missed": 638,
+    "recall_timely": 0.0,
+    "late_rate": 0.0,
+    "miss_rate": 1.0,
+    "lead_p50_s": null,
+    "neg_episodes_per_hour": 0.0
+   }
+  }
+ }
+}
