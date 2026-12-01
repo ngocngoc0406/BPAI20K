@@ -1,0 +1,230 @@
+{
+ "rule": "1e6 + int(sha256('SafeDrive-E10|<role>|k<k>|s<s>')[:8], 16) mod (2^31 - 1e6)",
+ "folds": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "seeds": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9
+ ],
+ "roles": [
+  "seed_set",
+  "selection",
+  "model"
+ ],
+ "units": {
+  "k1_s0": {
+   "seed_set": 409919183,
+   "selection": 1554778053,
+   "model": 239454235
+  },
+  "k1_s1": {
+   "seed_set": 1489850138,
+   "selection": 736468342,
+   "model": 1277116965
+  },
+  "k1_s2": {
+   "seed_set": 230212896,
+   "selection": 94515610,
+   "model": 2094247892
+  },
+  "k1_s3": {
+   "seed_set": 382854641,
+   "selection": 1646308526,
+   "model": 644135592
+  },
+  "k1_s4": {
+   "seed_set": 981388792,
+   "selection": 1721541233,
+   "model": 742582826
+  },
+  "k1_s5": {
+   "seed_set": 1863557453,
+   "selection": 724498981,
+   "model": 1376747231
+  },
+  "k1_s6": {
+   "seed_set": 1383162273,
+   "selection": 401178753,
+   "model": 1904464808
+  },
+  "k1_s7": {
+   "seed_set": 260869419,
+   "selection": 1063685587,
+   "model": 1700752810
+  },
+  "k1_s8": {
+   "seed_set": 1446110855,
+   "selection": 71924688,
+   "model": 161826200
+  },
+  "k1_s9": {
+   "seed_set": 338597958,
+   "selection": 1097059645,
+   "model": 234687900
+  },
+  "k2_s0": {
+   "seed_set": 1242166591,
+   "selection": 1531148907,
+   "model": 563877248
+  },
+  "k2_s1": {
+   "seed_set": 1869803381,
+   "selection": 2067068358,
+   "model": 1096377016
+  },
+  "k2_s2": {
+   "seed_set": 1016396189,
+   "selection": 516116627,
+   "model": 854879574
+  },
+  "k2_s3": {
+   "seed_set": 434495110,
+   "selection": 1839090488,
+   "model": 1057655164
+  },
+  "k2_s4": {
+   "seed_set": 356507006,
+   "selection": 517212631,
+   "model": 2027162910
+  },
+  "k2_s5": {
+   "seed_set": 566773004,
+   "selection": 1941194655,
+   "model": 2026664549
+  },
+  "k2_s6": {
+   "seed_set": 1751375790,
+   "selection": 571898503,
+   "model": 527037254
+  },
+  "k2_s7": {
+   "seed_set": 1061605375,
+   "selection": 1564216208,
+   "model": 343909885
+  },
+  "k2_s8": {
+   "seed_set": 1302479298,
+   "selection": 989774817,
+   "model": 221077769
+  },
+  "k2_s9": {
+   "seed_set": 494770246,
+   "selection": 1915789844,
+   "model": 824293460
+  },
+  "k3_s0": {
+   "seed_set": 927218191,
+   "selection": 1455412588,
+   "model": 1987613500
+  },
+  "k3_s1": {
+   "seed_set": 1256406981,
+   "selection": 412577395,
+   "model": 1478075659
+  },
+  "k3_s2": {
+   "seed_set": 13248844,
+   "selection": 1334525944,
+   "model": 1687815412
+  },
+  "k3_s3": {
+   "seed_set": 1839438940,
+   "selection": 1105059937,
+   "model": 1242319731
+  },
+  "k3_s4": {
+   "seed_set": 1755088027,
+   "selection": 2024287295,
+   "model": 105459136
+  },
+  "k3_s5": {
+   "seed_set": 552334745,
+   "selection": 1724781952,
+   "model": 1875810044
+  },
+  "k3_s6": {
+   "seed_set": 868033708,
+   "selection": 595505350,
+   "model": 756662617
+  },
+  "k3_s7": {
+   "seed_set": 94725784,
+   "selection": 68853744,
+   "model": 920487624
+  },
+  "k3_s8": {
+   "seed_set": 764458005,
+   "selection": 1505348146,
+   "model": 2051321973
+  },
+  "k3_s9": {
+   "seed_set": 1178275188,
+   "selection": 1902895121,
+   "model": 81898098
+  },
+  "k4_s0": {
+   "seed_set": 150648620,
+   "selection": 395270088,
+   "model": 1232857033
+  },
+  "k4_s1": {
+   "seed_set": 1475195608,
+   "selection": 627094674,
+   "model": 1912640365
+  },
+  "k4_s2": {
+   "seed_set": 1033713451,
+   "selection": 463107180,
+   "model": 1082164800
+  },
+  "k4_s3": {
+   "seed_set": 1897225882,
+   "selection": 1513786855,
+   "model": 1278074050
+  },
+  "k4_s4": {
+   "seed_set": 178460614,
+   "selection": 318384172,
+   "model": 232805524
+  },
+  "k4_s5": {
+   "seed_set": 1098794343,
+   "selection": 473620899,
+   "model": 1409894711
+  },
+  "k4_s6": {
+   "seed_set": 941289529,
+   "selection": 1782907799,
+   "model": 894650110
+  },
+  "k4_s7": {
+   "seed_set": 1173784592,
+   "selection": 632669622,
+   "model": 1686388602
+  },
+  "k4_s8": {
+   "seed_set": 2012025007,
+   "selection": 1609131320,
+   "model": 1932628707
+  },
+  "k4_s9": {
+   "seed_set": 151886268,
+   "selection": 256473033,
+   "model": 273188526
+  }
+ },
+ "disjoint_from": "E9 (11000/12000/13000 keys, stage-0 10001-10005, bootstrap 20261130, eval 5000+k), PRE-E10 (95000/96000/97000 keys), readiness and test keys (91001/92001/93001)",
+ "manifest_sha256": "f17a43408d8d6e5aae26429afc2e042fd51946a9f626755a0656463e4bd9933e"
+}

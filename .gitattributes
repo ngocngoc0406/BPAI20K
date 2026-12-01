@@ -1,3 +1,54 @@
 experiments/v4/** -text
 safedrive_v4/n3_07a/*.py -text
 safedrive_v4/evaluation/e9_seed_only_bootstrap.py -text
+
+# E10 code lock: files pinned by SHA-256 must be checked out with exactly the pinned bytes. One explicit rule per
+# file (no repository-wide rule); the rule matches the file's current line endings. Checked by
+# e10_prereg.line_ending_status() (preflight fails closed on any drift).
+configs/default.yaml text eol=lf
+configs/frozen_v3_hashes.json text eol=crlf
+docs/SAFEDRIVE_V4_E10_AMENDMENT_1.md text eol=lf
+docs/SAFEDRIVE_V4_E10_AMENDMENT_2.md text eol=lf
+docs/SAFEDRIVE_V4_E10_PREREGISTRATION.md text eol=lf
+safedrive_v4/__init__.py text eol=lf
+safedrive_v4/frame_al/__init__.py text eol=lf
+safedrive_v4/frame_al/candidates.py text eol=lf
+safedrive_v4/frame_al/dev_pool.py text eol=lf
+safedrive_v4/frame_al/e10_analysis.py text eol=crlf
+safedrive_v4/frame_al/e10_prereg.py text eol=crlf
+safedrive_v4/frame_al/e9_compat.py text eol=lf
+safedrive_v4/frame_al/explain.py text eol=crlf
+safedrive_v4/frame_al/features_adapter.py text eol=lf
+safedrive_v4/frame_al/heldout_guard.py text eol=lf
+safedrive_v4/frame_al/pre_e10_diagnostic.py text eol=crlf
+safedrive_v4/frame_al/r_runner.py text eol=crlf
+safedrive_v4/frame_al/scoring.py text eol=crlf
+safedrive_v4/frame_al/selection.py text eol=crlf
+safedrive_v4/frame_al/stage.py text eol=lf
+src/__init__.py -text
+src/data/__init__.py -text
+src/data/annotation_parser.py text eol=lf
+src/data/dataset_loader.py text eol=lf
+src/detection/__init__.py -text
+src/detection/detector.py text eol=lf
+src/evaluation/__init__.py -text
+src/evaluation/metrics.py text eol=lf
+src/features/__init__.py -text
+src/features/ego_motion.py text eol=lf
+src/features/frame_diff.py text eol=lf
+src/features/motion_features.py text eol=lf
+src/features/optical_flow.py text eol=crlf
+src/features/relational.py text eol=lf
+src/features/window_features.py text eol=crlf
+src/prediction/__init__.py -text
+src/prediction/light_models.py text eol=lf
+src/prediction/windows.py text eol=crlf
+src/preprocessing/__init__.py -text
+src/preprocessing/feature_cache.py text eol=crlf
+src/realworld/__init__.py text eol=lf
+src/realworld/provenance.py text eol=lf
+src/uncertainty/__init__.py -text
+src/uncertainty/calibration.py text eol=lf
+src/utils/__init__.py -text
+src/utils/config.py text eol=lf
+safedrive_v4/frame_al/e10_orchestrator.py text eol=lf

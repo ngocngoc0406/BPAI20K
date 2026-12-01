@@ -63,3 +63,61 @@ def _campaign_logs_to_tmp(tmp_path, monkeypatch):
     monkeypatch.setattr(privacy, "REVIEW_LOG", tmp_path / "_privacy_review_log.jsonl")
     monkeypatch.setattr(training, "SUBMISSIONS", tmp_path / "_training_submissions.jsonl")
     monkeypatch.setattr(readiness, "ENCRYPTION_PATH", tmp_path / "_encryption_status.jsonl")
+
+
+# ---------------------------------------------------------------- E10 safety: no test may execute an official unit
+class RealOfficialExecution(AssertionError):
+    """A test reached the real execution boundary with something other than synthetic data."""
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _guard_e10_execution_boundary():
+    """Layer 1 (whole session, also covers module fixtures): only SYNTHETIC may cross r_runner's execution boundary
+    (READINESS never reaches it; the boundary itself additionally verifies that SYNTHETIC data really is synthetic)."""
+    from safedrive_v4.frame_al import r_runner as R
+    real = R._execute_unit
+
+    def guarded(*args, **kwargs):
+        mode = kwargs["mode"] if "mode" in kwargs else args[6]
+        if mode != "SYNTHETIC":
+            raise RealOfficialExecution(f"a test tried to execute a unit in mode {mode!r}")
+        return real(*args, **kwargs)
+
+    e10_main = ROOT / "experiments" / "v4" / "e10_main"
+    existed = e10_main.exists()
+    mp = pytest.MonkeyPatch()
+    mp.setattr(R, "_execute_unit", guarded)
+    yield
+    mp.undo()
+    assert e10_main.exists() == existed, "a test created or removed experiments/v4/e10_main"
+
+
+@pytest.fixture(autouse=True)
+def _hide_real_e10_code_lock(tmp_path, monkeypatch):
+    """Layer 2: by default no test sees the real code lock, so results do not depend on whether it exists."""
+    from safedrive_v4.frame_al import e10_prereg as P
+    from safedrive_v4.frame_al import r_runner as R
+    monkeypatch.setattr(R, "E10_LOCK", str(tmp_path / "_no_real_code_lock" / P.LOCK_V4))
+
+
+@pytest.fixture()
+def e10_boundary(monkeypatch):
+    """Mocks the execution boundary and every training / inference / input-building call; records any attempt."""
+    from safedrive_v4.frame_al import r_runner as R
+    from safedrive_v4.n3_07a.model import FrameEnsemble
+    calls = []
+
+    def trap(name):
+        def f(*a, **k):
+            calls.append(name)
+            raise RealOfficialExecution(f"{name} was reached")
+        return f
+
+    monkeypatch.setattr(R, "_execute_unit", trap("_execute_unit"))
+    monkeypatch.setattr(R, "_build_inputs", trap("_build_inputs"))
+    monkeypatch.setattr(R.S, "train", trap("scoring.train"))
+    monkeypatch.setattr(R.S, "score", trap("scoring.score"))
+    monkeypatch.setattr(R, "select_batch", trap("select_batch"))
+    monkeypatch.setattr(FrameEnsemble, "fit", trap("FrameEnsemble.fit"))
+    monkeypatch.setattr(FrameEnsemble, "predict_samples", trap("FrameEnsemble.predict_samples"))
+    return calls
