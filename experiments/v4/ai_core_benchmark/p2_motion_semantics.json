@@ -1,0 +1,2037 @@
+{
+ "tag": "p2_motion_semantics",
+ "created": "2026-12-02T12:24:04",
+ "scope": "verification only (synthetic scenes); no product code changed; the default builder config is used unchanged",
+ "definitions": "AI-core audit P2 (verification only): what physical quantity is the scene-graph scale growth g, and which one do the\nobj -> ego relations need?  Synthetic scenes with KNOWN camera and object motion; no product code is changed.\n\n    python -m safedrive_v4.evaluation.p2_motion_semantics --tag p2_motion_semantics\n\nWorld and camera: pinhole camera at height 1.3 m, no pitch, horizontal field of view 90 deg, 1280x720 aspect, normalised image\ncoordinates (x/w, y/h) like the v3 caches; x right, y down, z forward; ego yaw about the vertical axis; 10 Hz steps.\nObjects are 3-D boxes on the road (car 1.8 x 1.5 x 4.5 m, pedestrian 0.6 x 1.7 x 0.4 m); the detector box is the image\nbounding box of the 8 projected corners (no detector noise: the semantics are tested, not the noise).\n\nGround-truth quantities at each step (central difference over +-1 step):\n  g_cam    = -dZ/dt / Z, Z = depth of the object's centre in CAMERA coordinates. Image size ~ 1/Z, so g_cam = d ln(size)/dt =\n             1 / time-to-contact (Lee's tau). This is \"approaching the ego\" (positive) / \"moving away from the ego\" (negative).\n  g_scene  = the part of g_cam produced by the object's OWN world motion (ego motion removed): -(v_obj . z_cam) / Z.\n             0 for a parked car, whatever the ego does.\nBuilder quantity: the unchanged SceneGraphBuilder (default config, two_point, k = 3) fed with the synthetic boxes and a camera\ntransform M (step-1 -> step, normalised coordinates), with M from:\n  none            identity (no compensation)                                  -> raw two-point image growth\n  rotation_ideal  K R K^-1 (exact rotation-only homography: compensates yaw, not translation)\n  road_ideal      K (R + t n^T / h) K^-1 (exact homography of the road plane)\n  est_road / est_urban / est_open   emulation of the v3 estimator: RANSAC homography (cv2.findHomography, 2 px, 320x180 px,\n                  0.3 px point noise) on background points visible in both frames, objects (+10 %) and the bottom 12 % hood band\n                  masked, from road-plane points only / road + building facades (6-10 m to the side, up to 8 m high) /\n                  road + distant scenery (150-300 m).\nObjects are placed so that at the evaluated step they are 10-20 m away (image area above the builder's min_area gate 0.002;\nthe area is reported). Each estimator call records whether v3's validity check (|det(H[:2,:2]) - 1| < 0.5) rejected the\nhomography (the builder then receives the identity).\nExpected relation (same thresholds as the builder): APPROACHING if g_cam > 0.15, MOVING_AWAY if g_cam < -0.15, else none.\n",
+ "camera": {
+  "height_m": 1.3,
+  "hfov_deg": 90.0,
+  "aspect": 1.7777777777777777,
+  "fx_widths": 0.5000000000000001,
+  "dt_s": 0.1
+ },
+ "scene_graph_config_hash": "8f82a62f706c367f04f020f5025005b8fdb6fd43a52f83cb4822907b7253a377",
+ "summary_by_transform": {
+  "none": {
+   "cases": 14,
+   "mean_abs_error_vs_g_cam": 0.0554856357412175,
+   "mean_abs_error_vs_g_scene": 0.43610082878388096,
+   "radial_relation_matches_ego_relative_truth": 14,
+   "sign_matches_g_cam_when_abs_g_cam_ge_0.15": "8/8"
+  },
+  "rotation_ideal": {
+   "cases": 14,
+   "mean_abs_error_vs_g_cam": 0.05399025238851967,
+   "mean_abs_error_vs_g_scene": 0.4346054454311842,
+   "radial_relation_matches_ego_relative_truth": 14,
+   "sign_matches_g_cam_when_abs_g_cam_ge_0.15": "8/8"
+  },
+  "road_ideal": {
+   "cases": 14,
+   "mean_abs_error_vs_g_cam": 0.27626595239603724,
+   "mean_abs_error_vs_g_scene": 0.13862124313968338,
+   "radial_relation_matches_ego_relative_truth": 9,
+   "sign_matches_g_cam_when_abs_g_cam_ge_0.15": "7/8"
+  },
+  "est_road": {
+   "cases": 14,
+   "mean_abs_error_vs_g_cam": 0.07194890991310923,
+   "mean_abs_error_vs_g_scene": 0.42758175950137023,
+   "radial_relation_matches_ego_relative_truth": 13,
+   "sign_matches_g_cam_when_abs_g_cam_ge_0.15": "8/8"
+  },
+  "est_urban": {
+   "cases": 14,
+   "mean_abs_error_vs_g_cam": 0.2760684764727927,
+   "mean_abs_error_vs_g_scene": 0.14657918604659917,
+   "radial_relation_matches_ego_relative_truth": 7,
+   "sign_matches_g_cam_when_abs_g_cam_ge_0.15": "6/8"
+  },
+  "est_open": {
+   "cases": 14,
+   "mean_abs_error_vs_g_cam": 0.25860206133144026,
+   "mean_abs_error_vs_g_scene": 0.1858902934856197,
+   "radial_relation_matches_ego_relative_truth": 8,
+   "sign_matches_g_cam_when_abs_g_cam_ge_0.15": "7/8"
+  }
+ },
+ "cases": [
+  {
+   "case": "C01 camera still, car still",
+   "variant": "none",
+   "step": 12,
+   "Z_m": 20.0,
+   "g_cam": -0.0,
+   "g_scene": -0.0,
+   "g_builder": -6.291263806209221e-15,
+   "g_builder_minus_g_cam": -6.291263806209221e-15,
+   "g_builder_minus_g_scene": -6.291263806209221e-15,
+   "expected_radial_relation_ego_relative": "none",
+   "builder_radial_relation": "none",
+   "box_at_eval": [
+    0.47464788732394364,
+    0.4899843505477308,
+    0.5253521126760563,
+    0.5651017214397496
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.003808768101567147,
+   "estimator_outcome_steps": {}
+  },
+  {
+   "case": "C01 camera still, car still",
+   "variant": "rotation_ideal",
+   "step": 12,
+   "Z_m": 20.0,
+   "g_cam": -0.0,
+   "g_scene": -0.0,
+   "g_builder": -6.291263806209221e-15,
+   "g_builder_minus_g_cam": -6.291263806209221e-15,
+   "g_builder_minus_g_scene": -6.291263806209221e-15,
+   "expected_radial_relation_ego_relative": "none",
+   "builder_radial_relation": "none",
+   "box_at_eval": [
+    0.47464788732394364,
+    0.4899843505477308,
+    0.5253521126760563,
+    0.5651017214397496
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.003808768101567147,
+   "estimator_outcome_steps": {}
+  },
+  {
+   "case": "C01 camera still, car still",
+   "variant": "road_ideal",
+   "step": 12,
+   "Z_m": 20.0,
+   "g_cam": -0.0,
+   "g_scene": -0.0,
+   "g_builder": -6.291263806209221e-15,
+   "g_builder_minus_g_cam": -6.291263806209221e-15,
+   "g_builder_minus_g_scene": -6.291263806209221e-15,
+   "expected_radial_relation_ego_relative": "none",
+   "builder_radial_relation": "none",
+   "box_at_eval": [
+    0.47464788732394364,
+    0.4899843505477308,
+    0.5253521126760563,
+    0.5651017214397496
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.003808768101567147,
+   "estimator_outcome_steps": {}
+  },
+  {
+   "case": "C01 camera still, car still",
+   "variant": "est_road",
+   "step": 12,
+   "Z_m": 20.0,
+   "g_cam": -0.0,
+   "g_scene": -0.0,
+   "g_builder": 0.044365999994655514,
+   "g_builder_minus_g_cam": 0.044365999994655514,
+   "g_builder_minus_g_scene": 0.044365999994655514,
+   "expected_radial_relation_ego_relative": "none",
+   "builder_radial_relation": "none",
+   "box_at_eval": [
+    0.47464788732394364,
+    0.4899843505477308,
+    0.5253521126760563,
+    0.5651017214397496
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.003808768101567147,
+   "estimator_outcome_steps": {
+    "ok": 15
+   }
+  },
+  {
+   "case": "C01 camera still, car still",
+   "variant": "est_urban",
+   "step": 12,
+   "Z_m": 20.0,
+   "g_cam": -0.0,
+   "g_scene": -0.0,
+   "g_builder": 0.009496831161215358,
+   "g_builder_minus_g_cam": 0.009496831161215358,
+   "g_builder_minus_g_scene": 0.009496831161215358,
+   "expected_radial_relation_ego_relative": "none",
+   "builder_radial_relation": "none",
+   "box_at_eval": [
+    0.47464788732394364,
+    0.4899843505477308,
+    0.5253521126760563,
+    0.5651017214397496
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.003808768101567147,
+   "estimator_outcome_steps": {
+    "ok": 15
+   }
+  },
+  {
+   "case": "C01 camera still, car still",
+   "variant": "est_open",
+   "step": 12,
+   "Z_m": 20.0,
+   "g_cam": -0.0,
+   "g_scene": -0.0,
+   "g_builder": 0.006624642677260558,
+   "g_builder_minus_g_cam": 0.006624642677260558,
+   "g_builder_minus_g_scene": 0.006624642677260558,
+   "expected_radial_relation_ego_relative": "none",
+   "builder_radial_relation": "none",
+   "box_at_eval": [
+    0.47464788732394364,
+    0.4899843505477308,
+    0.5253521126760563,
+    0.5651017214397496
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.003808768101567147,
+   "estimator_outcome_steps": {
+    "ok": 15
+   }
+  },
+  {
+   "case": "C02 camera still, car approaching 5 m/s",
+   "variant": "none",
+   "step": 12,
+   "Z_m": 20.0,
+   "g_cam": 0.25,
+   "g_scene": 0.25,
+   "g_builder": 0.2816901408450782,
+   "g_builder_minus_g_cam": 0.03169014084507821,
+   "g_builder_minus_g_scene": 0.03169014084507821,
+   "expected_radial_relation_ego_relative": "APPROACHING",
+   "builder_radial_relation": "APPROACHING",
+   "box_at_eval": [
+    0.47464788732394364,
+    0.4899843505477308,
+    0.5253521126760563,
+    0.5651017214397496
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.003808768101567147,
+   "estimator_outcome_steps": {}
+  },
+  {
+   "case": "C02 camera still, car approaching 5 m/s",
+   "variant": "rotation_ideal",
+   "step": 12,
+   "Z_m": 20.0,
+   "g_cam": 0.25,
+   "g_scene": 0.25,
+   "g_builder": 0.2816901408450782,
+   "g_builder_minus_g_cam": 0.03169014084507821,
+   "g_builder_minus_g_scene": 0.03169014084507821,
+   "expected_radial_relation_ego_relative": "APPROACHING",
+   "builder_radial_relation": "APPROACHING",
+   "box_at_eval": [
+    0.47464788732394364,
+    0.4899843505477308,
+    0.5253521126760563,
+    0.5651017214397496
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.003808768101567147,
+   "estimator_outcome_steps": {}
+  },
+  {
+   "case": "C02 camera still, car approaching 5 m/s",
+   "variant": "road_ideal",
+   "step": 12,
+   "Z_m": 20.0,
+   "g_cam": 0.25,
+   "g_scene": 0.25,
+   "g_builder": 0.2816901408450782,
+   "g_builder_minus_g_cam": 0.03169014084507821,
+   "g_builder_minus_g_scene": 0.03169014084507821,
+   "expected_radial_relation_ego_relative": "APPROACHING",
+   "builder_radial_relation": "APPROACHING",
+   "box_at_eval": [
+    0.47464788732394364,
+    0.4899843505477308,
+    0.5253521126760563,
+    0.5651017214397496
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.003808768101567147,
+   "estimator_outcome_steps": {}
+  },
+  {
+   "case": "C02 camera still, car approaching 5 m/s",
+   "variant": "est_road",
+   "step": 12,
+   "Z_m": 20.0,
+   "g_cam": 0.25,
+   "g_scene": 0.25,
+   "g_builder": 0.28123858999580775,
+   "g_builder_minus_g_cam": 0.031238589995807753,
+   "g_builder_minus_g_scene": 0.031238589995807753,
+   "expected_radial_relation_ego_relative": "APPROACHING",
+   "builder_radial_relation": "APPROACHING",
+   "box_at_eval": [
+    0.47464788732394364,
+    0.4899843505477308,
+    0.5253521126760563,
+    0.5651017214397496
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.003808768101567147,
+   "estimator_outcome_steps": {
+    "ok": 15
+   }
+  },
+  {
+   "case": "C02 camera still, car approaching 5 m/s",
+   "variant": "est_urban",
+   "step": 12,
+   "Z_m": 20.0,
+   "g_cam": 0.25,
+   "g_scene": 0.25,
+   "g_builder": 0.28518779792218324,
+   "g_builder_minus_g_cam": 0.03518779792218324,
+   "g_builder_minus_g_scene": 0.03518779792218324,
+   "expected_radial_relation_ego_relative": "APPROACHING",
+   "builder_radial_relation": "APPROACHING",
+   "box_at_eval": [
+    0.47464788732394364,
+    0.4899843505477308,
+    0.5253521126760563,
+    0.5651017214397496
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.003808768101567147,
+   "estimator_outcome_steps": {
+    "ok": 15
+   }
+  },
+  {
+   "case": "C02 camera still, car approaching 5 m/s",
+   "variant": "est_open",
+   "step": 12,
+   "Z_m": 20.0,
+   "g_cam": 0.25,
+   "g_scene": 0.25,
+   "g_builder": 0.28047403140155786,
+   "g_builder_minus_g_cam": 0.030474031401557855,
+   "g_builder_minus_g_scene": 0.030474031401557855,
+   "expected_radial_relation_ego_relative": "APPROACHING",
+   "builder_radial_relation": "APPROACHING",
+   "box_at_eval": [
+    0.47464788732394364,
+    0.4899843505477308,
+    0.5253521126760563,
+    0.5651017214397496
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.003808768101567147,
+   "estimator_outcome_steps": {
+    "ok": 15
+   }
+  },
+  {
+   "case": "C03 camera still, car moving away 5 m/s",
+   "variant": "none",
+   "step": 12,
+   "Z_m": 20.0,
+   "g_cam": -0.25,
+   "g_scene": -0.25,
+   "g_builder": -0.2816901408450442,
+   "g_builder_minus_g_cam": -0.03169014084504418,
+   "g_builder_minus_g_scene": -0.03169014084504418,
+   "expected_radial_relation_ego_relative": "MOVING_AWAY",
+   "builder_radial_relation": "MOVING_AWAY",
+   "box_at_eval": [
+    0.47464788732394364,
+    0.4899843505477308,
+    0.5253521126760563,
+    0.5651017214397496
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.003808768101567147,
+   "estimator_outcome_steps": {}
+  },
+  {
+   "case": "C03 camera still, car moving away 5 m/s",
+   "variant": "rotation_ideal",
+   "step": 12,
+   "Z_m": 20.0,
+   "g_cam": -0.25,
+   "g_scene": -0.25,
+   "g_builder": -0.2816901408450442,
+   "g_builder_minus_g_cam": -0.03169014084504418,
+   "g_builder_minus_g_scene": -0.03169014084504418,
+   "expected_radial_relation_ego_relative": "MOVING_AWAY",
+   "builder_radial_relation": "MOVING_AWAY",
+   "box_at_eval": [
+    0.47464788732394364,
+    0.4899843505477308,
+    0.5253521126760563,
+    0.5651017214397496
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.003808768101567147,
+   "estimator_outcome_steps": {}
+  },
+  {
+   "case": "C03 camera still, car moving away 5 m/s",
+   "variant": "road_ideal",
+   "step": 12,
+   "Z_m": 20.0,
+   "g_cam": -0.25,
+   "g_scene": -0.25,
+   "g_builder": -0.2816901408450442,
+   "g_builder_minus_g_cam": -0.03169014084504418,
+   "g_builder_minus_g_scene": -0.03169014084504418,
+   "expected_radial_relation_ego_relative": "MOVING_AWAY",
+   "builder_radial_relation": "MOVING_AWAY",
+   "box_at_eval": [
+    0.47464788732394364,
+    0.4899843505477308,
+    0.5253521126760563,
+    0.5651017214397496
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.003808768101567147,
+   "estimator_outcome_steps": {}
+  },
+  {
+   "case": "C03 camera still, car moving away 5 m/s",
+   "variant": "est_road",
+   "step": 12,
+   "Z_m": 20.0,
+   "g_cam": -0.25,
+   "g_scene": -0.25,
+   "g_builder": -0.2977021864541285,
+   "g_builder_minus_g_cam": -0.04770218645412849,
+   "g_builder_minus_g_scene": -0.04770218645412849,
+   "expected_radial_relation_ego_relative": "MOVING_AWAY",
+   "builder_radial_relation": "MOVING_AWAY",
+   "box_at_eval": [
+    0.47464788732394364,
+    0.4899843505477308,
+    0.5253521126760563,
+    0.5651017214397496
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.003808768101567147,
+   "estimator_outcome_steps": {
+    "ok": 15
+   }
+  },
+  {
+   "case": "C03 camera still, car moving away 5 m/s",
+   "variant": "est_urban",
+   "step": 12,
+   "Z_m": 20.0,
+   "g_cam": -0.25,
+   "g_scene": -0.25,
+   "g_builder": -0.28443661487406513,
+   "g_builder_minus_g_cam": -0.03443661487406513,
+   "g_builder_minus_g_scene": -0.03443661487406513,
+   "expected_radial_relation_ego_relative": "MOVING_AWAY",
+   "builder_radial_relation": "MOVING_AWAY",
+   "box_at_eval": [
+    0.47464788732394364,
+    0.4899843505477308,
+    0.5253521126760563,
+    0.5651017214397496
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.003808768101567147,
+   "estimator_outcome_steps": {
+    "ok": 15
+   }
+  },
+  {
+   "case": "C03 camera still, car moving away 5 m/s",
+   "variant": "est_open",
+   "step": 12,
+   "Z_m": 20.0,
+   "g_cam": -0.25,
+   "g_scene": -0.25,
+   "g_builder": -0.28156149566008426,
+   "g_builder_minus_g_cam": -0.03156149566008426,
+   "g_builder_minus_g_scene": -0.03156149566008426,
+   "expected_radial_relation_ego_relative": "MOVING_AWAY",
+   "builder_radial_relation": "MOVING_AWAY",
+   "box_at_eval": [
+    0.47464788732394364,
+    0.4899843505477308,
+    0.5253521126760563,
+    0.5651017214397496
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.003808768101567147,
+   "estimator_outcome_steps": {
+    "ok": 15
+   }
+  },
+  {
+   "case": "C04 ego 10 m/s, parked car ahead",
+   "variant": "none",
+   "step": 12,
+   "Z_m": 20.0,
+   "g_cam": 0.5000000000000009,
+   "g_scene": -0.0,
+   "g_builder": 0.563380281690092,
+   "g_builder_minus_g_cam": 0.06338028169009113,
+   "g_builder_minus_g_scene": 0.563380281690092,
+   "expected_radial_relation_ego_relative": "APPROACHING",
+   "builder_radial_relation": "APPROACHING",
+   "box_at_eval": [
+    0.47464788732394364,
+    0.4899843505477308,
+    0.5253521126760563,
+    0.5651017214397496
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.003808768101567147,
+   "estimator_outcome_steps": {}
+  },
+  {
+   "case": "C04 ego 10 m/s, parked car ahead",
+   "variant": "rotation_ideal",
+   "step": 12,
+   "Z_m": 20.0,
+   "g_cam": 0.5000000000000009,
+   "g_scene": -0.0,
+   "g_builder": 0.563380281690092,
+   "g_builder_minus_g_cam": 0.06338028169009113,
+   "g_builder_minus_g_scene": 0.563380281690092,
+   "expected_radial_relation_ego_relative": "APPROACHING",
+   "builder_radial_relation": "APPROACHING",
+   "box_at_eval": [
+    0.47464788732394364,
+    0.4899843505477308,
+    0.5253521126760563,
+    0.5651017214397496
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.003808768101567147,
+   "estimator_outcome_steps": {}
+  },
+  {
+   "case": "C04 ego 10 m/s, parked car ahead",
+   "variant": "road_ideal",
+   "step": 12,
+   "Z_m": 20.0,
+   "g_cam": 0.5000000000000009,
+   "g_scene": -0.0,
+   "g_builder": 0.1833949373346659,
+   "g_builder_minus_g_cam": -0.316605062665335,
+   "g_builder_minus_g_scene": 0.1833949373346659,
+   "expected_radial_relation_ego_relative": "APPROACHING",
+   "builder_radial_relation": "APPROACHING",
+   "box_at_eval": [
+    0.47464788732394364,
+    0.4899843505477308,
+    0.5253521126760563,
+    0.5651017214397496
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.003808768101567147,
+   "estimator_outcome_steps": {}
+  },
+  {
+   "case": "C04 ego 10 m/s, parked car ahead",
+   "variant": "est_road",
+   "step": 12,
+   "Z_m": 20.0,
+   "g_cam": 0.5000000000000009,
+   "g_scene": -0.0,
+   "g_builder": 0.563380281690092,
+   "g_builder_minus_g_cam": 0.06338028169009113,
+   "g_builder_minus_g_scene": 0.563380281690092,
+   "expected_radial_relation_ego_relative": "APPROACHING",
+   "builder_radial_relation": "APPROACHING",
+   "box_at_eval": [
+    0.47464788732394364,
+    0.4899843505477308,
+    0.5253521126760563,
+    0.5651017214397496
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.003808768101567147,
+   "estimator_outcome_steps": {
+    "rejected_by_v3_det_check": 15
+   }
+  },
+  {
+   "case": "C04 ego 10 m/s, parked car ahead",
+   "variant": "est_urban",
+   "step": 12,
+   "Z_m": 20.0,
+   "g_cam": 0.5000000000000009,
+   "g_scene": -0.0,
+   "g_builder": -0.037470218490931094,
+   "g_builder_minus_g_cam": -0.537470218490932,
+   "g_builder_minus_g_scene": -0.037470218490931094,
+   "expected_radial_relation_ego_relative": "APPROACHING",
+   "builder_radial_relation": "none",
+   "box_at_eval": [
+    0.47464788732394364,
+    0.4899843505477308,
+    0.5253521126760563,
+    0.5651017214397496
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.003808768101567147,
+   "estimator_outcome_steps": {
+    "ok": 15
+   }
+  },
+  {
+   "case": "C04 ego 10 m/s, parked car ahead",
+   "variant": "est_open",
+   "step": 12,
+   "Z_m": 20.0,
+   "g_cam": 0.5000000000000009,
+   "g_scene": -0.0,
+   "g_builder": 0.11499210036091187,
+   "g_builder_minus_g_cam": -0.385007899639089,
+   "g_builder_minus_g_scene": 0.11499210036091187,
+   "expected_radial_relation_ego_relative": "APPROACHING",
+   "builder_radial_relation": "none",
+   "box_at_eval": [
+    0.47464788732394364,
+    0.4899843505477308,
+    0.5253521126760563,
+    0.5651017214397496
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.003808768101567147,
+   "estimator_outcome_steps": {
+    "ok": 13,
+    "rejected_by_v3_det_check": 2
+   }
+  },
+  {
+   "case": "C05 ego 10 m/s, lead car same speed (constant gap)",
+   "variant": "none",
+   "step": 12,
+   "Z_m": 20.0,
+   "g_cam": 8.881784197001252e-16,
+   "g_scene": -0.5,
+   "g_builder": -6.291263806209221e-15,
+   "g_builder_minus_g_cam": -7.179442225909346e-15,
+   "g_builder_minus_g_scene": 0.4999999999999937,
+   "expected_radial_relation_ego_relative": "none",
+   "builder_radial_relation": "none",
+   "box_at_eval": [
+    0.47464788732394364,
+    0.4899843505477308,
+    0.5253521126760563,
+    0.5651017214397496
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.003808768101567147,
+   "estimator_outcome_steps": {}
+  },
+  {
+   "case": "C05 ego 10 m/s, lead car same speed (constant gap)",
+   "variant": "rotation_ideal",
+   "step": 12,
+   "Z_m": 20.0,
+   "g_cam": 8.881784197001252e-16,
+   "g_scene": -0.5,
+   "g_builder": -6.291263806209221e-15,
+   "g_builder_minus_g_cam": -7.179442225909346e-15,
+   "g_builder_minus_g_scene": 0.4999999999999937,
+   "expected_radial_relation_ego_relative": "none",
+   "builder_radial_relation": "none",
+   "box_at_eval": [
+    0.47464788732394364,
+    0.4899843505477308,
+    0.5253521126760563,
+    0.5651017214397496
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.003808768101567147,
+   "estimator_outcome_steps": {}
+  },
+  {
+   "case": "C05 ego 10 m/s, lead car same speed (constant gap)",
+   "variant": "road_ideal",
+   "step": 12,
+   "Z_m": 20.0,
+   "g_cam": 8.881784197001252e-16,
+   "g_scene": -0.5,
+   "g_builder": -0.38395065218463476,
+   "g_builder_minus_g_cam": -0.38395065218463564,
+   "g_builder_minus_g_scene": 0.11604934781536524,
+   "expected_radial_relation_ego_relative": "none",
+   "builder_radial_relation": "MOVING_AWAY",
+   "box_at_eval": [
+    0.47464788732394364,
+    0.4899843505477308,
+    0.5253521126760563,
+    0.5651017214397496
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.003808768101567147,
+   "estimator_outcome_steps": {}
+  },
+  {
+   "case": "C05 ego 10 m/s, lead car same speed (constant gap)",
+   "variant": "est_road",
+   "step": 12,
+   "Z_m": 20.0,
+   "g_cam": 8.881784197001252e-16,
+   "g_scene": -0.5,
+   "g_builder": -6.291263806209221e-15,
+   "g_builder_minus_g_cam": -7.179442225909346e-15,
+   "g_builder_minus_g_scene": 0.4999999999999937,
+   "expected_radial_relation_ego_relative": "none",
+   "builder_radial_relation": "none",
+   "box_at_eval": [
+    0.47464788732394364,
+    0.4899843505477308,
+    0.5253521126760563,
+    0.5651017214397496
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.003808768101567147,
+   "estimator_outcome_steps": {
+    "rejected_by_v3_det_check": 15
+   }
+  },
+  {
+   "case": "C05 ego 10 m/s, lead car same speed (constant gap)",
+   "variant": "est_urban",
+   "step": 12,
+   "Z_m": 20.0,
+   "g_cam": 8.881784197001252e-16,
+   "g_scene": -0.5,
+   "g_builder": -0.12744747221235606,
+   "g_builder_minus_g_cam": -0.12744747221235694,
+   "g_builder_minus_g_scene": 0.3725525277876439,
+   "expected_radial_relation_ego_relative": "none",
+   "builder_radial_relation": "none",
+   "box_at_eval": [
+    0.47464788732394364,
+    0.4899843505477308,
+    0.5253521126760563,
+    0.5651017214397496
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.003808768101567147,
+   "estimator_outcome_steps": {
+    "ok": 12,
+    "rejected_by_v3_det_check": 3
+   }
+  },
+  {
+   "case": "C05 ego 10 m/s, lead car same speed (constant gap)",
+   "variant": "est_open",
+   "step": 12,
+   "Z_m": 20.0,
+   "g_cam": 8.881784197001252e-16,
+   "g_scene": -0.5,
+   "g_builder": -0.317971186745402,
+   "g_builder_minus_g_cam": -0.31797118674540287,
+   "g_builder_minus_g_scene": 0.18202881325459802,
+   "expected_radial_relation_ego_relative": "none",
+   "builder_radial_relation": "MOVING_AWAY",
+   "box_at_eval": [
+    0.47464788732394364,
+    0.4899843505477308,
+    0.5253521126760563,
+    0.5651017214397496
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.003808768101567147,
+   "estimator_outcome_steps": {
+    "ok": 13,
+    "rejected_by_v3_det_check": 2
+   }
+  },
+  {
+   "case": "C06 ego 10 m/s, slower lead 5 m/s (closing)",
+   "variant": "none",
+   "step": 12,
+   "Z_m": 20.0,
+   "g_cam": 0.2500000000000009,
+   "g_scene": -0.25,
+   "g_builder": 0.2816901408450782,
+   "g_builder_minus_g_cam": 0.03169014084507732,
+   "g_builder_minus_g_scene": 0.5316901408450783,
+   "expected_radial_relation_ego_relative": "APPROACHING",
+   "builder_radial_relation": "APPROACHING",
+   "box_at_eval": [
+    0.47464788732394364,
+    0.4899843505477308,
+    0.5253521126760563,
+    0.5651017214397496
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.003808768101567147,
+   "estimator_outcome_steps": {}
+  },
+  {
+   "case": "C06 ego 10 m/s, slower lead 5 m/s (closing)",
+   "variant": "rotation_ideal",
+   "step": 12,
+   "Z_m": 20.0,
+   "g_cam": 0.2500000000000009,
+   "g_scene": -0.25,
+   "g_builder": 0.2816901408450782,
+   "g_builder_minus_g_cam": 0.03169014084507732,
+   "g_builder_minus_g_scene": 0.5316901408450783,
+   "expected_radial_relation_ego_relative": "APPROACHING",
+   "builder_radial_relation": "APPROACHING",
+   "box_at_eval": [
+    0.47464788732394364,
+    0.4899843505477308,
+    0.5253521126760563,
+    0.5651017214397496
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.003808768101567147,
+   "estimator_outcome_steps": {}
+  },
+  {
+   "case": "C06 ego 10 m/s, slower lead 5 m/s (closing)",
+   "variant": "road_ideal",
+   "step": 12,
+   "Z_m": 20.0,
+   "g_cam": 0.2500000000000009,
+   "g_scene": -0.25,
+   "g_builder": -0.10011692294822165,
+   "g_builder_minus_g_cam": -0.35011692294822255,
+   "g_builder_minus_g_scene": 0.14988307705177834,
+   "expected_radial_relation_ego_relative": "APPROACHING",
+   "builder_radial_relation": "none",
+   "box_at_eval": [
+    0.47464788732394364,
+    0.4899843505477308,
+    0.5253521126760563,
+    0.5651017214397496
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.003808768101567147,
+   "estimator_outcome_steps": {}
+  },
+  {
+   "case": "C06 ego 10 m/s, slower lead 5 m/s (closing)",
+   "variant": "est_road",
+   "step": 12,
+   "Z_m": 20.0,
+   "g_cam": 0.2500000000000009,
+   "g_scene": -0.25,
+   "g_builder": 0.2816901408450782,
+   "g_builder_minus_g_cam": 0.03169014084507732,
+   "g_builder_minus_g_scene": 0.5316901408450783,
+   "expected_radial_relation_ego_relative": "APPROACHING",
+   "builder_radial_relation": "APPROACHING",
+   "box_at_eval": [
+    0.47464788732394364,
+    0.4899843505477308,
+    0.5253521126760563,
+    0.5651017214397496
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.003808768101567147,
+   "estimator_outcome_steps": {
+    "rejected_by_v3_det_check": 15
+   }
+  },
+  {
+   "case": "C06 ego 10 m/s, slower lead 5 m/s (closing)",
+   "variant": "est_urban",
+   "step": 12,
+   "Z_m": 20.0,
+   "g_cam": 0.2500000000000009,
+   "g_scene": -0.25,
+   "g_builder": -0.14332141564528705,
+   "g_builder_minus_g_cam": -0.39332141564528794,
+   "g_builder_minus_g_scene": 0.10667858435471295,
+   "expected_radial_relation_ego_relative": "APPROACHING",
+   "builder_radial_relation": "none",
+   "box_at_eval": [
+    0.47464788732394364,
+    0.4899843505477308,
+    0.5253521126760563,
+    0.5651017214397496
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.003808768101567147,
+   "estimator_outcome_steps": {
+    "ok": 14,
+    "rejected_by_v3_det_check": 1
+   }
+  },
+  {
+   "case": "C06 ego 10 m/s, slower lead 5 m/s (closing)",
+   "variant": "est_open",
+   "step": 12,
+   "Z_m": 20.0,
+   "g_cam": 0.2500000000000009,
+   "g_scene": -0.25,
+   "g_builder": -0.2257031772880595,
+   "g_builder_minus_g_cam": -0.4757031772880604,
+   "g_builder_minus_g_scene": 0.024296822711940502,
+   "expected_radial_relation_ego_relative": "APPROACHING",
+   "builder_radial_relation": "MOVING_AWAY",
+   "box_at_eval": [
+    0.47464788732394364,
+    0.4899843505477308,
+    0.5253521126760563,
+    0.5651017214397496
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.003808768101567147,
+   "estimator_outcome_steps": {
+    "ok": 14,
+    "rejected_by_v3_det_check": 1
+   }
+  },
+  {
+   "case": "C07 ego 10 m/s, faster lead 15 m/s (opening)",
+   "variant": "none",
+   "step": 12,
+   "Z_m": 20.0,
+   "g_cam": -0.2499999999999991,
+   "g_scene": -0.75,
+   "g_builder": -0.2816901408450442,
+   "g_builder_minus_g_cam": -0.03169014084504507,
+   "g_builder_minus_g_scene": 0.4683098591549558,
+   "expected_radial_relation_ego_relative": "MOVING_AWAY",
+   "builder_radial_relation": "MOVING_AWAY",
+   "box_at_eval": [
+    0.47464788732394364,
+    0.4899843505477308,
+    0.5253521126760563,
+    0.5651017214397496
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.003808768101567147,
+   "estimator_outcome_steps": {}
+  },
+  {
+   "case": "C07 ego 10 m/s, faster lead 15 m/s (opening)",
+   "variant": "rotation_ideal",
+   "step": 12,
+   "Z_m": 20.0,
+   "g_cam": -0.2499999999999991,
+   "g_scene": -0.75,
+   "g_builder": -0.2816901408450442,
+   "g_builder_minus_g_cam": -0.03169014084504507,
+   "g_builder_minus_g_scene": 0.4683098591549558,
+   "expected_radial_relation_ego_relative": "MOVING_AWAY",
+   "builder_radial_relation": "MOVING_AWAY",
+   "box_at_eval": [
+    0.47464788732394364,
+    0.4899843505477308,
+    0.5253521126760563,
+    0.5651017214397496
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.003808768101567147,
+   "estimator_outcome_steps": {}
+  },
+  {
+   "case": "C07 ego 10 m/s, faster lead 15 m/s (opening)",
+   "variant": "road_ideal",
+   "step": 12,
+   "Z_m": 20.0,
+   "g_cam": -0.2499999999999991,
+   "g_scene": -0.75,
+   "g_builder": -0.6681998884579099,
+   "g_builder_minus_g_cam": -0.4181998884579108,
+   "g_builder_minus_g_scene": 0.0818001115420901,
+   "expected_radial_relation_ego_relative": "MOVING_AWAY",
+   "builder_radial_relation": "MOVING_AWAY",
+   "box_at_eval": [
+    0.47464788732394364,
+    0.4899843505477308,
+    0.5253521126760563,
+    0.5651017214397496
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.003808768101567147,
+   "estimator_outcome_steps": {}
+  },
+  {
+   "case": "C07 ego 10 m/s, faster lead 15 m/s (opening)",
+   "variant": "est_road",
+   "step": 12,
+   "Z_m": 20.0,
+   "g_cam": -0.2499999999999991,
+   "g_scene": -0.75,
+   "g_builder": -0.2816901408450442,
+   "g_builder_minus_g_cam": -0.03169014084504507,
+   "g_builder_minus_g_scene": 0.4683098591549558,
+   "expected_radial_relation_ego_relative": "MOVING_AWAY",
+   "builder_radial_relation": "MOVING_AWAY",
+   "box_at_eval": [
+    0.47464788732394364,
+    0.4899843505477308,
+    0.5253521126760563,
+    0.5651017214397496
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.003808768101567147,
+   "estimator_outcome_steps": {
+    "rejected_by_v3_det_check": 15
+   }
+  },
+  {
+   "case": "C07 ego 10 m/s, faster lead 15 m/s (opening)",
+   "variant": "est_urban",
+   "step": 12,
+   "Z_m": 20.0,
+   "g_cam": -0.2499999999999991,
+   "g_scene": -0.75,
+   "g_builder": -0.7429079172037749,
+   "g_builder_minus_g_cam": -0.4929079172037758,
+   "g_builder_minus_g_scene": 0.007092082796225085,
+   "expected_radial_relation_ego_relative": "MOVING_AWAY",
+   "builder_radial_relation": "MOVING_AWAY",
+   "box_at_eval": [
+    0.47464788732394364,
+    0.4899843505477308,
+    0.5253521126760563,
+    0.5651017214397496
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.003808768101567147,
+   "estimator_outcome_steps": {
+    "ok": 13,
+    "rejected_by_v3_det_check": 2
+   }
+  },
+  {
+   "case": "C07 ego 10 m/s, faster lead 15 m/s (opening)",
+   "variant": "est_open",
+   "step": 12,
+   "Z_m": 20.0,
+   "g_cam": -0.2499999999999991,
+   "g_scene": -0.75,
+   "g_builder": -0.8250809281058036,
+   "g_builder_minus_g_cam": -0.5750809281058045,
+   "g_builder_minus_g_scene": -0.07508092810580358,
+   "expected_radial_relation_ego_relative": "MOVING_AWAY",
+   "builder_radial_relation": "MOVING_AWAY",
+   "box_at_eval": [
+    0.47464788732394364,
+    0.4899843505477308,
+    0.5253521126760563,
+    0.5651017214397496
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.003808768101567147,
+   "estimator_outcome_steps": {
+    "ok": 15
+   }
+  },
+  {
+   "case": "C08 ego 10 m/s, oncoming car in the left lane",
+   "variant": "none",
+   "step": 12,
+   "Z_m": 18.0,
+   "g_cam": 1.1111111111111132,
+   "g_scene": 0.5555555555555566,
+   "g_builder": 1.4032570571353107,
+   "g_builder_minus_g_cam": 0.2921459460241975,
+   "g_builder_minus_g_scene": 0.8477015015797541,
+   "expected_radial_relation_ego_relative": "APPROACHING",
+   "builder_radial_relation": "APPROACHING",
+   "box_at_eval": [
+    0.36031746031746026,
+    0.48871252204585536,
+    0.43580246913580245,
+    0.5733686067019401
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.006390265296790882,
+   "estimator_outcome_steps": {}
+  },
+  {
+   "case": "C08 ego 10 m/s, oncoming car in the left lane",
+   "variant": "rotation_ideal",
+   "step": 12,
+   "Z_m": 18.0,
+   "g_cam": 1.1111111111111132,
+   "g_scene": 0.5555555555555566,
+   "g_builder": 1.4032570571353107,
+   "g_builder_minus_g_cam": 0.2921459460241975,
+   "g_builder_minus_g_scene": 0.8477015015797541,
+   "expected_radial_relation_ego_relative": "APPROACHING",
+   "builder_radial_relation": "APPROACHING",
+   "box_at_eval": [
+    0.36031746031746026,
+    0.48871252204585536,
+    0.43580246913580245,
+    0.5733686067019401
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.006390265296790882,
+   "estimator_outcome_steps": {}
+  },
+  {
+   "case": "C08 ego 10 m/s, oncoming car in the left lane",
+   "variant": "road_ideal",
+   "step": 12,
+   "Z_m": 18.0,
+   "g_cam": 1.1111111111111132,
+   "g_scene": 0.5555555555555566,
+   "g_builder": 0.963848372921244,
+   "g_builder_minus_g_cam": -0.14726273818986912,
+   "g_builder_minus_g_scene": 0.40829281736568745,
+   "expected_radial_relation_ego_relative": "APPROACHING",
+   "builder_radial_relation": "APPROACHING",
+   "box_at_eval": [
+    0.36031746031746026,
+    0.48871252204585536,
+    0.43580246913580245,
+    0.5733686067019401
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.006390265296790882,
+   "estimator_outcome_steps": {}
+  },
+  {
+   "case": "C08 ego 10 m/s, oncoming car in the left lane",
+   "variant": "est_road",
+   "step": 12,
+   "Z_m": 18.0,
+   "g_cam": 1.1111111111111132,
+   "g_scene": 0.5555555555555566,
+   "g_builder": 1.4032570571353107,
+   "g_builder_minus_g_cam": 0.2921459460241975,
+   "g_builder_minus_g_scene": 0.8477015015797541,
+   "expected_radial_relation_ego_relative": "APPROACHING",
+   "builder_radial_relation": "APPROACHING",
+   "box_at_eval": [
+    0.36031746031746026,
+    0.48871252204585536,
+    0.43580246913580245,
+    0.5733686067019401
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.006390265296790882,
+   "estimator_outcome_steps": {
+    "rejected_by_v3_det_check": 15
+   }
+  },
+  {
+   "case": "C08 ego 10 m/s, oncoming car in the left lane",
+   "variant": "est_urban",
+   "step": 12,
+   "Z_m": 18.0,
+   "g_cam": 1.1111111111111132,
+   "g_scene": 0.5555555555555566,
+   "g_builder": 0.7702824039683891,
+   "g_builder_minus_g_cam": -0.34082870714272406,
+   "g_builder_minus_g_scene": 0.21472684841283252,
+   "expected_radial_relation_ego_relative": "APPROACHING",
+   "builder_radial_relation": "APPROACHING",
+   "box_at_eval": [
+    0.36031746031746026,
+    0.48871252204585536,
+    0.43580246913580245,
+    0.5733686067019401
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.006390265296790882,
+   "estimator_outcome_steps": {
+    "ok": 13,
+    "rejected_by_v3_det_check": 2
+   }
+  },
+  {
+   "case": "C08 ego 10 m/s, oncoming car in the left lane",
+   "variant": "est_open",
+   "step": 12,
+   "Z_m": 18.0,
+   "g_cam": 1.1111111111111132,
+   "g_scene": 0.5555555555555566,
+   "g_builder": 1.1224357461038967,
+   "g_builder_minus_g_cam": 0.011324634992783578,
+   "g_builder_minus_g_scene": 0.5668801905483402,
+   "expected_radial_relation_ego_relative": "APPROACHING",
+   "builder_radial_relation": "APPROACHING",
+   "box_at_eval": [
+    0.36031746031746026,
+    0.48871252204585536,
+    0.43580246913580245,
+    0.5733686067019401
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.006390265296790882,
+   "estimator_outcome_steps": {
+    "ok": 12,
+    "rejected_by_v3_det_check": 3
+   }
+  },
+  {
+   "case": "C09 ego 8 m/s turning 0.2 rad/s, parked car ahead",
+   "variant": "none",
+   "step": 12,
+   "Z_m": 19.632034188475497,
+   "g_cam": 0.4684337014383086,
+   "g_scene": -0.0,
+   "g_builder": 0.6181122158045856,
+   "g_builder_minus_g_cam": 0.14967851436627705,
+   "g_builder_minus_g_scene": 0.6181122158045856,
+   "expected_radial_relation_ego_relative": "APPROACHING",
+   "builder_radial_relation": "APPROACHING",
+   "box_at_eval": [
+    0.3165113152490515,
+    0.4896836306365993,
+    0.3718827493931261,
+    0.5670564008621044
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.00428424125108617,
+   "estimator_outcome_steps": {}
+  },
+  {
+   "case": "C09 ego 8 m/s turning 0.2 rad/s, parked car ahead",
+   "variant": "rotation_ideal",
+   "step": 12,
+   "Z_m": 19.632034188475497,
+   "g_cam": 0.4684337014383086,
+   "g_scene": -0.0,
+   "g_builder": 0.5313405990671287,
+   "g_builder_minus_g_cam": 0.06290689762882012,
+   "g_builder_minus_g_scene": 0.5313405990671287,
+   "expected_radial_relation_ego_relative": "APPROACHING",
+   "builder_radial_relation": "APPROACHING",
+   "box_at_eval": [
+    0.3165113152490515,
+    0.4896836306365993,
+    0.3718827493931261,
+    0.5670564008621044
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.00428424125108617,
+   "estimator_outcome_steps": {}
+  },
+  {
+   "case": "C09 ego 8 m/s turning 0.2 rad/s, parked car ahead",
+   "variant": "road_ideal",
+   "step": 12,
+   "Z_m": 19.632034188475497,
+   "g_cam": 0.4684337014383086,
+   "g_scene": -0.0,
+   "g_builder": 0.21678725048934683,
+   "g_builder_minus_g_cam": -0.25164645094896176,
+   "g_builder_minus_g_scene": 0.21678725048934683,
+   "expected_radial_relation_ego_relative": "APPROACHING",
+   "builder_radial_relation": "APPROACHING",
+   "box_at_eval": [
+    0.3165113152490515,
+    0.4896836306365993,
+    0.3718827493931261,
+    0.5670564008621044
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.00428424125108617,
+   "estimator_outcome_steps": {}
+  },
+  {
+   "case": "C09 ego 8 m/s turning 0.2 rad/s, parked car ahead",
+   "variant": "est_road",
+   "step": 12,
+   "Z_m": 19.632034188475497,
+   "g_cam": 0.4684337014383086,
+   "g_scene": -0.0,
+   "g_builder": 0.6181122158045856,
+   "g_builder_minus_g_cam": 0.14967851436627705,
+   "g_builder_minus_g_scene": 0.6181122158045856,
+   "expected_radial_relation_ego_relative": "APPROACHING",
+   "builder_radial_relation": "APPROACHING",
+   "box_at_eval": [
+    0.3165113152490515,
+    0.4896836306365993,
+    0.3718827493931261,
+    0.5670564008621044
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.00428424125108617,
+   "estimator_outcome_steps": {
+    "rejected_by_v3_det_check": 15
+   }
+  },
+  {
+   "case": "C09 ego 8 m/s turning 0.2 rad/s, parked car ahead",
+   "variant": "est_urban",
+   "step": 12,
+   "Z_m": 19.632034188475497,
+   "g_cam": 0.4684337014383086,
+   "g_scene": -0.0,
+   "g_builder": 0.12219210658294419,
+   "g_builder_minus_g_cam": -0.34624159485536443,
+   "g_builder_minus_g_scene": 0.12219210658294419,
+   "expected_radial_relation_ego_relative": "APPROACHING",
+   "builder_radial_relation": "none",
+   "box_at_eval": [
+    0.3165113152490515,
+    0.4896836306365993,
+    0.3718827493931261,
+    0.5670564008621044
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.00428424125108617,
+   "estimator_outcome_steps": {
+    "ok": 15
+   }
+  },
+  {
+   "case": "C09 ego 8 m/s turning 0.2 rad/s, parked car ahead",
+   "variant": "est_open",
+   "step": 12,
+   "Z_m": 19.632034188475497,
+   "g_cam": 0.4684337014383086,
+   "g_scene": -0.0,
+   "g_builder": 0.030418131009534537,
+   "g_builder_minus_g_cam": -0.43801557042877404,
+   "g_builder_minus_g_scene": 0.030418131009534537,
+   "expected_radial_relation_ego_relative": "APPROACHING",
+   "builder_radial_relation": "none",
+   "box_at_eval": [
+    0.3165113152490515,
+    0.4896836306365993,
+    0.3718827493931261,
+    0.5670564008621044
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.00428424125108617,
+   "estimator_outcome_steps": {
+    "ok": 15
+   }
+  },
+  {
+   "case": "C10 ego 8 m/s turning 0.2 rad/s, lead on the same arc and speed",
+   "variant": "none",
+   "step": 12,
+   "Z_m": 19.177021544168124,
+   "g_cam": -0.0,
+   "g_scene": -0.3660731383276601,
+   "g_builder": -7.031412489292658e-15,
+   "g_builder_minus_g_cam": -7.031412489292658e-15,
+   "g_builder_minus_g_scene": 0.36607313832765304,
+   "expected_radial_relation_ego_relative": "none",
+   "builder_radial_relation": "none",
+   "box_at_eval": [
+    0.5858618411524387,
+    0.48939967723116495,
+    0.6632528200339027,
+    0.5689020979974277
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.006152770166547114,
+   "estimator_outcome_steps": {}
+  },
+  {
+   "case": "C10 ego 8 m/s turning 0.2 rad/s, lead on the same arc and speed",
+   "variant": "rotation_ideal",
+   "step": 12,
+   "Z_m": 19.177021544168124,
+   "g_cam": -0.0,
+   "g_scene": -0.3660731383276601,
+   "g_builder": 0.06583624979969413,
+   "g_builder_minus_g_cam": 0.06583624979969413,
+   "g_builder_minus_g_scene": 0.43190938812735424,
+   "expected_radial_relation_ego_relative": "none",
+   "builder_radial_relation": "none",
+   "box_at_eval": [
+    0.5858618411524387,
+    0.48939967723116495,
+    0.6632528200339027,
+    0.5689020979974277
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.006152770166547114,
+   "estimator_outcome_steps": {}
+  },
+  {
+   "case": "C10 ego 8 m/s turning 0.2 rad/s, lead on the same arc and speed",
+   "variant": "road_ideal",
+   "step": 12,
+   "Z_m": 19.177021544168124,
+   "g_cam": -0.0,
+   "g_scene": -0.3660731383276601,
+   "g_builder": -0.2573449237323041,
+   "g_builder_minus_g_cam": -0.2573449237323041,
+   "g_builder_minus_g_scene": 0.10872821459535598,
+   "expected_radial_relation_ego_relative": "none",
+   "builder_radial_relation": "MOVING_AWAY",
+   "box_at_eval": [
+    0.5858618411524387,
+    0.48939967723116495,
+    0.6632528200339027,
+    0.5689020979974277
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.006152770166547114,
+   "estimator_outcome_steps": {}
+  },
+  {
+   "case": "C10 ego 8 m/s turning 0.2 rad/s, lead on the same arc and speed",
+   "variant": "est_road",
+   "step": 12,
+   "Z_m": 19.177021544168124,
+   "g_cam": -0.0,
+   "g_scene": -0.3660731383276601,
+   "g_builder": -7.031412489292658e-15,
+   "g_builder_minus_g_cam": -7.031412489292658e-15,
+   "g_builder_minus_g_scene": 0.36607313832765304,
+   "expected_radial_relation_ego_relative": "none",
+   "builder_radial_relation": "none",
+   "box_at_eval": [
+    0.5858618411524387,
+    0.48939967723116495,
+    0.6632528200339027,
+    0.5689020979974277
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.006152770166547114,
+   "estimator_outcome_steps": {
+    "rejected_by_v3_det_check": 15
+   }
+  },
+  {
+   "case": "C10 ego 8 m/s turning 0.2 rad/s, lead on the same arc and speed",
+   "variant": "est_urban",
+   "step": 12,
+   "Z_m": 19.177021544168124,
+   "g_cam": -0.0,
+   "g_scene": -0.3660731383276601,
+   "g_builder": -0.2933543629433174,
+   "g_builder_minus_g_cam": -0.2933543629433174,
+   "g_builder_minus_g_scene": 0.07271877538434268,
+   "expected_radial_relation_ego_relative": "none",
+   "builder_radial_relation": "MOVING_AWAY",
+   "box_at_eval": [
+    0.5858618411524387,
+    0.48939967723116495,
+    0.6632528200339027,
+    0.5689020979974277
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.006152770166547114,
+   "estimator_outcome_steps": {
+    "ok": 15
+   }
+  },
+  {
+   "case": "C10 ego 8 m/s turning 0.2 rad/s, lead on the same arc and speed",
+   "variant": "est_open",
+   "step": 12,
+   "Z_m": 19.177021544168124,
+   "g_cam": -0.0,
+   "g_scene": -0.3660731383276601,
+   "g_builder": -0.4889608311585673,
+   "g_builder_minus_g_cam": -0.4889608311585673,
+   "g_builder_minus_g_scene": -0.12288769283090722,
+   "expected_radial_relation_ego_relative": "none",
+   "builder_radial_relation": "MOVING_AWAY",
+   "box_at_eval": [
+    0.5858618411524387,
+    0.48939967723116495,
+    0.6632528200339027,
+    0.5689020979974277
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.006152770166547114,
+   "estimator_outcome_steps": {
+    "rejected_by_v3_det_check": 3,
+    "ok": 12
+   }
+  },
+  {
+   "case": "C11 camera still, pedestrian crossing 1.5 m/s",
+   "variant": "none",
+   "step": 12,
+   "Z_m": 10.0,
+   "g_cam": -0.0,
+   "g_scene": -0.0,
+   "g_builder": -0.10413222273248295,
+   "g_builder_minus_g_cam": -0.10413222273248295,
+   "g_builder_minus_g_scene": -0.10413222273248295,
+   "expected_radial_relation_ego_relative": "none",
+   "builder_radial_relation": "none",
+   "box_at_eval": [
+    0.4793814432989691,
+    0.46334478808705615,
+    0.5,
+    0.6191294387170676
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.003212054652165182,
+   "estimator_outcome_steps": {}
+  },
+  {
+   "case": "C11 camera still, pedestrian crossing 1.5 m/s",
+   "variant": "rotation_ideal",
+   "step": 12,
+   "Z_m": 10.0,
+   "g_cam": -0.0,
+   "g_scene": -0.0,
+   "g_builder": -0.10413222273248295,
+   "g_builder_minus_g_cam": -0.10413222273248295,
+   "g_builder_minus_g_scene": -0.10413222273248295,
+   "expected_radial_relation_ego_relative": "none",
+   "builder_radial_relation": "none",
+   "box_at_eval": [
+    0.4793814432989691,
+    0.46334478808705615,
+    0.5,
+    0.6191294387170676
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.003212054652165182,
+   "estimator_outcome_steps": {}
+  },
+  {
+   "case": "C11 camera still, pedestrian crossing 1.5 m/s",
+   "variant": "road_ideal",
+   "step": 12,
+   "Z_m": 10.0,
+   "g_cam": -0.0,
+   "g_scene": -0.0,
+   "g_builder": -0.10413222273248295,
+   "g_builder_minus_g_cam": -0.10413222273248295,
+   "g_builder_minus_g_scene": -0.10413222273248295,
+   "expected_radial_relation_ego_relative": "none",
+   "builder_radial_relation": "none",
+   "box_at_eval": [
+    0.4793814432989691,
+    0.46334478808705615,
+    0.5,
+    0.6191294387170676
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.003212054652165182,
+   "estimator_outcome_steps": {}
+  },
+  {
+   "case": "C11 camera still, pedestrian crossing 1.5 m/s",
+   "variant": "est_road",
+   "step": 12,
+   "Z_m": 10.0,
+   "g_cam": -0.0,
+   "g_scene": -0.0,
+   "g_builder": -0.0998151622036884,
+   "g_builder_minus_g_cam": -0.0998151622036884,
+   "g_builder_minus_g_scene": -0.0998151622036884,
+   "expected_radial_relation_ego_relative": "none",
+   "builder_radial_relation": "none",
+   "box_at_eval": [
+    0.4793814432989691,
+    0.46334478808705615,
+    0.5,
+    0.6191294387170676
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.003212054652165182,
+   "estimator_outcome_steps": {
+    "ok": 15
+   }
+  },
+  {
+   "case": "C11 camera still, pedestrian crossing 1.5 m/s",
+   "variant": "est_urban",
+   "step": 12,
+   "Z_m": 10.0,
+   "g_cam": -0.0,
+   "g_scene": -0.0,
+   "g_builder": -0.10524431085991548,
+   "g_builder_minus_g_cam": -0.10524431085991548,
+   "g_builder_minus_g_scene": -0.10524431085991548,
+   "expected_radial_relation_ego_relative": "none",
+   "builder_radial_relation": "none",
+   "box_at_eval": [
+    0.4793814432989691,
+    0.46334478808705615,
+    0.5,
+    0.6191294387170676
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.003212054652165182,
+   "estimator_outcome_steps": {
+    "ok": 15
+   }
+  },
+  {
+   "case": "C11 camera still, pedestrian crossing 1.5 m/s",
+   "variant": "est_open",
+   "step": 12,
+   "Z_m": 10.0,
+   "g_cam": -0.0,
+   "g_scene": -0.0,
+   "g_builder": -0.09679519372359002,
+   "g_builder_minus_g_cam": -0.09679519372359002,
+   "g_builder_minus_g_scene": -0.09679519372359002,
+   "expected_radial_relation_ego_relative": "none",
+   "builder_radial_relation": "none",
+   "box_at_eval": [
+    0.4793814432989691,
+    0.46334478808705615,
+    0.5,
+    0.6191294387170676
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.003212054652165182,
+   "estimator_outcome_steps": {
+    "ok": 15
+   }
+  },
+  {
+   "case": "C12 ego 10 m/s, pedestrian crossing 1.5 m/s",
+   "variant": "none",
+   "step": 12,
+   "Z_m": 11.999999999999998,
+   "g_cam": 0.8333333333333349,
+   "g_scene": -0.0,
+   "g_builder": 0.7926319611496095,
+   "g_builder_minus_g_cam": -0.04070137218372538,
+   "g_builder_minus_g_scene": 0.7926319611496095,
+   "expected_radial_relation_ego_relative": "APPROACHING",
+   "builder_radial_relation": "APPROACHING",
+   "box_at_eval": [
+    0.46153846153846156,
+    0.46961063627730293,
+    0.4796747967479675,
+    0.5987654320987654
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.0023423946709333378,
+   "estimator_outcome_steps": {}
+  },
+  {
+   "case": "C12 ego 10 m/s, pedestrian crossing 1.5 m/s",
+   "variant": "rotation_ideal",
+   "step": 12,
+   "Z_m": 11.999999999999998,
+   "g_cam": 0.8333333333333349,
+   "g_scene": -0.0,
+   "g_builder": 0.7926319611496095,
+   "g_builder_minus_g_cam": -0.04070137218372538,
+   "g_builder_minus_g_scene": 0.7926319611496095,
+   "expected_radial_relation_ego_relative": "APPROACHING",
+   "builder_radial_relation": "APPROACHING",
+   "box_at_eval": [
+    0.46153846153846156,
+    0.46961063627730293,
+    0.4796747967479675,
+    0.5987654320987654
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.0023423946709333378,
+   "estimator_outcome_steps": {}
+  },
+  {
+   "case": "C12 ego 10 m/s, pedestrian crossing 1.5 m/s",
+   "variant": "road_ideal",
+   "step": 12,
+   "Z_m": 11.999999999999998,
+   "g_cam": 0.8333333333333349,
+   "g_scene": -0.0,
+   "g_builder": 0.28703032500766595,
+   "g_builder_minus_g_cam": -0.546303008325669,
+   "g_builder_minus_g_scene": 0.28703032500766595,
+   "expected_radial_relation_ego_relative": "APPROACHING",
+   "builder_radial_relation": "APPROACHING",
+   "box_at_eval": [
+    0.46153846153846156,
+    0.46961063627730293,
+    0.4796747967479675,
+    0.5987654320987654
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.0023423946709333378,
+   "estimator_outcome_steps": {}
+  },
+  {
+   "case": "C12 ego 10 m/s, pedestrian crossing 1.5 m/s",
+   "variant": "est_road",
+   "step": 12,
+   "Z_m": 11.999999999999998,
+   "g_cam": 0.8333333333333349,
+   "g_scene": -0.0,
+   "g_builder": 0.7926319611496095,
+   "g_builder_minus_g_cam": -0.04070137218372538,
+   "g_builder_minus_g_scene": 0.7926319611496095,
+   "expected_radial_relation_ego_relative": "APPROACHING",
+   "builder_radial_relation": "APPROACHING",
+   "box_at_eval": [
+    0.46153846153846156,
+    0.46961063627730293,
+    0.4796747967479675,
+    0.5987654320987654
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.0023423946709333378,
+   "estimator_outcome_steps": {
+    "rejected_by_v3_det_check": 15
+   }
+  },
+  {
+   "case": "C12 ego 10 m/s, pedestrian crossing 1.5 m/s",
+   "variant": "est_urban",
+   "step": 12,
+   "Z_m": 11.999999999999998,
+   "g_cam": 0.8333333333333349,
+   "g_scene": -0.0,
+   "g_builder": 0.13439821036931607,
+   "g_builder_minus_g_cam": -0.6989351229640188,
+   "g_builder_minus_g_scene": 0.13439821036931607,
+   "expected_radial_relation_ego_relative": "APPROACHING",
+   "builder_radial_relation": "none",
+   "box_at_eval": [
+    0.46153846153846156,
+    0.46961063627730293,
+    0.4796747967479675,
+    0.5987654320987654
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.0023423946709333378,
+   "estimator_outcome_steps": {
+    "ok": 14,
+    "rejected_by_v3_det_check": 1
+   }
+  },
+  {
+   "case": "C12 ego 10 m/s, pedestrian crossing 1.5 m/s",
+   "variant": "est_open",
+   "step": 12,
+   "Z_m": 11.999999999999998,
+   "g_cam": 0.8333333333333349,
+   "g_scene": -0.0,
+   "g_builder": 0.40970119674028715,
+   "g_builder_minus_g_cam": -0.42363213659304777,
+   "g_builder_minus_g_scene": 0.40970119674028715,
+   "expected_radial_relation_ego_relative": "APPROACHING",
+   "builder_radial_relation": "APPROACHING",
+   "box_at_eval": [
+    0.46153846153846156,
+    0.46961063627730293,
+    0.4796747967479675,
+    0.5987654320987654
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.0023423946709333378,
+   "estimator_outcome_steps": {
+    "ok": 14,
+    "rejected_by_v3_det_check": 1
+   }
+  },
+  {
+   "case": "C13 ego 3 m/s (slow), lead same speed",
+   "variant": "none",
+   "step": 12,
+   "Z_m": 12.0,
+   "g_cam": -0.0,
+   "g_scene": -0.24999999999999986,
+   "g_builder": 2.220446049250313e-15,
+   "g_builder_minus_g_cam": 2.220446049250313e-15,
+   "g_builder_minus_g_scene": 0.2500000000000021,
+   "expected_radial_relation_ego_relative": "none",
+   "builder_radial_relation": "none",
+   "box_at_eval": [
+    0.45384615384615384,
+    0.48176638176638176,
+    0.5461538461538462,
+    0.6185185185185186
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.012623274161735715,
+   "estimator_outcome_steps": {}
+  },
+  {
+   "case": "C13 ego 3 m/s (slow), lead same speed",
+   "variant": "rotation_ideal",
+   "step": 12,
+   "Z_m": 12.0,
+   "g_cam": -0.0,
+   "g_scene": -0.24999999999999986,
+   "g_builder": 2.220446049250313e-15,
+   "g_builder_minus_g_cam": 2.220446049250313e-15,
+   "g_builder_minus_g_scene": 0.2500000000000021,
+   "expected_radial_relation_ego_relative": "none",
+   "builder_radial_relation": "none",
+   "box_at_eval": [
+    0.45384615384615384,
+    0.48176638176638176,
+    0.5461538461538462,
+    0.6185185185185186
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.012623274161735715,
+   "estimator_outcome_steps": {}
+  },
+  {
+   "case": "C13 ego 3 m/s (slow), lead same speed",
+   "variant": "road_ideal",
+   "step": 12,
+   "Z_m": 12.0,
+   "g_cam": -0.0,
+   "g_scene": -0.24999999999999986,
+   "g_builder": -0.20299086561137178,
+   "g_builder_minus_g_cam": -0.20299086561137178,
+   "g_builder_minus_g_scene": 0.04700913438862808,
+   "expected_radial_relation_ego_relative": "none",
+   "builder_radial_relation": "MOVING_AWAY",
+   "box_at_eval": [
+    0.45384615384615384,
+    0.48176638176638176,
+    0.5461538461538462,
+    0.6185185185185186
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.012623274161735715,
+   "estimator_outcome_steps": {}
+  },
+  {
+   "case": "C13 ego 3 m/s (slow), lead same speed",
+   "variant": "est_road",
+   "step": 12,
+   "Z_m": 12.0,
+   "g_cam": -0.0,
+   "g_scene": -0.24999999999999986,
+   "g_builder": -0.17487640418081782,
+   "g_builder_minus_g_cam": -0.17487640418081782,
+   "g_builder_minus_g_scene": 0.07512359581918204,
+   "expected_radial_relation_ego_relative": "none",
+   "builder_radial_relation": "MOVING_AWAY",
+   "box_at_eval": [
+    0.45384615384615384,
+    0.48176638176638176,
+    0.5461538461538462,
+    0.6185185185185186
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.012623274161735715,
+   "estimator_outcome_steps": {
+    "ok": 15
+   }
+  },
+  {
+   "case": "C13 ego 3 m/s (slow), lead same speed",
+   "variant": "est_urban",
+   "step": 12,
+   "Z_m": 12.0,
+   "g_cam": -0.0,
+   "g_scene": -0.24999999999999986,
+   "g_builder": -0.19634617178167613,
+   "g_builder_minus_g_cam": -0.19634617178167613,
+   "g_builder_minus_g_scene": 0.053653828218323735,
+   "expected_radial_relation_ego_relative": "none",
+   "builder_radial_relation": "MOVING_AWAY",
+   "box_at_eval": [
+    0.45384615384615384,
+    0.48176638176638176,
+    0.5461538461538462,
+    0.6185185185185186
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.012623274161735715,
+   "estimator_outcome_steps": {
+    "ok": 15
+   }
+  },
+  {
+   "case": "C13 ego 3 m/s (slow), lead same speed",
+   "variant": "est_open",
+   "step": 12,
+   "Z_m": 12.0,
+   "g_cam": -0.0,
+   "g_scene": -0.24999999999999986,
+   "g_builder": -0.21762240131714758,
+   "g_builder_minus_g_cam": -0.21762240131714758,
+   "g_builder_minus_g_scene": 0.03237759868285228,
+   "expected_radial_relation_ego_relative": "none",
+   "builder_radial_relation": "MOVING_AWAY",
+   "box_at_eval": [
+    0.45384615384615384,
+    0.48176638176638176,
+    0.5461538461538462,
+    0.6185185185185186
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.012623274161735715,
+   "estimator_outcome_steps": {
+    "ok": 15
+   }
+  },
+  {
+   "case": "C14 ego 20 m/s (highway), lead same speed",
+   "variant": "none",
+   "step": 12,
+   "Z_m": 19.999999999999996,
+   "g_cam": -0.0,
+   "g_scene": -1.000000000000002,
+   "g_builder": -3.700743415417189e-15,
+   "g_builder_minus_g_cam": -3.700743415417189e-15,
+   "g_builder_minus_g_scene": 0.9999999999999983,
+   "expected_radial_relation_ego_relative": "none",
+   "builder_radial_relation": "none",
+   "box_at_eval": [
+    0.47464788732394364,
+    0.4899843505477308,
+    0.5253521126760563,
+    0.5651017214397497
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.003808768101567153,
+   "estimator_outcome_steps": {}
+  },
+  {
+   "case": "C14 ego 20 m/s (highway), lead same speed",
+   "variant": "rotation_ideal",
+   "step": 12,
+   "Z_m": 19.999999999999996,
+   "g_cam": -0.0,
+   "g_scene": -1.000000000000002,
+   "g_builder": -3.700743415417189e-15,
+   "g_builder_minus_g_cam": -3.700743415417189e-15,
+   "g_builder_minus_g_scene": 0.9999999999999983,
+   "expected_radial_relation_ego_relative": "none",
+   "builder_radial_relation": "none",
+   "box_at_eval": [
+    0.47464788732394364,
+    0.4899843505477308,
+    0.5253521126760563,
+    0.5651017214397497
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.003808768101567153,
+   "estimator_outcome_steps": {}
+  },
+  {
+   "case": "C14 ego 20 m/s (highway), lead same speed",
+   "variant": "road_ideal",
+   "step": 12,
+   "Z_m": 19.999999999999996,
+   "g_cam": -0.0,
+   "g_scene": -1.000000000000002,
+   "g_builder": -0.8257903160576301,
+   "g_builder_minus_g_cam": -0.8257903160576301,
+   "g_builder_minus_g_scene": 0.1742096839423719,
+   "expected_radial_relation_ego_relative": "none",
+   "builder_radial_relation": "MOVING_AWAY",
+   "box_at_eval": [
+    0.47464788732394364,
+    0.4899843505477308,
+    0.5253521126760563,
+    0.5651017214397497
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.003808768101567153,
+   "estimator_outcome_steps": {}
+  },
+  {
+   "case": "C14 ego 20 m/s (highway), lead same speed",
+   "variant": "est_road",
+   "step": 12,
+   "Z_m": 19.999999999999996,
+   "g_cam": -0.0,
+   "g_scene": -1.000000000000002,
+   "g_builder": -3.700743415417189e-15,
+   "g_builder_minus_g_cam": -3.700743415417189e-15,
+   "g_builder_minus_g_scene": 0.9999999999999983,
+   "expected_radial_relation_ego_relative": "none",
+   "builder_radial_relation": "none",
+   "box_at_eval": [
+    0.47464788732394364,
+    0.4899843505477308,
+    0.5253521126760563,
+    0.5651017214397497
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.003808768101567153,
+   "estimator_outcome_steps": {
+    "rejected_by_v3_det_check": 15
+   }
+  },
+  {
+   "case": "C14 ego 20 m/s (highway), lead same speed",
+   "variant": "est_urban",
+   "step": 12,
+   "Z_m": 19.999999999999996,
+   "g_cam": -0.0,
+   "g_scene": -1.000000000000002,
+   "g_builder": -0.25374013256226496,
+   "g_builder_minus_g_cam": -0.25374013256226496,
+   "g_builder_minus_g_scene": 0.746259867437737,
+   "expected_radial_relation_ego_relative": "none",
+   "builder_radial_relation": "MOVING_AWAY",
+   "box_at_eval": [
+    0.47464788732394364,
+    0.4899843505477308,
+    0.5253521126760563,
+    0.5651017214397497
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.003808768101567153,
+   "estimator_outcome_steps": {
+    "rejected_by_v3_det_check": 6,
+    "ok": 9
+   }
+  },
+  {
+   "case": "C14 ego 20 m/s (highway), lead same speed",
+   "variant": "est_open",
+   "step": 12,
+   "Z_m": 19.999999999999996,
+   "g_cam": -0.0,
+   "g_scene": -1.000000000000002,
+   "g_builder": -0.12165472890899458,
+   "g_builder_minus_g_cam": -0.12165472890899458,
+   "g_builder_minus_g_scene": 0.8783452710910075,
+   "expected_radial_relation_ego_relative": "none",
+   "builder_radial_relation": "none",
+   "box_at_eval": [
+    0.47464788732394364,
+    0.4899843505477308,
+    0.5253521126760563,
+    0.5651017214397497
+   ],
+   "truncated": false,
+   "box_area_at_eval": 0.003808768101567153,
+   "estimator_outcome_steps": {
+    "ok": 9,
+    "rejected_by_v3_det_check": 6
+   }
+  }
+ ],
+ "real_dev_homography": {
+  "videos": 1276,
+  "heldout_files_opened": 0,
+  "h_valid_share_ego_moving": 0.9888607355253094,
+  "h_valid_share_ego_still": 0.9924298234472247,
+  "steps_moving": 401373,
+  "steps_still": 78730,
+  "zoom_rate_at_corridor_per_s_moving": {
+   "median": 0.14905739237574273,
+   "p25": 0.04777944045971448,
+   "p75": 0.3028665114060068,
+   "mean": 0.20651206754507428
+  },
+  "zoom_rate_at_corridor_per_s_still": {
+   "median": 5.5375860596578203e-05,
+   "mean": 0.001591039996742582
+  },
+  "definition": "0.5 ln|det J| x 10 of the cached normalised homography at image point (0.5, 0.6); a static background point there expands at this rate, so the two-point g of an object at that point is reduced by about it"
+ },
+ "provenance": {
+  "code_sha256": {
+   "safedrive_v4/evaluation/p2_motion_semantics.py": "ca3bb7c83007b8ed0898483467315c48bdde7ecda9923d4ab7a5e6b05bff4d64",
+   "safedrive_v4/scene_graph/builder.py": "f1142c220b90fca45444fc21f6a5f787eee66d6627ecd15904515e0cfdb1476b",
+   "safedrive_v4/configs/v4_default.json": "0d212830fb355f3d49fb0dc86651a045dc0349a38b77192f0b2fb109fdfd7add",
+   "src/features/ego_motion.py": "18783174d0083b40b13f963e5b5373ab7ae8452e0bfc1f0d8eb6f35803f02b00",
+   "data/processed/splits_full.json": "49654f7d93aeba25bbd0c24ed06ecbf432f203f4419ad373cb86547c699e9c09"
+  },
+  "opencv": "5.1.0",
+  "numpy": "2.5.4",
+  "python": "3.12.10"
+ },
+ "seconds": 20.1
+}
