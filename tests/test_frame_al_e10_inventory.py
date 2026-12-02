@@ -3,6 +3,8 @@ a temporary READY copy of the lock chain; input building, training and inference
 wrong case must be BLOCKED before the real inputs are built. No E10 run, no real video is touched by these checks."""
 from __future__ import annotations
 
+from tests.e10_state import is_owner_authorization, official_out_untouched, official_run_completed  # noqa: E402
+
 import copy
 import importlib.util
 import json
@@ -223,7 +225,7 @@ def test_a_wrong_video_state_is_blocked_before_the_real_inputs_are_built(gate, d
         _readiness()
     with pytest.raises(R.E10NotRegistered, match="dev_video_inventory_problems"):
         R.run_unit(None, 2, 3, P.seed_manifest()["units"]["k2_s3"], P.BUDGETS, mode="OFFICIAL", authorization="x.json")
-    assert gate.calls == [] and not _r("experiments/v4/e10_main").exists()
+    assert gate.calls == [] and official_out_untouched()
 
 
 @pytest.mark.parametrize("inv", [None, "unsealed", "heldout"])
@@ -268,7 +270,7 @@ def test_preflight_ready_with_a_correct_inventory_and_checks_the_registered_unit
     pf = P.preflight(str(gate.dir))
     assert pf["dev_video_inventory"]["ok"] and pf["dev_video_inventory"]["content_integrity"] == "VERIFIED"
     assert pf["registered_units"]["ok"] and pf["registered_units"]["n_units"] == 40
-    assert pf["ready_to_run"] and pf["blocking"] == [] and gate.calls == []
+    assert pf["ready_to_run"] is (not official_run_completed()) and pf["blocking"] == (["experiments/v4/e10_main exists"] if official_run_completed() else []) and gate.calls == []
 
 
 # ------------------------------------------------------------------ the artifact tool

@@ -49,6 +49,10 @@ the event) together with streaming alarm metrics. Our findings:
     driving, without delaying evidence before events.
   - **Negative results, reported as such.** Track bridging by prediction, ground-plane lateral motion and noise-adaptive thresholds
     all failed.
+- **Frame selection for annotation (confirmatory, simulated).** A pre-registered simulation on development videos tested which frames
+  to label (40 units, 39 valid).
+  - Uncertainty sampling and top-probability sampling both beat random selection by 0.055 AUC-mAP (Holm p < 0.001).
+  - There was no evidence that uncertainty sampling beats top-probability sampling (Δ −0.0005 [−0.0032, 0.0022]).
 
 We report these mixed results to calibrate expectations for laptop-scale, explainable collision anticipation.
 
@@ -342,6 +346,26 @@ The deployed code realises 11.6 % recall [6.9, 18.9] at 8.5 false alarms per hou
 **Deployed configuration.** The product uses the stabilised APPROACHING edges for explanations only. v3 predictions, thresholds and
 warnings are unchanged.
 
+**Which frames to label (E10).** The annotation workflow asks which dashcam frames a human should label first.
+- **Design.** We ran a pre-registered confirmatory simulation: Nexar development labels act as the oracle, and held-out data is never
+  loaded.
+  - 4 folds × 10 seeds.
+  - Budgets from 100 to 3,200 frames.
+  - A 5-member LightGBM frame model.
+  - The primary metric is AUC-mAP over log₂(budget).
+  - Two-level bootstrap (evaluation videos within fold, then seeds), Holm-corrected.
+- **Validity.** 39 of 40 units were valid; one unit had no dangerous frame in its common seed set and was excluded in all arms by a
+  registered rule.
+- **Overlap condition (registered).** The overlap between the frames selected by uncertainty (U-H) and by top probability (Top-p̄) was
+  J = 0.51 < 0.90, so their comparison was identifiable.
+- **Results.**
+  - U-H beat Random by +0.055 AUC-mAP [0.039, 0.068], and +0.031 final mAP at 3,200 frames.
+  - Top-p̄ beat Random by +0.055 [0.040, 0.069].
+  - U-H versus Top-p̄ gave −0.0005 [−0.0032, 0.0022], p = 0.74: no evidence of a difference, which is not evidence of equivalence.
+- **Interpretation.** The gain comes mostly from putting more dangerous frames into the training set (≈ 678 vs 162 at 3,200 frames).
+  For annotation, directed selection is clearly preferable to random selection, but uncertainty sampling adds nothing measurable over
+  the simpler top-probability rule.
+
 ## XII. Conclusion
 SafeDrive AI shows that an explainable, uncertainty-aware collision-anticipation system can run in real time on a laptop, with
 every claim traceable to experiment files.
@@ -359,7 +383,7 @@ We hope these calibrated, partly negative findings, together with the open pipel
 work:
 - full-dataset training, ego-motion-aware cues and stronger video encoders;
 - a human-labelled relation set;
-- the single pre-registered held-out evaluation (E10), which has been prepared but not run.
+- annotation studies with real human labellers: the frame-selection result (E10) is a simulation with oracle labels.
 
 ## References
 [1] F.-H. Chan, Y.-T. Chen, Y. Xiang, M. Sun, "Anticipating Accidents in Dashcam Videos," ACCV, 2016.

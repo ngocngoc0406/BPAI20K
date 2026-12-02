@@ -4,7 +4,7 @@
 |---|---|
 | Ngày chốt | 2026-12-02 |
 | Nhánh | `v4-ai-core` (local, chưa push / merge) |
-| Phạm vi | Toàn bộ đợt "AI core completion" sau khoá E10 v7 (`7c78a42`): audit, sửa lỗi, kiểm chứng và các vòng thí nghiệm đăng ký trước. **Chỉ dữ liệu dev; held-out chưa bao giờ được đọc; E10 chưa chạy** |
+| Phạm vi | Toàn bộ đợt "AI core completion" sau khoá E10 v7 (`7c78a42`): audit, sửa lỗi, kiểm chứng và các vòng thí nghiệm đăng ký trước. **Chỉ dữ liệu dev; held-out chưa bao giờ được đọc.** E10 (mô phỏng trên dev) đã chạy ngày 2026-12-03 |
 | Nguyên tắc đã giữ | V3 đóng băng không đổi (bộ dự đoán và cảnh báo của sản phẩm). Kết quả âm tính được commit như kết quả. Mọi thí nghiệm so sánh đều đăng ký trước, có hộp khoá và kiểm tra tái lập |
 
 ## 1. Kết quả theo hạng mục
@@ -34,7 +34,7 @@
 | 2 | MOVING_AWAY, POTENTIAL_CONFLICT | Vòng sau (nếu cần): thêm ràng buộc độ trễ biến mất vào quy tắc chọn; mở rộng lưới q dưới 0.25. Cần đăng ký mới; không dùng lại LB này |
 | 3 | Độ chính xác thật của CUTTING_IN / CROSSING_PATH | Tập gán nhãn từ dev (khoảng 100 sự kiện; quy trình ở đăng ký vòng 2, §7) |
 | 4 | H3 (hiệu chỉnh độ tin cậy luật, bất định theo thời gian) | Hoãn sang bản sau. Nên làm sau mục 1, trên scene graph đã ổn định |
-| 5 | E10 (đánh giá chính thức trên held-out) | Chỉ khi có uỷ quyền; khoá v7 vẫn READY_TO_RUN |
+| 5 | ~~E10~~ | **Đã chạy** (2026-12-03) theo uỷ quyền của chủ dự án; E10 là mô phỏng trên **dev**, không dùng held-out. P2 (U-H so với Random) được ủng hộ; P1 (U-H so với Top-p̄) không có bằng chứng. `docs/SAFEDRIVE_V4_E10_RESULTS.md` |
 
 ## 4. Giới hạn đã biết
 - **Không có nhãn thật** cho box, danh tính hay quan hệ. Mọi kết luận về scene graph dựa trên tham chiếu không nhân quả, tiêm lỗi hoặc dữ liệu tổng hợp.

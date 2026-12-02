@@ -2,7 +2,9 @@
 
 **Ngày:** 2026-12-01. **Nhánh:** `v4-ai-core`. Commit cuối **chưa tạo**; chỉ có các commit kiểm chứng trên nhánh phụ `verify/*`. **Chưa push.**
 
-**Trạng thái:** khoá v7 là `READY_TO_RUN`. **E10 CHƯA CHẠY.** **Không có tệp uỷ quyền chạy.** `experiments/v4/e10_main/` không
+**Cập nhật 2026-12-03:** E10 **đã chạy** dưới khoá v7, theo uỷ quyền của chủ dự án; kết quả ở `docs/SAFEDRIVE_V4_E10_RESULTS.md`. Nội dung dưới đây là trạng thái lúc khoá.
+
+**Trạng thái (lúc khoá):** khoá v7 là `READY_TO_RUN`. **E10 CHƯA CHẠY.** **Không có tệp uỷ quyền chạy.** `experiments/v4/e10_main/` không
 tồn tại. `READY_TO_RUN` không phải là phép chạy.
 
 ## 1. Vì sao có v7

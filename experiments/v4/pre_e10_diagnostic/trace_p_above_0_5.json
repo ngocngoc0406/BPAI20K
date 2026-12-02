@@ -1,0 +1,294 @@
+{
+ "config": {
+  "max_videos": 400,
+  "fold": 1,
+  "seed": 0,
+  "keys": {
+   "seed_set": 91001,
+   "selection": 92001,
+   "model": 93001
+  },
+  "budgets": [
+   50,
+   150,
+   400,
+   800
+  ],
+  "trace_after": 400
+ },
+ "stage": "U_H",
+ "model_version": "fm-c9e6c85051c3ab0a",
+ "n_train": 400,
+ "n_pos": 32,
+ "n_candidates": 13017,
+ "n_p_above_0_5": 27,
+ "n_in_training_set": 27,
+ "n_unlabelled": 0,
+ "n_unlabelled_in_video_with_selected_frame": 0,
+ "n_videos": 24,
+ "oracle_status_counts": {
+  "interval_positive": 27
+ },
+ "oracle_status_counts_unlabelled": {},
+ "rows": [
+  {
+   "frame_id": "00036@00215",
+   "video_id": "00036",
+   "p_mean": 0.7999370709357673,
+   "u_h": 0.7220539351635782,
+   "in_training_set": true,
+   "video_has_selected_frame": true,
+   "oracle_status": "interval_positive"
+  },
+  {
+   "frame_id": "00047@00190",
+   "video_id": "00047",
+   "p_mean": 0.8044383738674762,
+   "u_h": 0.7129620362861376,
+   "in_training_set": true,
+   "video_has_selected_frame": true,
+   "oracle_status": "interval_positive"
+  },
+  {
+   "frame_id": "00076@00185",
+   "video_id": "00076",
+   "p_mean": 0.9999198299235379,
+   "u_h": 0.0012064966236934776,
+   "in_training_set": true,
+   "video_has_selected_frame": true,
+   "oracle_status": "interval_positive"
+  },
+  {
+   "frame_id": "00076@00195",
+   "video_id": "00076",
+   "p_mean": 0.9999248691809282,
+   "u_h": 0.0011376967136479323,
+   "in_training_set": true,
+   "video_has_selected_frame": true,
+   "oracle_status": "interval_positive"
+  },
+  {
+   "frame_id": "00086@00170",
+   "video_id": "00086",
+   "p_mean": 0.9998698724579631,
+   "u_h": 0.0018673806139248089,
+   "in_training_set": true,
+   "video_has_selected_frame": true,
+   "oracle_status": "interval_positive"
+  },
+  {
+   "frame_id": "00206@00200",
+   "video_id": "00206",
+   "p_mean": 0.8001586234225349,
+   "u_h": 0.7216107345816256,
+   "in_training_set": true,
+   "video_has_selected_frame": true,
+   "oracle_status": "interval_positive"
+  },
+  {
+   "frame_id": "00310@00205",
+   "video_id": "00310",
+   "p_mean": 0.7193792439587569,
+   "u_h": 0.8562952560073194,
+   "in_training_set": true,
+   "video_has_selected_frame": true,
+   "oracle_status": "interval_positive"
+  },
+  {
+   "frame_id": "00373@00205",
+   "video_id": "00373",
+   "p_mean": 0.8007453788411565,
+   "u_h": 0.7204348300340632,
+   "in_training_set": true,
+   "video_has_selected_frame": true,
+   "oracle_status": "interval_positive"
+  },
+  {
+   "frame_id": "00449@00205",
+   "video_id": "00449",
+   "p_mean": 0.799881855308802,
+   "u_h": 0.722164321349737,
+   "in_training_set": true,
+   "video_has_selected_frame": true,
+   "oracle_status": "interval_positive"
+  },
+  {
+   "frame_id": "00496@00190",
+   "video_id": "00496",
+   "p_mean": 0.7999313408600882,
+   "u_h": 0.7220653919159589,
+   "in_training_set": true,
+   "video_has_selected_frame": true,
+   "oracle_status": "interval_positive"
+  },
+  {
+   "frame_id": "00516@00205",
+   "video_id": "00516",
+   "p_mean": 0.6008333128749783,
+   "u_h": 0.9704610500572163,
+   "in_training_set": true,
+   "video_has_selected_frame": true,
+   "oracle_status": "interval_positive"
+  },
+  {
+   "frame_id": "00584@00200",
+   "video_id": "00584",
+   "p_mean": 0.7999256553327756,
+   "u_h": 0.722076759305494,
+   "in_training_set": true,
+   "video_has_selected_frame": true,
+   "oracle_status": "interval_positive"
+  },
+  {
+   "frame_id": "00589@00195",
+   "video_id": "00589",
+   "p_mean": 0.6017914930111374,
+   "u_h": 0.9698929870357293,
+   "in_training_set": true,
+   "video_has_selected_frame": true,
+   "oracle_status": "interval_positive"
+  },
+  {
+   "frame_id": "00682@00195",
+   "video_id": "00682",
+   "p_mean": 0.9998820580263162,
+   "u_h": 0.0017092439899534918,
+   "in_training_set": true,
+   "video_has_selected_frame": true,
+   "oracle_status": "interval_positive"
+  },
+  {
+   "frame_id": "00704@00180",
+   "video_id": "00704",
+   "p_mean": 0.6032115004015803,
+   "u_h": 0.9690409601223996,
+   "in_training_set": true,
+   "video_has_selected_frame": true,
+   "oracle_status": "interval_positive"
+  },
+  {
+   "frame_id": "00705@00200",
+   "video_id": "00705",
+   "p_mean": 0.9999672984082248,
+   "u_h": 0.0005344405141005526,
+   "in_training_set": true,
+   "video_has_selected_frame": true,
+   "oracle_status": "interval_positive"
+  },
+  {
+   "frame_id": "00748@00205",
+   "video_id": "00748",
+   "p_mean": 0.9998734051055245,
+   "u_h": 0.001821712795393423,
+   "in_training_set": true,
+   "video_has_selected_frame": true,
+   "oracle_status": "interval_positive"
+  },
+  {
+   "frame_id": "00776@00185",
+   "video_id": "00776",
+   "p_mean": 0.7999631844436774,
+   "u_h": 0.7220017198896402,
+   "in_training_set": true,
+   "video_has_selected_frame": true,
+   "oracle_status": "interval_positive"
+  },
+  {
+   "frame_id": "00795@00195",
+   "video_id": "00795",
+   "p_mean": 0.6000159553315791,
+   "u_h": 0.9709412604188576,
+   "in_training_set": true,
+   "video_has_selected_frame": true,
+   "oracle_status": "interval_positive"
+  },
+  {
+   "frame_id": "00795@00205",
+   "video_id": "00795",
+   "p_mean": 0.5999736606353022,
+   "u_h": 0.9709659999101432,
+   "in_training_set": true,
+   "video_has_selected_frame": true,
+   "oracle_status": "interval_positive"
+  },
+  {
+   "frame_id": "00818@00190",
+   "video_id": "00818",
+   "p_mean": 0.60169687792017,
+   "u_h": 0.9699493260527005,
+   "in_training_set": true,
+   "video_has_selected_frame": true,
+   "oracle_status": "interval_positive"
+  },
+  {
+   "frame_id": "00943@00145",
+   "video_id": "00943",
+   "p_mean": 0.6001828293106917,
+   "u_h": 0.9708435456914266,
+   "in_training_set": true,
+   "video_has_selected_frame": true,
+   "oracle_status": "interval_positive"
+  },
+  {
+   "frame_id": "00973@00100",
+   "video_id": "00973",
+   "p_mean": 0.5998934937229294,
+   "u_h": 0.9710128625394032,
+   "in_training_set": true,
+   "video_has_selected_frame": true,
+   "oracle_status": "interval_positive"
+  },
+  {
+   "frame_id": "00983@00125",
+   "video_id": "00983",
+   "p_mean": 0.5999522638220425,
+   "u_h": 0.9709785114797701,
+   "in_training_set": true,
+   "video_has_selected_frame": true,
+   "oracle_status": "interval_positive"
+  },
+  {
+   "frame_id": "00997@00205",
+   "video_id": "00997",
+   "p_mean": 0.8014951026648098,
+   "u_h": 0.7189277928270477,
+   "in_training_set": true,
+   "video_has_selected_frame": true,
+   "oracle_status": "interval_positive"
+  },
+  {
+   "frame_id": "01008@00095",
+   "video_id": "01008",
+   "p_mean": 0.8001882067434227,
+   "u_h": 0.7215515216666034,
+   "in_training_set": true,
+   "video_has_selected_frame": true,
+   "oracle_status": "interval_positive"
+  },
+  {
+   "frame_id": "01008@00110",
+   "video_id": "01008",
+   "p_mean": 0.8002152087713,
+   "u_h": 0.7214974684818262,
+   "in_training_set": true,
+   "video_has_selected_frame": true,
+   "oracle_status": "interval_positive"
+  }
+ ],
+ "math": {
+  "per_table": [
+   {
+    "n": 13017,
+    "n_below_0_5": 12990,
+    "monotone_violations_below_0_5": 0,
+    "pairs_equal_uh_distinct_p_below_0_5": 3564,
+    "n_p_below_eps_clipped": 3565,
+    "n_p_above_1_minus_eps_clipped": 0,
+    "n_uh_equal_1_float": 0,
+    "n_distinct_p": 13017,
+    "n_distinct_uh": 9453
+   }
+  ],
+  "analytic": "U-H(p) = H(p)/ln2 is strictly increasing on (0, 0.5) and symmetric about 0.5; with clipping to [1e-6, 1-1e-6] every p < 1e-6 has the same U-H (ties broken by blake2b, as for any tie); in float64 U-H rounds to exactly 1.0 when |p - 0.5| is below ~1e-8. Hence below 0.5 the U-H order equals the p_mean order except for those ties; the orders can differ only through candidates with p_mean > 0.5 (and clipped ties)."
+ }
+}

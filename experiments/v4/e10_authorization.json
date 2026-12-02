@@ -1,0 +1,8 @@
+{
+ "id": "E10",
+ "action": "RUN_E10",
+ "code_lock_sha256": "80d029ebbd6e27cbbe77b9b57146e8ae7b29f4b6bf8fbd00da10fead2c806acb",
+ "statement": "I authorize running the E10 experiment under this code lock.",
+ "authorized_by": "ngocngoc0406",
+ "authorized_at": "2026-12-02T23:15:24"
+}

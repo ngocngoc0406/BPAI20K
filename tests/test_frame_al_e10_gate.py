@@ -2,6 +2,8 @@
 building, training and inference are mocked (conftest.e10_boundary). No E10 unit is run and no unit result is written."""
 from __future__ import annotations
 
+from tests.e10_state import is_owner_authorization, official_out_untouched, official_run_completed  # noqa: E402
+
 import json
 import shutil
 from pathlib import Path
@@ -61,7 +63,7 @@ def ready(built, tmp_path, monkeypatch):
 @pytest.fixture()
 def untouched(e10_boundary, tmp_path):
     yield e10_boundary
-    assert not _r("experiments/v4/e10_main").exists() and not list(tmp_path.rglob("r_unit_*"))
+    assert official_out_untouched() and not list(tmp_path.rglob("r_unit_*"))
 
 
 def _run(**over):
@@ -285,7 +287,7 @@ def test_session_guard_blocks_the_real_boundary_even_with_a_valid_lock(ready, mo
     with pytest.raises(AssertionError) as e:
         _run()
     assert type(e.value).__name__ == RealOfficialExecution.__name__ and "OFFICIAL" in str(e.value)
-    assert not _r("experiments/v4/e10_main").exists() and not list(tmp_path.rglob("r_unit_*"))
+    assert official_out_untouched() and not list(tmp_path.rglob("r_unit_*"))
 
 
 # ------------------------------------------------------------------ writing
@@ -301,7 +303,7 @@ def _result(ready, **over):
 
 def test_output_check_accepts_only_a_matching_official_result_in_the_official_directory(ready, untouched):
     R.check_output(_result(ready), _r(R.OFFICIAL_OUT), AUTH["path"])       # check only: nothing is created
-    assert not _r(R.OFFICIAL_OUT).exists()
+    assert official_out_untouched()
 
 
 @pytest.mark.parametrize("over", [{"lock_sha256": "0"}, {"code_sha256": {}}, {"candidate_digest": "0"}, {"eval_set_sha256": "0"},
@@ -356,7 +358,7 @@ def test_wrong_authorization_is_refused(ready, untouched, tmp_path, over, match)
 def test_the_repository_contains_no_authorization_and_no_code_creates_one():
     from safedrive_v4.frame_al import e10_analysis
     for p in _r("experiments").rglob("*.json"):
-        if "authoriz" in p.name.lower():
+        if "authoriz" in p.name.lower() and not is_owner_authorization(p):   # the owner's file of the completed official run
             raise AssertionError(f"authorization file present in the repository: {p}")
     for mod in (R, P, e10_analysis):
         src = Path(mod.__file__).read_text(encoding="utf-8")

@@ -1,0 +1,68 @@
+{
+ "label": "PRE-E10 DIAGNOSTIC - exploratory, not E10, not evidence",
+ "folds": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "seeds": [
+  0,
+  1,
+  2
+ ],
+ "budgets": [
+  100,
+  200,
+  400,
+  800
+ ],
+ "track": "S",
+ "arms": [
+  "random",
+  "top_p",
+  "uh"
+ ],
+ "seed_keys_rule": "seed_set 95000+100k+s, selection 96000+100k+s, model 97000+s",
+ "bins": [
+  [
+   0.0,
+   0.1
+  ],
+  [
+   0.1,
+   0.3
+  ],
+  [
+   0.3,
+   0.5
+  ],
+  [
+   0.5,
+   0.7
+  ],
+  [
+   0.7,
+   1.0000001
+  ]
+ ],
+ "ks": [
+  10,
+  50,
+  100
+ ],
+ "code_sha256": {
+  "safedrive_v4/frame_al/__init__.py": "4195398e6ca8c36d7c28a90f00706187c721f841a60f7ff5ffa04b0a484bac19",
+  "safedrive_v4/frame_al/candidates.py": "eb49a981210dd9390ea3884fd1755f4d2304b75bb1945895c0eec600a8a771b7",
+  "safedrive_v4/frame_al/dev_pool.py": "bd9fc12a0f768440159c0aa58b35ac0dbd9173d3188c4d8bd0499b95a7207e96",
+  "safedrive_v4/frame_al/e9_compat.py": "2cfb99d3dc6c828bbaae85eb7dfd71f74d7e182f5226786a8f5e68f2d94fee2c",
+  "safedrive_v4/frame_al/explain.py": "e7d4d8cbee5d07ad47c7c49a9d85c78b7c790aa787ecb066d9b543d3f86e23e8",
+  "safedrive_v4/frame_al/features_adapter.py": "a9f6d641d3eea1850449914bb9d8f5ab805abf186db0cfa76fe2f05379b3586d",
+  "safedrive_v4/frame_al/heldout_guard.py": "a8ba03f2e66835d4a283d231321f6bfe562ea6449fd01a1b9d459cfec8d35b49",
+  "safedrive_v4/frame_al/pre_e10_diagnostic.py": "2a2727de238e39025400890da6cf337d378fa9b8e435f8c004e2bf5ff4a88f34",
+  "safedrive_v4/frame_al/r_runner.py": "d3945173a006605ce8183b30e3d1af5b03c559884ce007819f4b78081ab04754",
+  "safedrive_v4/frame_al/scoring.py": "f5bb65e0a099956dc8f086e4105ffcb8fb7e653eaec0f642a1ffb487104d1a8f",
+  "safedrive_v4/frame_al/selection.py": "4a9de80bd117be25fbb0b607c1cf60418fb8985299c9dac25024152540ffa291",
+  "safedrive_v4/frame_al/stage.py": "56a9c6366e01d1e87460bed95aa8608c5dcbaa8b3aa00b6b659ccb19b13ee365"
+ }
+}

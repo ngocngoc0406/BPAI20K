@@ -1,6 +1,8 @@
 """Milestone 4: direction-R runner readiness (no E10 run). Small dev subset, READINESS mode, non-E9 seed keys."""
 from __future__ import annotations
 
+from tests.e10_state import is_owner_authorization, official_out_untouched, official_run_completed  # noqa: E402
+
 import json
 
 import pytest
@@ -80,7 +82,7 @@ def test_official_runs_are_refused_without_the_e10_lock(e10_boundary, tmp_path, 
             with pytest.raises(R.E10NotRegistered, match="does not exist"):
                 R.run_unit(study, 1, 0, KEYS, BUDGETS, mode=mode, prepared=prep)
     assert e10_boundary == []                                          # no pool build, training, scoring or selection
-    assert not resolve(R.OFFICIAL_OUT).exists() and not list(tmp_path.rglob("r_unit_*"))
+    assert official_out_untouched() and not list(tmp_path.rglob("r_unit_*"))
 
 
 def test_label_semantics_are_not_mixed(e10_boundary):

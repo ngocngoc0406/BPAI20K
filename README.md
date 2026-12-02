@@ -24,7 +24,10 @@ Hệ thống chạy được trên laptop có GPU 4 GB hoặc chỉ CPU.
   ký trước (hộp khoá 256 video).
 - **Tổng kết lõi AI:** [docs/SAFEDRIVE_V4_AI_CORE_FINAL.md](docs/SAFEDRIVE_V4_AI_CORE_FINAL.md).
 - **Bài báo:** [docs/manuscript/SafeDrive_AI_manuscript.md](docs/manuscript/SafeDrive_AI_manuscript.md), mục XI.
-- **E10** (đánh giá chính thức trên held-out) đã chuẩn bị (khoá v7) nhưng chưa chạy.
+- **N3-07A / E10** (thí nghiệm xác nhận chọn khung để gán nhãn, mô phỏng trên dev, đã đăng ký trước) **đã chạy xong**.
+  - U-H và Top-p̄ đều tốt hơn Random (AUC-mAP +0.055).
+  - Không có bằng chứng U-H tốt hơn Top-p̄.
+  - Chi tiết: [docs/SAFEDRIVE_V4_E10_RESULTS.md](docs/SAFEDRIVE_V4_E10_RESULTS.md).
 
 ## SafeDrive AI V4: trợ lý an toàn lái xe
 - **App:** một app duy nhất `safedrive_v4/app` gồm trang Home và 8 trang:

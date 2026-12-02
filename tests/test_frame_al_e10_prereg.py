@@ -1,6 +1,8 @@
 """E10 preregistration (frozen protocol, seed manifest, provenance). No E10 run."""
 from __future__ import annotations
 
+from tests.e10_state import is_owner_authorization, official_out_untouched, official_run_completed  # noqa: E402
+
 import json
 
 import pytest
@@ -66,7 +68,7 @@ def test_official_e10_run_is_refused_while_frozen(lock, e10_boundary, tmp_path):
     with pytest.raises(R.E10NotRegistered, match="does not exist"):
         R.run_unit(None, 1, 0, keys, P.BUDGETS, mode="OFFICIAL")
     assert e10_boundary == [] and _real_code_lock_state() == before
-    assert not _r("experiments/v4/e10_main").exists() and not list(tmp_path.rglob("r_unit_*"))
+    assert official_out_untouched() and not list(tmp_path.rglob("r_unit_*"))
 
 
 def test_tampered_lock_is_refused(lock, tmp_path):
@@ -148,7 +150,7 @@ def test_official_e10_run_is_refused_at_every_lock_level(lock, e10_boundary, mon
         with pytest.raises(R.E10NotRegistered, match=status):
             R.run_unit(None, 1, 0, keys, P.BUDGETS, mode="OFFICIAL")
     assert e10_boundary == [] and _real_code_lock_state() == before
-    assert not _r("experiments/v4/e10_main").exists() and not list(tmp_path.rglob("r_unit_*"))
+    assert official_out_untouched() and not list(tmp_path.rglob("r_unit_*"))
 
 
 def test_code_lock_is_never_ready_with_an_open_gap_or_failed_check(prereg_copy):
@@ -213,20 +215,21 @@ def test_preflight_only_checks_and_reports_not_ready(prereg_copy, e10_boundary):
     """On a temporary copy without a code lock: not ready. With a temporary (fake) code lock: reported ready, nothing runs."""
     before = _real_code_lock_state()
     pf = P.preflight(str(prereg_copy), video_content=False)
-    assert pf["e10_main_absent"] and pf["e9_artifacts_unchanged_vs_git"] and pf["pre_e10_summary_reproduces"]
+    assert (pf["e10_main_absent"] or official_run_completed()) and pf["e9_artifacts_unchanged_vs_git"]         and pf["pre_e10_summary_reproduces"]
     assert pf["protocol_lock_v1"]["ok"] and pf["amendment_lock_v2"]["ok"] and pf["amendment_lock_v3"]["ok"]
     assert pf["dependency_closure"]["ok"] and not pf["code_lock_v7"]["present"]
-    assert not pf["ready_to_run"] and pf["blocking"] == ["no code lock (v7)"]
+    assert not pf["ready_to_run"] and pf["blocking"] == ["no code lock (v7)"] + (["experiments/v4/e10_main exists"] if official_run_completed() else [])
     P.build_code_lock(str(prereg_copy), checks={})                            # no check supplied -> never READY
     pf = P.preflight(str(prereg_copy), video_content=False)
-    assert not pf["ready_to_run"] and pf["blocking"] == ["code lock status CODE_LOCKED_NOT_READY"]
+    assert not pf["ready_to_run"] and pf["blocking"] == ["code lock status CODE_LOCKED_NOT_READY"] + (["experiments/v4/e10_main exists"] if official_run_completed() else [])
     (prereg_copy / P.LOCK_CODE).unlink()
     P.build_code_lock(str(prereg_copy), checks=ALL_OK)
     pf = P.preflight(str(prereg_copy), video_content=False)
-    assert pf["ready_to_run"] and pf["blocking"] == [] and pf["code_lock_v7"]["ok"]
+    # after the completed official run, the only blocking item is the existing output (a second run is refused)
+    assert pf["ready_to_run"] is (not official_run_completed()) and pf["blocking"] == (["experiments/v4/e10_main exists"] if official_run_completed() else []) and pf["code_lock_v7"]["ok"]
     assert pf["dev_video_inventory"]["ok"] and pf["registered_units"]["ok"] and pf["registered_units"]["n_units"] == 40
     assert e10_boundary == [] and _real_code_lock_state() == before
-    assert not _r("experiments/v4/e10_main").exists() and not list(prereg_copy.rglob("r_unit_*"))
+    assert official_out_untouched() and not list(prereg_copy.rglob("r_unit_*"))
 
 
 @pytest.mark.parametrize("lost", ["models/safedrive_v3_stabilized", "data/processed/splits_full.json",

@@ -3,6 +3,8 @@ that temporary lock, a temporary output directory and a FAKE runner (no training
 write_unit / check_output / load_run are used. One test runs the real engine on synthetic data. No E10 run."""
 from __future__ import annotations
 
+from tests.e10_state import is_owner_authorization, official_out_untouched, official_run_completed  # noqa: E402
+
 import copy
 import hashlib
 import io
@@ -90,7 +92,7 @@ def orch(official, monkeypatch, tmp_path, e10_boundary, artifact_hashes_once, in
     ns.out, ns.fake, ns.auth, ns.o, ns.tmp = out, fake, auth, official, tmp_path
     yield ns
     assert e10_boundary == [], "training / inference / the execution boundary was reached"
-    assert not _r("experiments/v4/e10_main").exists()
+    assert official_out_untouched()
 
 
 def _go(o, auth=None):
