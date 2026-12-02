@@ -21,6 +21,7 @@ catboost_info/
 .claude/
 experiments/**/traces/
 experiments/**/*.npz
+!experiments/v4/e9_main/unit_k*_s*_preds.npz
 experiments/**/*.npy
 experiments/**/*.pkl
 experiments/**/*.csv
@@ -29,3 +30,11 @@ experiments/**/*.log
 experiments/**/*.jpg
 experiments/**/*.png
 experiments/**/*.mp4
+
+# E10: the "data/" rule above also matched the SOURCE package src/data. Exactly the three modules E10 depends on (pinned in the
+# code lock) are versioned; everything else under src/data stays ignored, and no data directory is affected.
+!src/data/
+src/data/*
+!src/data/__init__.py
+!src/data/annotation_parser.py
+!src/data/dataset_loader.py

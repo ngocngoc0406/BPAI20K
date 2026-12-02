@@ -1,0 +1,229 @@
+{
+ "id": "E7-DCUS",
+ "status": "design only - not run",
+ "created": "2026-11-29T11:10:11",
+ "base_commit": "e00eb60ac4d275a7cf887bbeef57dfef35d2f65d",
+ "docs": [
+  "docs/SAFEDRIVE_V4_HYBRID_SAMPLING_DESIGN.md",
+  "docs/SAFEDRIVE_V4_N3_07A_RESEARCH_GAP.md",
+  "docs/SAFEDRIVE_V4_ANNOTATION_HUMAN_VALIDATION_PROTOCOL.md"
+ ],
+ "motivation": {
+  "e5_run": "experiments/v4/annotation_e5_declared_20261129_094015",
+  "e5_audit": "experiments/v4/e5_audit.json",
+  "note": "E5 hybrid +0.022 final mAP is NOT evidence; hypotheses below are post-hoc and must be tested on new evaluation folds"
+ },
+ "post_hoc_hypotheses": {
+  "H-a": "lack of scene diversity harms the learned model",
+  "H-b": "event-share skew / fewer negative windows harms the learned model (weakened: hybrid had the same event share as uncertainty but higher final mAP)",
+  "H-c": "uncertainty helps only together with diversity, mainly at larger budgets",
+  "H-d": "at low budgets diversity beats uncertainty (E5 cold-start evidence weak: random also dropped at 80 in 3/5 seeds)"
+ },
+ "data": {
+  "dataset": "Nexar dashcam collision prediction",
+  "split_file": "data/processed/splits_full.json",
+  "use": "dev only (1276 videos)",
+  "held_out": "never read (224 videos)",
+  "eval_folds": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "excluded_eval_fold": 0,
+  "excluded_reason": "fold 0 was the E5 evaluation set that generated the hypotheses",
+  "pool": "the 4 other dev folds (including fold 0)",
+  "eval_windows": "v3-protocol oof_ev[k]",
+  "oracle": "existing human Nexar clip label; window labels L7 derived from time_of_event"
+ },
+ "sampling_unit": "video",
+ "budget": {
+  "seed_set": 40,
+  "batch": 40,
+  "max": 360,
+  "points": 9
+ },
+ "training": {
+  "model": "LightGBM, 3 bagged members, v3 GBM_PARAMS",
+  "features": "v3 groups",
+  "labels": "L7",
+  "draws": "3 draws from ONE shared generator (v3 recipe; fixes the E5 duplicate-draw issue)",
+  "v3_changed": false
+ },
+ "seeds": {
+  "n": 10,
+  "units": "10 seeds x 4 eval folds = 40 paired units",
+  "seed_set": "7000+100*fold+seed",
+  "selection": "8000+100*fold+seed",
+  "train_draws": "9000+100*fold+seed",
+  "model": "300+seed",
+  "same_seed_set_for_all_strategies": true
+ },
+ "signals": {
+  "U": "mean of the 10 highest window entropies of the current ensemble, 1 s stride (as E5)",
+  "q": "event propensity = max over windows of the ensemble mean probability (label-free)",
+  "z": "video embedding: mean and 90th percentile of the 528 v3 window features (1 s stride), standardised on the pool, PCA to 32 dims fitted on pool features only (no labels, no metadata)",
+  "D": "min Euclidean distance in z to labelled + already-selected videos (k-center greedy)",
+  "R": "E5 rarity: inverse frequency of light x weather x scene + rate of rules R01/R04/R05",
+  "rk": "percentile rank among the remaining candidates"
+ },
+ "method_DCUS": {
+  "score": "w_U*rk(U) + w_D*rk(D|L+S) + w_R*rk(R)",
+  "weights": {
+   "w_U": 0.3333333333333333,
+   "w_D": 0.3333333333333333,
+   "w_R": 0.3333333333333333
+  },
+  "weights_tuned": false,
+  "selection": "greedy, one video at a time; D recomputed after each pick",
+  "balance_constraint": "ceil(B/2) slots for candidates with q >= median_q, floor(B/2) for q < median_q; median over remaining candidates at round start",
+  "cold_start": "while |L| < 120: w_U = 0, w_D = w_R = 1/2 (from low-budget AL literature; tested by ablation A5)",
+  "ties": "seeded 1e-9 noise"
+ },
+ "strategies": {
+  "S1": "Random",
+  "S2": "Uncertainty-only (top-B by U)",
+  "S3": "Diversity-only (k-center on z)",
+  "S4": "Class-balanced (random within q strata, B/2 each)",
+  "S5": "Hybrid-E5 (mean rank of U and R, top-B)",
+  "S6": "DCUS"
+ },
+ "ablations": {
+  "A1": "DCUS without U",
+  "A2": "DCUS without D",
+  "A3": "DCUS without R",
+  "A4": "DCUS without balance constraint",
+  "A5": "DCUS without cold-start rule"
+ },
+ "sensitivity": {
+  "weights": [
+   [
+    0.5,
+    0.25,
+    0.25
+   ],
+   [
+    0.25,
+    0.5,
+    0.25
+   ],
+   [
+    0.25,
+    0.25,
+    0.5
+   ]
+  ],
+  "folds": [
+   1,
+   2
+  ],
+  "seeds": 10,
+  "use": "report only; never used to choose"
+ },
+ "metrics": {
+  "primary": "AUC-mAP (trapezoidal area under the mAP-vs-budget curve, normalised)",
+  "secondary": "final mAP at 360",
+  "descriptive": [
+   "event share",
+   "negative-window share",
+   "metadata combo entropy (independent of z)",
+   "Dark / Rain counts",
+   "selection time"
+  ]
+ },
+ "statistics": {
+  "unit": "(fold, seed) pair, n = 40",
+  "estimates": "mean +- SD, paired difference",
+  "ci": "95 % cluster bootstrap (resample seeds within fold), 10000 resamples",
+  "test": "Wilcoxon signed-rank",
+  "primary_hypotheses": {
+   "P1": "AUC(DCUS) > AUC(Random)",
+   "P2": "AUC(DCUS) > AUC(Uncertainty-only)"
+  },
+  "multiplicity": "Holm over {P1, P2}; separate Holm within ablations; everything else exploratory",
+  "smallest_effect_of_interest_auc": 0.01,
+  "power_note": "E5 SD of paired dAUC: 0.010 (uncertainty), 0.021 (hybrid); with n=40, SE ~ 0.0033, MDE(80%) ~ 0.009; approximate (pairs within a fold are correlated)"
+ },
+ "decision_rules": {
+  "success": "P1 and P2 lower 95 % CI bound of dAUC > 0 after Holm, and final-mAP difference vs Random not inferior (lower CI bound > -0.010)",
+  "partial": "only P1 or only P2 met",
+  "no_evidence": "CI includes 0",
+  "harm": "upper CI bound of dAUC vs Random < 0",
+  "component_useful": "removing it lowers AUC with CI excluding 0 (Holm within ablations)"
+ },
+ "segment_experiment_E8": {
+  "status": "separate design, not run, NOT comparable with E5/E7",
+  "label_check_2026_11_29": {
+   "dev_positive_videos": 638,
+   "with_time_of_event": 638,
+   "with_time_of_alert": 638,
+   "event_minus_alert_median_s": 1.42,
+   "iqr_s": [
+    0.98,
+    2.1
+   ]
+  },
+  "oracle": {
+   "positive": "segment ending 0.3-2.0 s before time_of_event",
+   "negative": "any segment of a normal video",
+   "unknown": "other segments of event videos: not selectable, never treated as negative"
+  },
+  "cost_unit": "seconds of video viewed (assumed 5 s context per segment)",
+  "training": "selected segments only (no dense negatives)"
+ },
+ "resources": {
+  "runs": {
+   "main": 240,
+   "ablations": 100,
+   "sensitivity": 60
+  },
+  "cpu_hours_estimate": "13-14 (i5-11400H, 4 threads; ~120 s per run extrapolated from E5)",
+  "disk_mb": "< 20",
+  "gpu": "not needed",
+  "human_validation_hours_estimate": "35-40 (assumption; to be measured)"
+ },
+ "preservation": {
+  "v3_models": "unchanged",
+  "frozen_v3_hashes": "unchanged (sha256 1d15d1cc...)",
+  "held_out": "unchanged and unread",
+  "e5_artefacts": "kept"
+ },
+ "e5_audit_summary": {
+  "random": {
+   "event_share": 0.49777777777777776,
+   "neg_share_windows": 0.8339897778341723,
+   "combo_entropy": 2.336888415209593,
+   "dark": 11.0,
+   "map": 0.5559544671075148
+  },
+  "uncertainty": {
+   "event_share": 0.6366666666666666,
+   "neg_share_windows": 0.7401137482544792,
+   "combo_entropy": 2.055153701065747,
+   "dark": 4.4,
+   "map": 0.5275858445949828
+  },
+  "disagreement": {
+   "event_share": 0.6316666666666666,
+   "neg_share_windows": 0.7445326075031283,
+   "combo_entropy": 2.092357341422563,
+   "dark": 4.8,
+   "map": 0.525648015201652
+  },
+  "rarity": {
+   "event_share": 0.5605555555555556,
+   "neg_share_windows": 0.7966857286698791,
+   "combo_entropy": 2.714971959670773,
+   "dark": 13.8,
+   "map": 0.5608065548877469
+  },
+  "hybrid": {
+   "event_share": 0.62,
+   "neg_share_windows": 0.7537506301584923,
+   "combo_entropy": 2.545852376092571,
+   "dark": 7.4,
+   "map": 0.5777091737589212
+  }
+ },
+ "design_sha256": "b2bfd5c87ffc78f9029c73745bd4b7c66cdac7619fd728fdb8219be3cc1488d7"
+}

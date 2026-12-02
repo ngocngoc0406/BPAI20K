@@ -1,0 +1,5874 @@
+{
+ "tag": "m3_tracker_audit",
+ "created": "2026-12-02T11:47:49",
+ "data": "dev only: 1276 videos with a v3 feature cache (train + val + dev_new)",
+ "scope": "analysis only; tracker, detector, v3, thresholds, warning policy, C2 and E10 unchanged; the default scene-graph config (two_point) is run unchanged on original and counterfactually repaired cached tracks",
+ "definitions": "AI-core audit M3: tracker quality on DEV and its effect on the scene graph (analysis only; no code under audit is changed).\n\n    python -m safedrive_v4.evaluation.tracker_audit_m3 --tag m3_tracker_audit [--workers 10] [--limit N]\n\nData: the 1,276 dev videos with a v3 feature cache (train + val + dev_new of data/processed/splits_full.json). Held-out caches\nare never opened (audit hook counts any open of a held-out .npz / .mp4 in the main process and in every worker); annotation\nrows of held-out videos are dropped right after parsing. No model, tracker, threshold, policy, C2 or E10 artefact is changed:\nthe cached v3 tracks are read, the UNCHANGED default scene-graph builder (configs/v4_default.json, two_point) is run on them.\n\nWhat the cached tracks are (verified on the code and on the caches, see the report): YOLOv8n conf >= 0.25 -> ByteTrack\n(ultralytics 8.3, bytetrack.yaml: track_high_thresh 0.25, track_low_thresh 0.1, new_track_thresh 0.25, track_buffer 30,\nmatch_thresh 0.8) run on the 10 Hz grid frames; boxes are the Kalman posterior (xyah) of matched, activated tracks; a track\nthat is not matched at a step is not output (gap); track_id = -1 rows appear only at steps where the tracker output no track.\nNo ground truth for boxes or identities exists (Nexar: clip labels only): every tracker metric is a PROXY, defined below.\n\nMetric definitions (all per video, then pooled; confidence intervals = cluster bootstrap over videos, 2,000 resamples, 95 %):\n  fragmentation  track = one track_id; length = number of output steps; within-track gap = the same id re-appears after >= 1\n                 missing step (ByteTrack re-found the lost track); fragment link = a track B whose first box continues a track A\n                 that ended before B started (same class group, 1 <= start_B - end_A <= 30 steps = track_buffer, B's first box has\n                 IoU >= 0.3 with A's last box propagated at A's last image velocity, or - for gaps <= 3 steps only - centre\n                 distance <= 0.5 sqrt(area) and size ratio in [0.67, 1.5]; one-to-one, greedy by gap then IoU). Gap 1 step = \"ID switch (no gap)\", gap >= 2 =\n                 \"re-identification failure after loss\". strict links: IoU >= 0.5 and gap <= 10.\n  ID swap        track A at step s has IoU < 0.2 with its own box at s-1 and IoU >= 0.5 with another track's box at s-1.\n  duplicate      two concurrent tracks of the same class group with IoU > 0.6 for >= 2 consecutive steps.\n  track end      cause with precedence: video_end (last 2 steps, excluded from loss) > fragment (linked) > border (box touches\n                 the image edge) > small (area < 0.002 = scene-graph min_area) > occluded (IoU >= 0.3 with a track whose bottom\n                 edge is lower, at the end step or the next) > low_conf (mean conf of the last 3 steps <= 0.35) > unexplained.\n                 \"loss\" = every end except video_end; \"mid-frame loss\" = fragment + occluded + low_conf + unexplained.\n  bbox jitter    on runs of >= 11 consecutive untruncated steps: noise sigma of x = 1.4826 MAD(x[t+1] - 2x[t] + x[t-1]) / sqrt(6)\n                 (and, because the boxes are Kalman-filtered and their noise is correlated in time, the noise of the 3-step\n                 difference of the residual around the Savitzky-Golay fit: s_ls_lag3 = 1.4826 MAD(r[t] - r[t-3]))\n                 (second difference: removes constant-velocity motion; = sigma for white measurement noise) for centre x, y\n                 (image units, and relative to sqrt(area)), log w, log h, log sqrt(area). Real motion = slope of a centred\n                 Savitzky-Golay fit (11 steps, order 2; non-causal, evaluation only). Lag-1 autocorrelation of first\n                 differences: -0.5 for pure white noise, -> +1 for smooth motion. Camera shake = per-step median SG residual over\n                 the tracks of that step (common mode); share of residual variance it explains.\n  g noise        two-point scale growth of the builder: g = (sqrt(A_t / A_{t-3}) - 1) / 0.3 ~= d log sqrt(A) / 0.3, so white box\n                 noise sigma_s gives sd(g) ~= sqrt(2) sigma_s / 0.3; predicted false APPROACHING / MOVING_AWAY crossing on a\n                 static object = P(|N(0, sd)| > 0.15). Observed: builder g on gated corridor / adjacent node-steps whose\n                 non-causal reference |g_ref| < 0.05 (reference = C2's wide-baseline estimate).\n  gate toggles   per present object, the builder gates conf >= 0.3, area >= 0.002, region (corridor / adjacent / none),\n                 velocity available, g > 0.15, g < -0.15: transitions per track-minute; chatter = reverted within <= 3 steps;\n                 near-threshold = at the transition the value is within conf +-0.05, area +-25 %, 0.02 of a region boundary,\n                 g +-0.10.\n  SG flicker     relation segment = consecutive valid steps of one (source, target, relation); flicker = re-appears <= 3 steps\n                 after disappearing (audit A2 / C2 definition); flicker share = flicker / segment ends.\n  attribution    the builder is deterministic, so for every segment end (edge valid at s-1, not valid at s) the failing\n                 condition at s is identified exactly (precedence: track absent > no velocity (step s-3 missing) > conf gate >\n                 area gate > region > lead change > kinematic condition). Track absence is split into same-id gap / fragment\n                 (new id) / track ended. Kinematic drops of APPROACHING / MOVING_AWAY are split by the non-causal reference:\n                 \"noise\" = the reference still satisfies the condition, \"real/borderline\" = it does not.\n  hidden flicker a relation on track A ends because A is lost and the SAME relation re-appears on A's linked fragment B within\n                 1 s (invisible to the per-key flicker metric because the key changes).\n  camera comp.   g bias = builder g (boxes at s-3 warped by the accumulated homography) - the same formula on raw boxes;\n                 variant no_ego_comp = the unchanged builder fed with no camera transform (diagnostic only, not a repair).\n  interventions  counterfactual repairs of the cached tracks, the unchanged builder re-run, paired difference vs original:\n                 gapfill (same-id gaps <= 10 steps linearly interpolated), merge (fragment links relabelled to one id + gap\n                 interpolated), smooth (Savitzky-Golay boxes per run: oracle denoising), conf (track-median confidence),\n                 all (merge + gapfill + smooth + conf). Repairs use the future (non-causal): they estimate how much of the flicker\n                 each error type CAUSES in the builder (upper bound of what a fix could give), not a deployable method.\nSubgroups: short track (< 1 s since first output), lost track (a gap of that id in the last 1 s), ego turning\n(|flow_dx_median| > 0.02), lateral motion (|reference lateral speed| >= 0.1 / s), light (Nexar label), rain.\n",
+ "scene_graph_config_hash": "8f82a62f706c367f04f020f5025005b8fdb6fd43a52f83cb4822907b7253a377",
+ "tracker_facts": {
+  "detector_conf": 0.25,
+  "tracker": "bytetrack.yaml",
+  "ultralytics": "8.3.40",
+  "frames": "10 Hz grid (target_fps)",
+  "detect_width": 640
+ },
+ "n_videos": 1276,
+ "minutes": 800.1716645876568,
+ "a1_reproduction": {
+  "median_over_videos": {
+   "dets_per_frame": 2.7414022900963837,
+   "conf_mean": 0.5792306661605835,
+   "conf_lt_0_4": 0.20344827586206896,
+   "untracked_share": 0.018301610541727673,
+   "tracks_per_min": 77.7087140352368,
+   "track_len_median": 8.0,
+   "short_tracks_share": 0.23214285714285715,
+   "id_switch_proxy_per_min": 2.9850745702131554,
+   "midframe_loss_per_min": 9.102416745917807,
+   "class_changes_per_track": 0.2716032101530422
+  },
+  "audit_A1_reported": {
+   "dets_per_frame": 2.74,
+   "conf_mean": 0.58,
+   "conf_lt_0_4": 0.2,
+   "track_len_median": 8,
+   "short_tracks_share": 0.23,
+   "id_switch_proxy_per_min": 3.0,
+   "midframe_loss_per_min": 9.1,
+   "class_changes_per_track": 0.27
+  }
+ },
+ "fragmentation": {
+  "tracks": 69480,
+  "tracks_per_min": {
+   "estimate": 86.83136766134342,
+   "ci95": [
+    83.82285658667644,
+    89.97723264572242
+   ],
+   "num": 69480.0,
+   "den": 800.1716645876568
+  },
+  "track_length_steps": {
+   "median": 8,
+   "p25": 3,
+   "p75": 22
+  },
+  "short_lt_1s_share": {
+   "estimate": 0.5443436960276339,
+   "ci95": [
+    0.5377286808370636,
+    0.5505021053999255
+   ],
+   "num": 37821.0,
+   "den": 69480.0
+  },
+  "short_lt_3steps_share": {
+   "estimate": 0.22435233160621762,
+   "ci95": [
+    0.2199356524747391,
+    0.22897869885339145
+   ],
+   "num": 15588.0,
+   "den": 69480.0
+  },
+  "within_track_gaps_per_min": {
+   "estimate": 98.18518135166157,
+   "ci95": [
+    94.59208638982825,
+    101.79752280818943
+   ],
+   "num": 78565.0,
+   "den": 800.1716645876568
+  },
+  "within_track_gaps_per_track": {
+   "estimate": 1.1307570523891768,
+   "ci95": [
+    1.1062364493618486,
+    1.15536040805849
+   ],
+   "num": 78565.0,
+   "den": 69480.0
+  },
+  "within_track_gap_length_steps": {
+   "1": 34281,
+   "4": 4642,
+   "2": 12214,
+   "3": 6993,
+   "5": 3302,
+   "13": 694,
+   "6": 2588,
+   "17": 467,
+   "12": 850,
+   "8": 1614,
+   "15": 534,
+   "11": 899,
+   "9": 1309,
+   "18": 405,
+   "7": 2069,
+   "10": 1149,
+   "26": 210,
+   "24": 254,
+   "22": 298,
+   "19": 361,
+   "16": 520,
+   "23": 263,
+   "29": 183,
+   "25": 213,
+   "27": 201,
+   "14": 663,
+   "21": 322,
+   "20": 339,
+   "28": 189,
+   "31": 374,
+   "30": 165
+  },
+  "within_track_gap_cause": {
+   "border": 15268,
+   "unexplained": 42192,
+   "low_conf": 14175,
+   "occluded": 6930
+  },
+  "fragment_links_per_min": {
+   "estimate": 12.729768436937883,
+   "ci95": [
+    12.090369728457974,
+    13.403888750980862
+   ],
+   "num": 10186.0,
+   "den": 800.1716645876568
+  },
+  "id_switch_no_gap_per_min": {
+   "estimate": 0.57612637437938,
+   "ci95": [
+    0.5010719731712094,
+    0.6617254625382372
+   ],
+   "num": 461.0,
+   "den": 800.1716645876568
+  },
+  "reid_failure_after_loss_per_min": {
+   "estimate": 12.153642062558504,
+   "ci95": [
+    11.55397712730681,
+    12.79910675645237
+   ],
+   "num": 9725.0,
+   "den": 800.1716645876568
+  },
+  "strict_links_per_min": {
+   "estimate": 3.6367196300303593,
+   "ci95": [
+    3.3387562858391298,
+    3.9706170274002464
+   ],
+   "num": 2910.0,
+   "den": 800.1716645876568
+  },
+  "fragment_links_per_track": {
+   "estimate": 0.14660333909038573,
+   "ci95": [
+    0.14205582297336355,
+    0.15109713036689065
+   ],
+   "num": 10186.0,
+   "den": 69480.0
+  },
+  "id_swaps_per_min": {
+   "estimate": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "num": 0.0,
+   "den": 800.1716645876568
+  },
+  "duplicate_pairs_per_min": {
+   "estimate": 4.210346540746488,
+   "ci95": [
+    3.848713404716958,
+    4.624122684816454
+   ],
+   "num": 3369.0,
+   "den": 800.1716645876568
+  },
+  "duplicate_pairs_different_class_share": {
+   "estimate": 0.5372514099139211,
+   "ci95": [
+    0.5167543779357363,
+    0.5568187291995095
+   ],
+   "num": 1810.0,
+   "den": 3369.0
+  },
+  "class_flips_per_track": {
+   "estimate": 0.45762809441565916,
+   "ci95": [
+    0.43231745587598924,
+    0.4863833389112841
+   ],
+   "num": 31796.0,
+   "den": 69480.0
+  },
+  "cross_group_class_flips_per_track": {
+   "estimate": 0.009700633275762809,
+   "ci95": [
+    0.00831629222202275,
+    0.011301237774358163
+   ],
+   "num": 674.0,
+   "den": 69480.0
+  }
+ },
+ "track_loss": {
+  "track_ends_by_cause": {
+   "fragment": 10186,
+   "border": 21493,
+   "small": 11783,
+   "occluded": 3259,
+   "low_conf": 2226,
+   "unexplained": 16281,
+   "video_end": 4252
+  },
+  "loss_share_by_cause": {
+   "fragment": {
+    "estimate": 0.15615993131783895,
+    "ci95": [
+     0.15127772482763258,
+     0.16102184571498757
+    ],
+    "num": 10186.0,
+    "den": 65228.0
+   },
+   "border": {
+    "estimate": 0.3295057337339793,
+    "ci95": [
+     0.32039989012201436,
+     0.33840837324990225
+    ],
+    "num": 21493.0,
+    "den": 65228.0
+   },
+   "small": {
+    "estimate": 0.18064328202612376,
+    "ci95": [
+     0.17406070865847534,
+     0.18677488699039257
+    ],
+    "num": 11783.0,
+    "den": 65228.0
+   },
+   "occluded": {
+    "estimate": 0.04996320598515975,
+    "ci95": [
+     0.04789091919690321,
+     0.05211130958206492
+    ],
+    "num": 3259.0,
+    "den": 65228.0
+   },
+   "low_conf": {
+    "estimate": 0.034126448764334336,
+    "ci95": [
+     0.03205701583342622,
+     0.03620645470989222
+    ],
+    "num": 2226.0,
+    "den": 65228.0
+   },
+   "unexplained": {
+    "estimate": 0.24960139817256394,
+    "ci95": [
+     0.24271980536191382,
+     0.2567863633329703
+    ],
+    "num": 16281.0,
+    "den": 65228.0
+   }
+  },
+  "losses_per_min": {
+   "estimate": 81.51750791327157,
+   "ci95": [
+    78.63601294701964,
+    84.45173084861767
+   ],
+   "num": 65228.0,
+   "den": 800.1716645876568
+  },
+  "midframe_losses_per_min": {
+   "estimate": 39.93143148409967,
+   "ci95": [
+    38.5459554996582,
+    41.39218080959247
+   ],
+   "num": 31952.0,
+   "den": 800.1716645876568
+  },
+  "unexplained_losses_per_min": {
+   "estimate": 20.34688395069563,
+   "ci95": [
+    19.58774473205579,
+    21.141238874763218
+   ],
+   "num": 16281.0,
+   "den": 800.1716645876568
+  },
+  "hazard_by_track_age": {
+   "0-1 s": {
+    "losses_per_track_s": {
+     "estimate": 0.6673931085421854,
+     "ci95": [
+      0.6554646094954085,
+      0.679112818253393
+     ],
+     "num": 32890.0,
+     "den": 49281.3
+    },
+    "midframe_losses_per_track_s": {
+     "estimate": 0.3698766063395243,
+     "ci95": [
+      0.3603500611348423,
+      0.3797183749190046
+     ],
+     "num": 18228.0,
+     "den": 49281.3
+    },
+    "track_seconds": 49281.3
+   },
+   "1-2 s": {
+    "losses_per_track_s": {
+     "estimate": 0.3707792251236042,
+     "ci95": [
+      0.36084590880533624,
+      0.38058075115553935
+     ],
+     "num": 11084.0,
+     "den": 29893.800000000003
+    },
+    "midframe_losses_per_track_s": {
+     "estimate": 0.17080464845553256,
+     "ci95": [
+      0.16503621220720863,
+      0.1768539718939693
+     ],
+     "num": 5106.0,
+     "den": 29893.800000000003
+    },
+    "track_seconds": 29893.800000000003
+   },
+   "2-3 s": {
+    "losses_per_track_s": {
+     "estimate": 0.33641756793047045,
+     "ci95": [
+      0.3262679963340139,
+      0.3467133254323106
+     ],
+     "num": 6890.0,
+     "den": 20480.5
+    },
+    "midframe_losses_per_track_s": {
+     "estimate": 0.1372525084836796,
+     "ci95": [
+      0.1307221597130964,
+      0.14309950726062232
+     ],
+     "num": 2811.0,
+     "den": 20480.5
+    },
+    "track_seconds": 20480.5
+   },
+   ">= 3 s": {
+    "losses_per_track_s": {
+     "estimate": 0.1779444957867639,
+     "ci95": [
+      0.1721647318271047,
+      0.18394567723743985
+     ],
+     "num": 14364.0,
+     "den": 80721.8
+    },
+    "midframe_losses_per_track_s": {
+     "estimate": 0.07193843546600794,
+     "ci95": [
+      0.0692464959760059,
+      0.07475786120923295
+     ],
+     "num": 5807.0,
+     "den": 80721.8
+    },
+    "track_seconds": 80721.8
+   }
+  },
+  "by_class_group": {
+   "vehicle": {
+    "tracks": 64474,
+    "losses_per_track": {
+     "estimate": 0.9384247913887769,
+     "ci95": [
+      0.935846736872327,
+      0.9408426252278751
+     ],
+     "num": 60504.0,
+     "den": 64474.0
+    },
+    "midframe_losses_per_track_min": {
+     "estimate": 12.622632328293113,
+     "ci95": [
+      12.261636254630838,
+      13.029835650796517
+     ],
+     "num": 29183.0,
+     "den": 2311.9583333333335
+    },
+    "fragment_share_of_losses": {
+     "estimate": 0.159427475869364,
+     "ci95": [
+      0.15422332978032668,
+      0.1646724920491544
+     ],
+     "num": 9646.0,
+     "den": 60504.0
+    },
+    "short_or_unexplained_share": {
+     "estimate": 0.23836440565912997,
+     "ci95": [
+      0.2312779920983269,
+      0.24587274084372518
+     ],
+     "num": 14422.0,
+     "den": 60504.0
+    }
+   },
+   "person": {
+    "tracks": 4855,
+    "losses_per_track": {
+     "estimate": 0.9429454170957775,
+     "ci95": [
+      0.9341439931766032,
+      0.9515550747232135
+     ],
+     "num": 4578.0,
+     "den": 4855.0
+    },
+    "midframe_losses_per_track_min": {
+     "estimate": 20.86308356218125,
+     "ci95": [
+      19.12750623078175,
+      23.056552069153863
+     ],
+     "num": 2659.0,
+     "den": 127.45
+    },
+    "fragment_share_of_losses": {
+     "estimate": 0.11555264307557886,
+     "ci95": [
+      0.10438752265069334,
+      0.12609915279767622
+     ],
+     "num": 529.0,
+     "den": 4578.0
+    },
+    "short_or_unexplained_share": {
+     "estimate": 0.3877238968982088,
+     "ci95": [
+      0.36609446766785364,
+      0.40977837742253737
+     ],
+     "num": 1775.0,
+     "den": 4578.0
+    }
+   },
+   "two_wheeler": {
+    "tracks": 151,
+    "losses_per_track": {
+     "estimate": 0.9668874172185431,
+     "ci95": [
+      0.94,
+      0.9920665922619047
+     ],
+     "num": 146.0,
+     "den": 151.0
+    },
+    "midframe_losses_per_track_min": {
+     "estimate": 33.880903490759756,
+     "ci95": [
+      24.76751464423751,
+      47.25443251171342
+     ],
+     "num": 110.0,
+     "den": 3.2466666666666666
+    },
+    "fragment_share_of_losses": {
+     "estimate": 0.07534246575342465,
+     "ci95": [
+      0.03289204055220017,
+      0.1165669734151329
+     ],
+     "num": 11.0,
+     "den": 146.0
+    },
+    "short_or_unexplained_share": {
+     "estimate": 0.5753424657534246,
+     "ci95": [
+      0.48181652289316523,
+      0.6642384754813109
+     ],
+     "num": 84.0,
+     "den": 146.0
+    }
+   }
+  },
+  "by_light": {
+   "Normal": {
+    "videos": 1153,
+    "midframe_losses_per_min": {
+     "estimate": 40.686177641544475,
+     "ci95": [
+      39.170008557154674,
+      42.13659727294925
+     ],
+     "num": 29477.0,
+     "den": 724.4966646830242
+    },
+    "fragment_links_per_min": {
+     "estimate": 13.108410932650807,
+     "ci95": [
+      12.44364581554873,
+      13.774340444665585
+     ],
+     "num": 9497.0,
+     "den": 724.4966646830242
+    },
+    "within_track_gaps_per_min": {
+     "estimate": 100.10812131444644,
+     "ci95": [
+      96.34059960719388,
+      103.92803827640248
+     ],
+     "num": 72528.0,
+     "den": 724.4966646830242
+    },
+    "short_lt_1s_share": {
+     "estimate": 0.5418361959188744,
+     "ci95": [
+      0.5356182503539451,
+      0.5481839076145372
+     ],
+     "num": 34891.0,
+     "den": 64394.0
+    },
+    "tracks_per_min": {
+     "estimate": 88.88101648911405,
+     "ci95": [
+      85.71305348786169,
+      92.08197938370421
+     ],
+     "num": 64394.0,
+     "den": 724.4966646830242
+    }
+   },
+   "Twilight": {
+    "videos": 72,
+    "midframe_losses_per_min": {
+     "estimate": 40.12171428159829,
+     "ci95": [
+      35.23996908537873,
+      44.85432859886602
+     ],
+     "num": 1824.0,
+     "den": 45.461666647593184
+    },
+    "fragment_links_per_min": {
+     "estimate": 11.790152880995988,
+     "ci95": [
+      9.668543086535747,
+      14.274166072757668
+     ],
+     "num": 536.0,
+     "den": 45.461666647593184
+    },
+    "within_track_gaps_per_min": {
+     "estimate": 97.35674748374672,
+     "ci95": [
+      83.42308269071255,
+      111.3403750051764
+     ],
+     "num": 4426.0,
+     "den": 45.461666647593184
+    },
+    "short_lt_1s_share": {
+     "estimate": 0.5678790983606558,
+     "ci95": [
+      0.5405208007983606,
+      0.5972116763486878
+     ],
+     "num": 2217.0,
+     "den": 3904.0
+    },
+    "tracks_per_min": {
+     "estimate": 85.8745463571051,
+     "ci95": [
+      74.94377069738795,
+      96.67834944774016
+     ],
+     "num": 3904.0,
+     "den": 45.461666647593184
+    }
+   },
+   "Dark": {
+    "videos": 41,
+    "midframe_losses_per_min": {
+     "estimate": 17.795725207411415,
+     "ci95": [
+      11.868207735586665,
+      24.03533667912254
+     ],
+     "num": 426.0,
+     "den": 23.938333225250247
+    },
+    "fragment_links_per_min": {
+     "estimate": 4.052078274927013,
+     "ci95": [
+      2.2750131056154084,
+      6.049364231986563
+     ],
+     "num": 97.0,
+     "den": 23.938333225250247
+    },
+    "within_track_gaps_per_min": {
+     "estimate": 43.86270297601405,
+     "ci95": [
+      30.446794616895936,
+      58.94941990252157
+     ],
+     "num": 1050.0,
+     "den": 23.938333225250247
+    },
+    "short_lt_1s_share": {
+     "estimate": 0.6475409836065574,
+     "ci95": [
+      0.6174549253574432,
+      0.6843178268148711
+     ],
+     "num": 474.0,
+     "den": 732.0
+    },
+    "tracks_per_min": {
+     "estimate": 30.57857007470694,
+     "ci95": [
+      20.764246120585998,
+      40.63552205443567
+     ],
+     "num": 732.0,
+     "den": 23.938333225250247
+    }
+   },
+   "Bright": {
+    "videos": 10,
+    "midframe_losses_per_min": {
+     "estimate": 35.85657352352992,
+     "ci95": [
+      26.45346228868506,
+      45.98589660184382
+     ],
+     "num": 225.0,
+     "den": 6.275000031789144
+    },
+    "fragment_links_per_min": {
+     "estimate": 8.924302743634112,
+     "ci95": [
+      4.778034831598696,
+      13.124864229093065
+     ],
+     "num": 56.0,
+     "den": 6.275000031789144
+    },
+    "within_track_gaps_per_min": {
+     "estimate": 89.4023899853346,
+     "ci95": [
+      57.189535781792095,
+      123.37088312897897
+     ],
+     "num": 561.0,
+     "den": 6.275000031789144
+    },
+    "short_lt_1s_share": {
+     "estimate": 0.5311111111111111,
+     "ci95": [
+      0.48712107312092157,
+      0.600012886597938
+     ],
+     "num": 239.0,
+     "den": 450.0
+    },
+    "tracks_per_min": {
+     "estimate": 71.71314704705983,
+     "ci95": [
+      49.56349060869157,
+      94.23713093581763
+     ],
+     "num": 450.0,
+     "den": 6.275000031789144
+    }
+   }
+  },
+  "by_weather": {
+   "Clear": {
+    "videos": 773,
+    "midframe_losses_per_min": {
+     "estimate": 37.7547299369984,
+     "ci95": [
+      36.086898191777166,
+      39.63173574512546
+     ],
+     "num": 18462.0,
+     "den": 488.9983329455058
+    },
+    "fragment_links_per_min": {
+     "estimate": 11.52151167073172,
+     "ci95": [
+      10.799678557271804,
+      12.32093130776846
+     ],
+     "num": 5634.0,
+     "den": 488.9983329455058
+    },
+    "within_track_gaps_per_min": {
+     "estimate": 91.3050147452662,
+     "ci95": [
+      87.11986385008169,
+      95.73114429304127
+     ],
+     "num": 44648.0,
+     "den": 488.9983329455058
+    },
+    "short_lt_1s_share": {
+     "estimate": 0.5621914849856027,
+     "ci95": [
+      0.5535965835299427,
+      0.5702804922833945
+     ],
+     "num": 21867.0,
+     "den": 38896.0
+    },
+    "tracks_per_min": {
+     "estimate": 79.54219345842758,
+     "ci95": [
+      75.91567008221912,
+      83.38198843456388
+     ],
+     "num": 38896.0,
+     "den": 488.9983329455058
+    }
+   },
+   "Cloudy": {
+    "videos": 431,
+    "midframe_losses_per_min": {
+     "estimate": 43.20543917648069,
+     "ci95": [
+      40.859919548298336,
+      45.48315830681162
+     ],
+     "num": 11439.0,
+     "den": 264.7583317756653
+    },
+    "fragment_links_per_min": {
+     "estimate": 14.97214449650926,
+     "ci95": [
+      13.889495982501822,
+      16.04147654850503
+     ],
+     "num": 3964.0,
+     "den": 264.7583317756653
+    },
+    "within_track_gaps_per_min": {
+     "estimate": 107.03723584424216,
+     "ci95": [
+      101.02483757260578,
+      113.16433181552821
+     ],
+     "num": 28339.0,
+     "den": 264.7583317756653
+    },
+    "short_lt_1s_share": {
+     "estimate": 0.5177722012060377,
+     "ci95": [
+      0.508731377491663,
+      0.5274359748938602
+     ],
+     "num": 13824.0,
+     "den": 26699.0
+    },
+    "tracks_per_min": {
+     "estimate": 100.84290764689726,
+     "ci95": [
+      95.5611719872469,
+      105.9987489679313
+     ],
+     "num": 26699.0,
+     "den": 264.7583317756653
+    }
+   },
+   "Rain": {
+    "videos": 69,
+    "midframe_losses_per_min": {
+     "estimate": 43.867029136040934,
+     "ci95": [
+      37.81125987308109,
+      49.88569952127054
+     ],
+     "num": 1964.0,
+     "den": 44.771666526794434
+    },
+    "fragment_links_per_min": {
+     "estimate": 12.39623277520505,
+     "ci95": [
+      9.881118796982717,
+      14.958079685521884
+     ],
+     "num": 555.0,
+     "den": 44.771666526794434
+    },
+    "within_track_gaps_per_min": {
+     "estimate": 120.2099545876641,
+     "ci95": [
+      105.05462980670963,
+      135.27740331043523
+     ],
+     "num": 5382.0,
+     "den": 44.771666526794434
+    },
+    "short_lt_1s_share": {
+     "estimate": 0.5494357872111768,
+     "ci95": [
+      0.5227011164772871,
+      0.5790548252724256
+     ],
+     "num": 2045.0,
+     "den": 3722.0
+    },
+    "tracks_per_min": {
+     "estimate": 83.13293403479855,
+     "ci95": [
+      71.18451060072829,
+      95.01247429742368
+     ],
+     "num": 3722.0,
+     "den": 44.771666526794434
+    }
+   },
+   "Snow": {
+    "videos": 1,
+    "midframe_losses_per_min": {
+     "estimate": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "num": 0.0,
+     "den": 0.2983333269755046
+    },
+    "fragment_links_per_min": {
+     "estimate": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "num": 0.0,
+     "den": 0.2983333269755046
+    },
+    "within_track_gaps_per_min": {
+     "estimate": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "num": 0.0,
+     "den": 0.2983333269755046
+    },
+    "short_lt_1s_share": {
+     "estimate": null,
+     "ci95": null,
+     "num": 0.0,
+     "den": 0.0
+    },
+    "tracks_per_min": {
+     "estimate": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "num": 0.0,
+     "den": 0.2983333269755046
+    }
+   }
+  },
+  "by_scene": {
+   "Urban": {
+    "videos": 669,
+    "midframe_losses_per_min": {
+     "estimate": 47.83927427074889,
+     "ci95": [
+      46.002952874089125,
+      49.69762521362381
+     ],
+     "num": 21109.0,
+     "den": 441.24833250045776
+    },
+    "fragment_links_per_min": {
+     "estimate": 15.195524846528556,
+     "ci95": [
+      14.365089074647877,
+      16.065866541506228
+     ],
+     "num": 6705.0,
+     "den": 441.24833250045776
+    },
+    "within_track_gaps_per_min": {
+     "estimate": 117.39647763982487,
+     "ci95": [
+      112.88828219422594,
+      122.15267625950725
+     ],
+     "num": 51801.0,
+     "den": 441.24833250045776
+    },
+    "short_lt_1s_share": {
+     "estimate": 0.5440383595545342,
+     "ci95": [
+      0.5360841839012417,
+      0.5518856555056632
+     ],
+     "num": 24621.0,
+     "den": 45256.0
+    },
+    "tracks_per_min": {
+     "estimate": 102.56356039589804,
+     "ci95": [
+      98.73524184288003,
+      106.59077394098861
+     ],
+     "num": 45256.0,
+     "den": 441.24833250045776
+    }
+   },
+   "Highway": {
+    "videos": 318,
+    "midframe_losses_per_min": {
+     "estimate": 29.160618448776713,
+     "ci95": [
+      26.323936779258197,
+      31.839075476292884
+     ],
+     "num": 5357.0,
+     "den": 183.7066662152608
+    },
+    "fragment_links_per_min": {
+     "estimate": 9.51516913355641,
+     "ci95": [
+      8.303159564310894,
+      10.849693370103202
+     ],
+     "num": 1748.0,
+     "den": 183.7066662152608
+    },
+    "within_track_gaps_per_min": {
+     "estimate": 72.68652942813429,
+     "ci95": [
+      65.96067245977075,
+      79.70450719755944
+     ],
+     "num": 13353.0,
+     "den": 183.7066662152608
+    },
+    "short_lt_1s_share": {
+     "estimate": 0.5645955233584099,
+     "ci95": [
+      0.5523508862711103,
+      0.5779528367125196
+     ],
+     "num": 6079.0,
+     "den": 10767.0
+    },
+    "tracks_per_min": {
+     "estimate": 58.60974030949764,
+     "ci95": [
+      53.43854101862898,
+      63.66240018417723
+     ],
+     "num": 10767.0,
+     "den": 183.7066662152608
+    }
+   },
+   "Sub-urban": {
+    "videos": 229,
+    "midframe_losses_per_min": {
+     "estimate": 32.40103727903212,
+     "ci95": [
+      29.690060405943694,
+      35.293106799622436
+     ],
+     "num": 4686.0,
+     "den": 144.6249994913737
+    },
+    "fragment_links_per_min": {
+     "estimate": 10.060501331837758,
+     "ci95": [
+      8.918170349545914,
+      11.158467829049767
+     ],
+     "num": 1455.0,
+     "den": 144.6249994913737
+    },
+    "within_track_gaps_per_min": {
+     "estimate": 78.04321548622183,
+     "ci95": [
+      70.45249625773833,
+      85.74206145015009
+     ],
+     "num": 11287.0,
+     "den": 144.6249994913737
+    },
+    "short_lt_1s_share": {
+     "estimate": 0.5317500851208716,
+     "ci95": [
+      0.5174989474870716,
+      0.547321251284924
+     ],
+     "num": 6247.0,
+     "den": 11748.0
+    },
+    "tracks_per_min": {
+     "estimate": 81.23076951644671,
+     "ci95": [
+      74.0393332761495,
+      88.37023039861946
+     ],
+     "num": 11748.0,
+     "den": 144.6249994913737
+    }
+   },
+   "Rural": {
+    "videos": 16,
+    "midframe_losses_per_min": {
+     "estimate": 6.184181054712425,
+     "ci95": [
+      1.9021980191312466,
+      11.487153058510074
+     ],
+     "num": 46.0,
+     "den": 7.4383333206176765
+    },
+    "fragment_links_per_min": {
+     "estimate": 2.285458215871983,
+     "ci95": [
+      0.15395478182444683,
+      5.082674311460232
+     ],
+     "num": 17.0,
+     "den": 7.4383333206176765
+    },
+    "within_track_gaps_per_min": {
+     "estimate": 14.788259043877538,
+     "ci95": [
+      5.328898516493572,
+      24.762376040459877
+     ],
+     "num": 110.0,
+     "den": 7.4383333206176765
+    },
+    "short_lt_1s_share": {
+     "estimate": 0.4307692307692308,
+     "ci95": [
+      0.33765827922077923,
+      0.5887240783410138
+     ],
+     "num": 56.0,
+     "den": 130.0
+    },
+    "tracks_per_min": {
+     "estimate": 17.477033415491636,
+     "ci95": [
+      5.68723670300083,
+      31.053917903692074
+     ],
+     "num": 130.0,
+     "den": 7.4383333206176765
+    }
+   },
+   "Industrial": {
+    "videos": 11,
+    "midframe_losses_per_min": {
+     "estimate": 12.703213793795516,
+     "ci95": [
+      6.539494266472932,
+      18.260909942742842
+     ],
+     "num": 56.0,
+     "den": 4.408333269755047
+    },
+    "fragment_links_per_min": {
+     "estimate": 4.31001896575205,
+     "ci95": [
+      0.9097801390982073,
+      8.51262747412425
+     ],
+     "num": 19.0,
+     "den": 4.408333269755047
+    },
+    "within_track_gaps_per_min": {
+     "estimate": 44.00756207136304,
+     "ci95": [
+      25.565214334823484,
+      64.41107885150892
+     ],
+     "num": 194.0,
+     "den": 4.408333269755047
+    },
+    "short_lt_1s_share": {
+     "estimate": 0.5076923076923077,
+     "ci95": [
+      0.40981743666169895,
+      0.6429621848739491
+     ],
+     "num": 66.0,
+     "den": 130.0
+    },
+    "tracks_per_min": {
+     "estimate": 29.48960344988245,
+     "ci95": [
+      15.685243322364725,
+      43.03482675544895
+     ],
+     "num": 130.0,
+     "den": 4.408333269755047
+    }
+   },
+   "Other": {
+    "videos": 32,
+    "midframe_losses_per_min": {
+     "estimate": 37.2219211922311,
+     "ci95": [
+      28.303493374392605,
+      46.86233364537385
+     ],
+     "num": 686.0,
+     "den": 18.42999979654948
+    },
+    "fragment_links_per_min": {
+     "estimate": 12.696690319215856,
+     "ci95": [
+      8.79999276058311,
+      17.144879977308886
+     ],
+     "num": 234.0,
+     "den": 18.42999979654948
+    },
+    "within_track_gaps_per_min": {
+     "estimate": 97.12425500596746,
+     "ci95": [
+      74.01530963861704,
+      121.72137083916353
+     ],
+     "num": 1790.0,
+     "den": 18.42999979654948
+    },
+    "short_lt_1s_share": {
+     "estimate": 0.5197183098591549,
+     "ci95": [
+      0.4818857596363183,
+      0.5543338202865202
+     ],
+     "num": 738.0,
+     "den": 1420.0
+    },
+    "tracks_per_min": {
+     "estimate": 77.04829168071161,
+     "ci95": [
+      57.487331541628556,
+      99.82509490778722
+     ],
+     "num": 1420.0,
+     "den": 18.42999979654948
+    }
+   }
+  }
+ },
+ "bbox_jitter": {
+  "all": {
+   "segments": 29181,
+   "steps": 969142,
+   "s_cx_median": 0.0005246925228211619,
+   "s_cy_median": 0.000696697870525887,
+   "s_cx_rel_median": 0.007015855222628779,
+   "s_cy_rel_median": 0.009083810641547199,
+   "s_lw_median": 0.01173846758048523,
+   "s_lh_median": 0.012235854690523443,
+   "s_ls_median": 0.011932211366319747,
+   "r1_dls_median": 0.15792139542974598,
+   "r1_dcx_median": 0.6611801440221073,
+   "speed_cx_median": 0.033686689355156625,
+   "g_abs_median": 0.2134818708477053,
+   "s_ls_lag3_median": 0.026992060131292763,
+   "s_ls_median_ci95": [
+    0.011749206677327149,
+    0.012102817314553217
+   ],
+   "predicted_sd_g_two_point_white_noise_median": 0.056248983811172625,
+   "predicted_sd_g_two_point_lag3_median": 0.08997353377097587,
+   "noise_dominated_share": 0.10335492272369007
+  },
+  "vehicle": {
+   "segments": 27592,
+   "steps": 920568,
+   "s_cx_median": 0.0005318492656979749,
+   "s_cy_median": 0.0006910518452695733,
+   "s_cx_rel_median": 0.007106059860485739,
+   "s_cy_rel_median": 0.008946568672721717,
+   "s_lw_median": 0.011765738120131255,
+   "s_lh_median": 0.012310366397192386,
+   "s_ls_median": 0.011992463959866247,
+   "r1_dls_median": 0.16253655123430785,
+   "r1_dcx_median": 0.6734658508266571,
+   "speed_cx_median": 0.03463293511272876,
+   "g_abs_median": 0.2268799274328413,
+   "s_ls_lag3_median": 0.027027362246012064,
+   "s_ls_median_ci95": [
+    0.011775041483231379,
+    0.012188345749861442
+   ],
+   "predicted_sd_g_two_point_white_noise_median": 0.05653301726104467,
+   "predicted_sd_g_two_point_lag3_median": 0.09009120748670689,
+   "noise_dominated_share": 0.10144244708611191
+  },
+  "person": {
+   "segments": 1541,
+   "steps": 47428,
+   "s_cx_median": 0.000397693031392803,
+   "s_cy_median": 0.0008499703197364212,
+   "s_cx_rel_median": 0.005858657044896696,
+   "s_cy_rel_median": 0.011896055550277743,
+   "s_lw_median": 0.01115434493069573,
+   "s_lh_median": 0.011058500479742793,
+   "s_ls_median": 0.011014101970236202,
+   "r1_dls_median": 0.09384425776483105,
+   "r1_dcx_median": 0.4645814013837467,
+   "speed_cx_median": 0.021318953145634048,
+   "g_abs_median": 0.09646614675255341,
+   "s_ls_lag3_median": 0.026289029605088617,
+   "s_ls_median_ci95": [
+    0.010217712195253642,
+    0.011492246837631946
+   ],
+   "predicted_sd_g_two_point_white_noise_median": 0.051920974612227555,
+   "predicted_sd_g_two_point_lag3_median": 0.08763009868362873,
+   "noise_dominated_share": 0.13432835820895522
+  },
+  "two_wheeler": {
+   "segments": 48,
+   "steps": 1146,
+   "s_cx_median": 0.000446326864760786,
+   "s_cy_median": 0.0009794275458011148,
+   "s_cx_rel_median": 0.00429274879223748,
+   "s_cy_rel_median": 0.010097527194590453,
+   "s_lw_median": 0.015360378399423679,
+   "s_lh_median": 0.015081603154915262,
+   "s_ls_median": 0.015611454941592239,
+   "r1_dls_median": -0.04113367630195462,
+   "r1_dcx_median": 0.37418400973371624,
+   "speed_cx_median": 0.015553195107650358,
+   "g_abs_median": 0.12523903945422016,
+   "s_ls_lag3_median": 0.03211019213786348,
+   "s_ls_median_ci95": [
+    0.01077938241256682,
+    0.025518746168944183
+   ],
+   "predicted_sd_g_two_point_white_noise_median": 0.07359310435592074,
+   "predicted_sd_g_two_point_lag3_median": 0.10703397379287827,
+   "noise_dominated_share": 0.20833333333333334
+  },
+  "light_Normal": {
+   "segments": 27299,
+   "steps": 910900,
+   "s_cx_median": 0.000522580900356091,
+   "s_cy_median": 0.0006914126136565583,
+   "s_cx_rel_median": 0.007024235630378976,
+   "s_cy_rel_median": 0.009086492312888677,
+   "s_lw_median": 0.011681610794690413,
+   "s_lh_median": 0.012193231804788053,
+   "s_ls_median": 0.011885268497269131,
+   "r1_dls_median": 0.15800354083744206,
+   "r1_dcx_median": 0.6624116994276322,
+   "speed_cx_median": 0.033437826416709206,
+   "g_abs_median": 0.21251253623827918,
+   "s_ls_lag3_median": 0.026887908015262304,
+   "s_ls_median_ci95": [
+    0.011690299715228034,
+    0.012084921771053914
+   ],
+   "predicted_sd_g_two_point_white_noise_median": 0.05602769300427901,
+   "predicted_sd_g_two_point_lag3_median": 0.08962636005087435,
+   "noise_dominated_share": 0.10319059306201693
+  },
+  "light_Twilight": {
+   "segments": 1479,
+   "steps": 45555,
+   "s_cx_median": 0.0005618065706322334,
+   "s_cy_median": 0.0007608695473608258,
+   "s_cx_rel_median": 0.007088953274856895,
+   "s_cy_rel_median": 0.00912850503863007,
+   "s_lw_median": 0.01256659353595504,
+   "s_lh_median": 0.01322547577947259,
+   "s_ls_median": 0.012869870012260885,
+   "r1_dls_median": 0.16091851103276075,
+   "r1_dcx_median": 0.6603634287677743,
+   "speed_cx_median": 0.04125851392745972,
+   "g_abs_median": 0.2489469656156177,
+   "s_ls_lag3_median": 0.02829813654985544,
+   "s_ls_median_ci95": [
+    0.011859494761279739,
+    0.01382803724416633
+   ],
+   "predicted_sd_g_two_point_white_noise_median": 0.06066914905772713,
+   "predicted_sd_g_two_point_lag3_median": 0.09432712183285147,
+   "noise_dominated_share": 0.10953346855983773
+  },
+  "light_Dark": {
+   "segments": 202,
+   "steps": 5371,
+   "s_cx_median": 0.0006153851857043282,
+   "s_cy_median": 0.0008707505788267513,
+   "s_cx_rel_median": 0.006906523935899234,
+   "s_cy_rel_median": 0.009572704448781605,
+   "s_lw_median": 0.01464967550352948,
+   "s_lh_median": 0.015563318293307735,
+   "s_ls_median": 0.014983197757910965,
+   "r1_dls_median": 0.11891137728409398,
+   "r1_dcx_median": 0.5202997097402677,
+   "speed_cx_median": 0.028899360109459274,
+   "g_abs_median": 0.18178364296935232,
+   "s_ls_lag3_median": 0.03471086795081975,
+   "s_ls_median_ci95": [
+    0.012810300007710154,
+    0.01738544254361024
+   ],
+   "predicted_sd_g_two_point_white_noise_median": 0.0706314715898528,
+   "predicted_sd_g_two_point_lag3_median": 0.11570289316939916,
+   "noise_dominated_share": 0.11386138613861387
+  },
+  "conf_lt_0.4": {
+   "segments": 2644,
+   "steps": 57088,
+   "s_cx_median": 0.00023637882935613358,
+   "s_cy_median": 0.0003320782810099246,
+   "s_cx_rel_median": 0.00484131731297404,
+   "s_cy_rel_median": 0.006495738068577792,
+   "s_lw_median": 0.009143883407371958,
+   "s_lh_median": 0.009342501875126186,
+   "s_ls_median": 0.009182117841150868,
+   "r1_dls_median": 0.09053476494046658,
+   "r1_dcx_median": 0.15971741383934335,
+   "speed_cx_median": 0.0024811306860880126,
+   "g_abs_median": 0.06608922899336002,
+   "s_ls_lag3_median": 0.022864871966214145,
+   "s_ls_median_ci95": [
+    0.008608061991083582,
+    0.009683992320990334
+   ],
+   "predicted_sd_g_two_point_white_noise_median": 0.043284918607545075,
+   "predicted_sd_g_two_point_lag3_median": 0.0762162398873805,
+   "noise_dominated_share": 0.12216338880484115
+  },
+  "conf_0.4_0.6": {
+   "segments": 10740,
+   "steps": 290478,
+   "s_cx_median": 0.0004641037270294669,
+   "s_cy_median": 0.0006546142381840986,
+   "s_cx_rel_median": 0.007821510356335562,
+   "s_cy_rel_median": 0.010822990904405326,
+   "s_lw_median": 0.014233317628812973,
+   "s_lh_median": 0.014742752750292097,
+   "s_ls_median": 0.014421002568794647,
+   "r1_dls_median": 0.07792367678439005,
+   "r1_dcx_median": 0.41484186696918635,
+   "speed_cx_median": 0.01780846206979318,
+   "g_abs_median": 0.16232786670708435,
+   "s_ls_lag3_median": 0.03248486427322848,
+   "s_ls_median_ci95": [
+    0.014105225974744555,
+    0.014789660634423229
+   ],
+   "predicted_sd_g_two_point_white_noise_median": 0.06798125805268879,
+   "predicted_sd_g_two_point_lag3_median": 0.10828288091076159,
+   "noise_dominated_share": 0.13500931098696461
+  },
+  "conf_ge_0.6": {
+   "segments": 15797,
+   "steps": 621576,
+   "s_cx_median": 0.000619367166775674,
+   "s_cy_median": 0.0007873634757800294,
+   "s_cx_rel_median": 0.006869242876372972,
+   "s_cy_rel_median": 0.008523008615151506,
+   "s_lw_median": 0.010813709157922256,
+   "s_lh_median": 0.011407043516847149,
+   "s_ls_median": 0.011084432245518278,
+   "r1_dls_median": 0.23446748916835378,
+   "r1_dcx_median": 0.8537471613565288,
+   "speed_cx_median": 0.06379142132672395,
+   "g_abs_median": 0.3383051625362529,
+   "s_ls_lag3_median": 0.02469967787300073,
+   "s_ls_median_ci95": [
+    0.010899189096066672,
+    0.011281067728325421
+   ],
+   "predicted_sd_g_two_point_white_noise_median": 0.05225251470939204,
+   "predicted_sd_g_two_point_lag3_median": 0.0823322595766691,
+   "noise_dominated_share": 0.0786858264227385
+  },
+  "size_lt_0.05": {
+   "segments": 6882,
+   "steps": 195814,
+   "s_cx_median": 0.0003255077867619621,
+   "s_cy_median": 0.0004773777488680925,
+   "s_cx_rel_median": 0.008810616937839511,
+   "s_cy_rel_median": 0.012499682627832305,
+   "s_lw_median": 0.015117231380240929,
+   "s_lh_median": 0.015735837634311897,
+   "s_ls_median": 0.015416762900887556,
+   "r1_dls_median": 0.09898519052165258,
+   "r1_dcx_median": 0.42810450005248707,
+   "speed_cx_median": 0.009669988409623465,
+   "g_abs_median": 0.13410783430919282,
+   "s_ls_lag3_median": 0.03443640334163095,
+   "s_ls_median_ci95": [
+    0.015045512810763098,
+    0.015741077705588632
+   ],
+   "predicted_sd_g_two_point_white_noise_median": 0.07267531727441855,
+   "predicted_sd_g_two_point_lag3_median": 0.11478801113876984,
+   "noise_dominated_share": 0.11479221156640511
+  },
+  "size_0.05_0.15": {
+   "segments": 17908,
+   "steps": 584148,
+   "s_cx_median": 0.0006081371233295597,
+   "s_cy_median": 0.0007480893272518858,
+   "s_cx_rel_median": 0.007378654866466612,
+   "s_cy_rel_median": 0.009073046963140671,
+   "s_lw_median": 0.011522285771298907,
+   "s_lh_median": 0.012043100114312406,
+   "s_ls_median": 0.011700596611148771,
+   "r1_dls_median": 0.1728859718282272,
+   "r1_dcx_median": 0.7631443639522457,
+   "speed_cx_median": 0.04977280443364924,
+   "g_abs_median": 0.28050754732591476,
+   "s_ls_lag3_median": 0.026098306111337635,
+   "s_ls_median_ci95": [
+    0.011501768591403266,
+    0.011889715866368186
+   ],
+   "predicted_sd_g_two_point_white_noise_median": 0.05515714138447756,
+   "predicted_sd_g_two_point_lag3_median": 0.0869943537044588,
+   "noise_dominated_share": 0.10017869108778199
+  },
+  "size_ge_0.15": {
+   "segments": 4391,
+   "steps": 189180,
+   "s_cx_median": 0.0006189584838372927,
+   "s_cy_median": 0.0010068324143974552,
+   "s_cx_rel_median": 0.0029317089163603777,
+   "s_cy_rel_median": 0.004897625718731223,
+   "s_lw_median": 0.0075448487114940415,
+   "s_lh_median": 0.008041656677441486,
+   "s_ls_median": 0.007793047589621199,
+   "r1_dls_median": 0.20342909542570006,
+   "r1_dcx_median": 0.5776978117134958,
+   "speed_cx_median": 0.036979371851140794,
+   "g_abs_median": 0.1707893040801575,
+   "s_ls_lag3_median": 0.01888163228503827,
+   "s_ls_median_ci95": [
+    0.007459233828969607,
+    0.00807607895445142
+   ],
+   "predicted_sd_g_two_point_white_noise_median": 0.03673677864487086,
+   "predicted_sd_g_two_point_lag3_median": 0.0629387742834609,
+   "noise_dominated_share": 0.09838305625142336
+  },
+  "camera_shake_common_mode": {
+   "share_of_residual_variance_x": 0.2102129146831221,
+   "share_of_residual_variance_y": 0.3799181869890198,
+   "object_steps": 874239,
+   "note": "median over the tracks of a step; with 2 tracks the median removes half of each object's own residual, so this is an upper bound of the camera-shake share"
+  },
+  "g_bias_camera_compensation": {
+   "definition": "builder two-point g (homography-compensated) minus the same formula on raw boxes, on gated corridor / adjacent node-steps; moving = flow_mag_mean > ego_moving_flow_min",
+   "mean_g_minus_g_raw": {
+    "estimate": -0.15176525109457356,
+    "ci95": [
+     -0.15999730165708373,
+     -0.14439132713880434
+    ],
+    "num": -130082.39790544074,
+    "den": 857129.0
+   },
+   "mean_g_minus_g_raw_ego_moving": {
+    "estimate": -0.1925251094770668,
+    "ci95": [
+     -0.2009242143339334,
+     -0.184579312826878
+    ],
+    "num": -129892.263286659,
+    "den": 674677.0
+   },
+   "mean_g_minus_g_raw_ego_still": {
+    "estimate": -0.001042107616149618,
+    "ci95": [
+     -0.0013847228606240715,
+     -0.0006858360576876399
+    ],
+    "num": -190.13461878173013,
+    "den": 182452.0
+   },
+   "static_reference_crossing_raw_g": {
+    "approaching": {
+     "estimate": 0.06701414019731186,
+     "ci95": [
+      0.06331946248913611,
+      0.07102497003773414
+     ],
+     "num": 13796.0,
+     "den": 205867.0
+    },
+    "moving_away": {
+     "estimate": 0.05627419644722078,
+     "ci95": [
+      0.053197071528664194,
+      0.05994274654668336
+     ],
+     "num": 11585.0,
+     "den": 205867.0
+    }
+   },
+   "static_reference_crossing_no_ego_comp_variant": {
+    "approaching": {
+     "estimate": 0.06701414019731186,
+     "ci95": [
+      0.06331946248913611,
+      0.07102497003773414
+     ],
+     "num": 13796.0,
+     "den": 205867.0
+    },
+    "moving_away": {
+     "estimate": 0.05627419644722078,
+     "ci95": [
+      0.053197071528664194,
+      0.05994274654668336
+     ],
+     "num": 11585.0,
+     "den": 205867.0
+    }
+   }
+  },
+  "g_threshold_crossing_from_noise": {
+   "predicted_share_per_object_step": 0.12548484557624195,
+   "observed_on_static_reference": {
+    "approaching": {
+     "estimate": 0.04537395502921789,
+     "ci95": [
+      0.0426892677324511,
+      0.04834083119272436
+     ],
+     "num": 9341.0,
+     "den": 205867.0
+    },
+    "moving_away": {
+     "estimate": 0.1835699747895486,
+     "ci95": [
+      0.16896254554600917,
+      0.20039846409239087
+     ],
+     "num": 37791.0,
+     "den": 205867.0
+    },
+    "either": {
+     "estimate": 0.2289439298187665,
+     "ci95": [
+      0.21379055923956578,
+      0.24612153872083598
+     ],
+     "num": 47132.0,
+     "den": 205867.0
+    }
+   },
+   "definition": "predicted from each track's measured noise of the 3-step difference of log sqrt(area) around a centred Savitzky-Golay fit (two-point k=3, Gaussian); observed on gated corridor/adjacent node-steps whose non-causal reference |g_ref| < 0.05"
+  }
+ },
+ "gate_toggles": {
+  "original": {
+   "conf": {
+    "transitions_per_object_min": {
+     "estimate": 20.26074087417175,
+     "ci95": [
+      19.66338143846327,
+      20.914103318918773
+     ],
+     "num": 49490.0,
+     "den": 2442.655
+    },
+    "chatter_share": {
+     "estimate": 0.41074964639321077,
+     "ci95": [
+      0.4064359459922587,
+      0.41535003779588475
+     ],
+     "num": 20328.0,
+     "den": 49490.0
+    },
+    "near_threshold_share": {
+     "estimate": 0.7687613659325117,
+     "ci95": [
+      0.7633653560912196,
+      0.7737776066163244
+     ],
+     "num": 38046.0,
+     "den": 49490.0
+    }
+   },
+   "area": {
+    "transitions_per_object_min": {
+     "estimate": 7.1815299336173135,
+     "ci95": [
+      6.908650098162101,
+      7.444096520860421
+     ],
+     "num": 17542.0,
+     "den": 2442.655
+    },
+    "chatter_share": {
+     "estimate": 0.2495724546801961,
+     "ci95": [
+      0.23984555235869426,
+      0.259331964191831
+     ],
+     "num": 4378.0,
+     "den": 17542.0
+    },
+    "near_threshold_share": {
+     "estimate": 0.9643712233496751,
+     "ci95": [
+      0.9613777946359087,
+      0.967296261577934
+     ],
+     "num": 16917.0,
+     "den": 17542.0
+    }
+   },
+   "region": {
+    "transitions_per_object_min": {
+     "estimate": 12.822113642737103,
+     "ci95": [
+      12.36798377356407,
+      13.27032632831683
+     ],
+     "num": 31320.0,
+     "den": 2442.655
+    },
+    "chatter_share": {
+     "estimate": 0.030555555555555555,
+     "ci95": [
+      0.02663436794395944,
+      0.03473609203457912
+     ],
+     "num": 957.0,
+     "den": 31320.0
+    },
+    "near_threshold_share": {
+     "estimate": 0.9125798212005108,
+     "ci95": [
+      0.9071586738171714,
+      0.9179415052847063
+     ],
+     "num": 28582.0,
+     "den": 31320.0
+    }
+   },
+   "velocity": {
+    "transitions_per_object_min": {
+     "estimate": 41.233412004560606,
+     "ci95": [
+      40.459486624742325,
+      42.08724033689917
+     ],
+     "num": 100719.0,
+     "den": 2442.655
+    },
+    "chatter_share": {
+     "estimate": 0.24651753889534248,
+     "ci95": [
+      0.242908089679139,
+      0.2504367759360108
+     ],
+     "num": 24829.0,
+     "den": 100719.0
+    },
+    "near_threshold_share": {
+     "estimate": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "num": 0.0,
+     "den": 100719.0
+    }
+   },
+   "g_app": {
+    "transitions_per_object_min": {
+     "estimate": 57.687229674268366,
+     "ci95": [
+      56.623616763587336,
+      58.717450215385085
+     ],
+     "num": 140910.0,
+     "den": 2442.655
+    },
+    "chatter_share": {
+     "estimate": 0.44938613299269037,
+     "ci95": [
+      0.4459201632786858,
+      0.4529628949664797
+     ],
+     "num": 63323.0,
+     "den": 140910.0
+    },
+    "near_threshold_share": {
+     "estimate": 0.48247817756014477,
+     "ci95": [
+      0.47610712804229915,
+      0.4887710307073015
+     ],
+     "num": 67986.0,
+     "den": 140910.0
+    }
+   },
+   "g_away": {
+    "transitions_per_object_min": {
+     "estimate": 61.47409273925298,
+     "ci95": [
+      60.259787297553274,
+      62.77157630166227
+     ],
+     "num": 150160.0,
+     "den": 2442.655
+    },
+    "chatter_share": {
+     "estimate": 0.4518580181140117,
+     "ci95": [
+      0.44894811430280246,
+      0.45493643180514054
+     ],
+     "num": 67851.0,
+     "den": 150160.0
+    },
+    "near_threshold_share": {
+     "estimate": 0.5178742674480554,
+     "ci95": [
+      0.5119965226585014,
+      0.5238021496186599
+     ],
+     "num": 77764.0,
+     "den": 150160.0
+    }
+   }
+  },
+  "gapfill": {
+   "conf": {
+    "transitions_per_object_min": {
+     "estimate": 23.262051084902822,
+     "ci95": [
+      22.583471549431536,
+      23.97438638883072
+     ],
+     "num": 63837.0,
+     "den": 2744.255
+    },
+    "chatter_share": {
+     "estimate": 0.46120588373513793,
+     "ci95": [
+      0.4572284363990343,
+      0.4655028738647364
+     ],
+     "num": 29442.0,
+     "den": 63837.0
+    },
+    "near_threshold_share": {
+     "estimate": 0.7485314159499976,
+     "ci95": [
+      0.7437447365803461,
+      0.753190061752429
+     ],
+     "num": 47784.0,
+     "den": 63837.0
+    }
+   },
+   "area": {
+    "transitions_per_object_min": {
+     "estimate": 7.367026752251522,
+     "ci95": [
+      7.107194787841227,
+      7.6322025067743775
+     ],
+     "num": 20217.0,
+     "den": 2744.255
+    },
+    "chatter_share": {
+     "estimate": 0.25913834891428006,
+     "ci95": [
+      0.25022075683146056,
+      0.2682620869050569
+     ],
+     "num": 5239.0,
+     "den": 20217.0
+    },
+    "near_threshold_share": {
+     "estimate": 0.9668595736261562,
+     "ci95": [
+      0.9642287421960095,
+      0.9694045529379878
+     ],
+     "num": 19547.0,
+     "den": 20217.0
+    }
+   },
+   "region": {
+    "transitions_per_object_min": {
+     "estimate": 12.701079163561694,
+     "ci95": [
+      12.276361391121023,
+      13.125563184203049
+     ],
+     "num": 34855.0,
+     "den": 2744.255
+    },
+    "chatter_share": {
+     "estimate": 0.03884665040883661,
+     "ci95": [
+      0.03482044899025357,
+      0.04313583548259781
+     ],
+     "num": 1354.0,
+     "den": 34855.0
+    },
+    "near_threshold_share": {
+     "estimate": 0.918863864581839,
+     "ci95": [
+      0.9138786252986264,
+      0.9237205263824969
+     ],
+     "num": 32027.0,
+     "den": 34855.0
+    }
+   },
+   "velocity": {
+    "transitions_per_object_min": {
+     "estimate": 19.670548108685235,
+     "ci95": [
+      19.288018163217632,
+      20.066461882509145
+     ],
+     "num": 53981.0,
+     "den": 2744.255
+    },
+    "chatter_share": {
+     "estimate": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "num": 0.0,
+     "den": 53981.0
+    },
+    "near_threshold_share": {
+     "estimate": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "num": 0.0,
+     "den": 53981.0
+    }
+   },
+   "g_app": {
+    "transitions_per_object_min": {
+     "estimate": 57.808038975969794,
+     "ci95": [
+      56.843529982268635,
+      58.77269725386698
+     ],
+     "num": 158640.0,
+     "den": 2744.255
+    },
+    "chatter_share": {
+     "estimate": 0.4514056984367121,
+     "ci95": [
+      0.44792797441700033,
+      0.45493585834243777
+     ],
+     "num": 71611.0,
+     "den": 158640.0
+    },
+    "near_threshold_share": {
+     "estimate": 0.5152357539082199,
+     "ci95": [
+      0.509476490098269,
+      0.5210405286657122
+     ],
+     "num": 81737.0,
+     "den": 158640.0
+    }
+   },
+   "g_away": {
+    "transitions_per_object_min": {
+     "estimate": 63.52398009660181,
+     "ci95": [
+      62.40372131803306,
+      64.70147020465876
+     ],
+     "num": 174326.0,
+     "den": 2744.255
+    },
+    "chatter_share": {
+     "estimate": 0.45328866606243473,
+     "ci95": [
+      0.45044556244358447,
+      0.45639794827601854
+     ],
+     "num": 79020.0,
+     "den": 174326.0
+    },
+    "near_threshold_share": {
+     "estimate": 0.5631517960602549,
+     "ci95": [
+      0.5578256999649919,
+      0.5686292356861417
+     ],
+     "num": 98172.0,
+     "den": 174326.0
+    }
+   }
+  },
+  "merge": {
+   "conf": {
+    "transitions_per_object_min": {
+     "estimate": 19.713737315488398,
+     "ci95": [
+      19.13451365252256,
+      20.351134766512708
+     ],
+     "num": 50481.0,
+     "den": 2560.701666666667
+    },
+    "chatter_share": {
+     "estimate": 0.40981755511974804,
+     "ci95": [
+      0.40554820542660946,
+      0.4143950323746125
+     ],
+     "num": 20688.0,
+     "den": 50481.0
+    },
+    "near_threshold_share": {
+     "estimate": 0.7580475822586715,
+     "ci95": [
+      0.7526184129547513,
+      0.763179410019869
+     ],
+     "num": 38267.0,
+     "den": 50481.0
+    }
+   },
+   "area": {
+    "transitions_per_object_min": {
+     "estimate": 7.2448892588685,
+     "ci95": [
+      6.9764612692419865,
+      7.505553096774262
+     ],
+     "num": 18552.0,
+     "den": 2560.701666666667
+    },
+    "chatter_share": {
+     "estimate": 0.24460974557999138,
+     "ci95": [
+      0.23528945502911444,
+      0.2540048043209934
+     ],
+     "num": 4538.0,
+     "den": 18552.0
+    },
+    "near_threshold_share": {
+     "estimate": 0.9602738249245364,
+     "ci95": [
+      0.9572532439595205,
+      0.9632740747699373
+     ],
+     "num": 17815.0,
+     "den": 18552.0
+    }
+   },
+   "region": {
+    "transitions_per_object_min": {
+     "estimate": 12.699253655085421,
+     "ci95": [
+      12.265047987413947,
+      13.128313196968103
+     ],
+     "num": 32519.0,
+     "den": 2560.701666666667
+    },
+    "chatter_share": {
+     "estimate": 0.031950551984993386,
+     "ci95": [
+      0.02814317641865072,
+      0.03602270759090027
+     ],
+     "num": 1039.0,
+     "den": 32519.0
+    },
+    "near_threshold_share": {
+     "estimate": 0.9123589286263415,
+     "ci95": [
+      0.9070022910191291,
+      0.917567595740469
+     ],
+     "num": 29669.0,
+     "den": 32519.0
+    }
+   },
+   "velocity": {
+    "transitions_per_object_min": {
+     "estimate": 39.63913536719428,
+     "ci95": [
+      38.901522563854265,
+      40.45010137572664
+     ],
+     "num": 101504.0,
+     "den": 2560.701666666667
+    },
+    "chatter_share": {
+     "estimate": 0.2583937578814628,
+     "ci95": [
+      0.25477458933181174,
+      0.2621914584702863
+     ],
+     "num": 26228.0,
+     "den": 101504.0
+    },
+    "near_threshold_share": {
+     "estimate": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "num": 0.0,
+     "den": 101504.0
+    }
+   },
+   "g_app": {
+    "transitions_per_object_min": {
+     "estimate": 57.08825901234101,
+     "ci95": [
+      56.05608910385257,
+      58.11219951666307
+     ],
+     "num": 146186.0,
+     "den": 2560.701666666667
+    },
+    "chatter_share": {
+     "estimate": 0.4490854117357339,
+     "ci95": [
+      0.4457467153374357,
+      0.45248889598668307
+     ],
+     "num": 65650.0,
+     "den": 146186.0
+    },
+    "near_threshold_share": {
+     "estimate": 0.48209130833321934,
+     "ci95": [
+      0.4758308075789881,
+      0.48813153124585795
+     ],
+     "num": 70475.0,
+     "den": 146186.0
+    }
+   },
+   "g_away": {
+    "transitions_per_object_min": {
+     "estimate": 61.76822628693567,
+     "ci95": [
+      60.569265760611955,
+      63.02625242995285
+     ],
+     "num": 158170.0,
+     "den": 2560.701666666667
+    },
+    "chatter_share": {
+     "estimate": 0.45205159006132645,
+     "ci95": [
+      0.44914732608532837,
+      0.4550234246943516
+     ],
+     "num": 71501.0,
+     "den": 158170.0
+    },
+    "near_threshold_share": {
+     "estimate": 0.5205475121704495,
+     "ci95": [
+      0.5146208683811496,
+      0.5265090108530144
+     ],
+     "num": 82335.0,
+     "den": 158170.0
+    }
+   }
+  },
+  "smooth": {
+   "conf": {
+    "transitions_per_object_min": {
+     "estimate": 20.26074087417175,
+     "ci95": [
+      19.66338143846327,
+      20.914103318918773
+     ],
+     "num": 49490.0,
+     "den": 2442.655
+    },
+    "chatter_share": {
+     "estimate": 0.41074964639321077,
+     "ci95": [
+      0.4064359459922587,
+      0.41535003779588475
+     ],
+     "num": 20328.0,
+     "den": 49490.0
+    },
+    "near_threshold_share": {
+     "estimate": 0.7687613659325117,
+     "ci95": [
+      0.7633653560912196,
+      0.7737776066163244
+     ],
+     "num": 38046.0,
+     "den": 49490.0
+    }
+   },
+   "area": {
+    "transitions_per_object_min": {
+     "estimate": 5.171012689061697,
+     "ci95": [
+      4.968860312422557,
+      5.366019159778486
+     ],
+     "num": 12631.0,
+     "den": 2442.655
+    },
+    "chatter_share": {
+     "estimate": 0.04686881482067928,
+     "ci95": [
+      0.042911114358075195,
+      0.05103983694691296
+     ],
+     "num": 592.0,
+     "den": 12631.0
+    },
+    "near_threshold_share": {
+     "estimate": 0.9852743250732325,
+     "ci95": [
+      0.9831318392876155,
+      0.9873916651400556
+     ],
+     "num": 12445.0,
+     "den": 12631.0
+    }
+   },
+   "region": {
+    "transitions_per_object_min": {
+     "estimate": 12.64116299682108,
+     "ci95": [
+      12.178803156755258,
+      13.09690226883233
+     ],
+     "num": 30878.0,
+     "den": 2442.655
+    },
+    "chatter_share": {
+     "estimate": 0.007642982058423473,
+     "ci95": [
+      0.006471213468749375,
+      0.009017693985786304
+     ],
+     "num": 236.0,
+     "den": 30878.0
+    },
+    "near_threshold_share": {
+     "estimate": 0.9041712546149362,
+     "ci95": [
+      0.8979718242179755,
+      0.9100242953503823
+     ],
+     "num": 27919.0,
+     "den": 30878.0
+    }
+   },
+   "velocity": {
+    "transitions_per_object_min": {
+     "estimate": 41.233412004560606,
+     "ci95": [
+      40.459486624742325,
+      42.08724033689917
+     ],
+     "num": 100719.0,
+     "den": 2442.655
+    },
+    "chatter_share": {
+     "estimate": 0.24651753889534248,
+     "ci95": [
+      0.242908089679139,
+      0.2504367759360108
+     ],
+     "num": 24829.0,
+     "den": 100719.0
+    },
+    "near_threshold_share": {
+     "estimate": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "num": 0.0,
+     "den": 100719.0
+    }
+   },
+   "g_app": {
+    "transitions_per_object_min": {
+     "estimate": 34.48911123347341,
+     "ci95": [
+      33.757482882963615,
+      35.21370890796964
+     ],
+     "num": 84245.0,
+     "den": 2442.655
+    },
+    "chatter_share": {
+     "estimate": 0.27725087542287374,
+     "ci95": [
+      0.27361803858024003,
+      0.2809902095130522
+     ],
+     "num": 23357.0,
+     "den": 84245.0
+    },
+    "near_threshold_share": {
+     "estimate": 0.5804498783310582,
+     "ci95": [
+      0.5722169240388373,
+      0.587847467639809
+     ],
+     "num": 48900.0,
+     "den": 84245.0
+    }
+   },
+   "g_away": {
+    "transitions_per_object_min": {
+     "estimate": 37.42689819069823,
+     "ci95": [
+      36.51946370613833,
+      38.41045643984667
+     ],
+     "num": 91421.0,
+     "den": 2442.655
+    },
+    "chatter_share": {
+     "estimate": 0.2867831242274751,
+     "ci95": [
+      0.2828381516585955,
+      0.2908023537128813
+     ],
+     "num": 26218.0,
+     "den": 91421.0
+    },
+    "near_threshold_share": {
+     "estimate": 0.6168385819450674,
+     "ci95": [
+      0.6090414954956312,
+      0.6241389158008178
+     ],
+     "num": 56392.0,
+     "den": 91421.0
+    }
+   }
+  },
+  "conf": {
+   "conf": {
+    "transitions_per_object_min": {
+     "estimate": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "num": 0.0,
+     "den": 2442.655
+    },
+    "chatter_share": {
+     "estimate": null,
+     "ci95": null,
+     "num": 0.0,
+     "den": 0.0
+    },
+    "near_threshold_share": {
+     "estimate": null,
+     "ci95": null,
+     "num": 0.0,
+     "den": 0.0
+    }
+   },
+   "area": {
+    "transitions_per_object_min": {
+     "estimate": 7.1815299336173135,
+     "ci95": [
+      6.908650098162101,
+      7.444096520860421
+     ],
+     "num": 17542.0,
+     "den": 2442.655
+    },
+    "chatter_share": {
+     "estimate": 0.2495724546801961,
+     "ci95": [
+      0.23984555235869426,
+      0.259331964191831
+     ],
+     "num": 4378.0,
+     "den": 17542.0
+    },
+    "near_threshold_share": {
+     "estimate": 0.9643712233496751,
+     "ci95": [
+      0.9613777946359087,
+      0.967296261577934
+     ],
+     "num": 16917.0,
+     "den": 17542.0
+    }
+   },
+   "region": {
+    "transitions_per_object_min": {
+     "estimate": 12.822113642737103,
+     "ci95": [
+      12.36798377356407,
+      13.27032632831683
+     ],
+     "num": 31320.0,
+     "den": 2442.655
+    },
+    "chatter_share": {
+     "estimate": 0.030555555555555555,
+     "ci95": [
+      0.02663436794395944,
+      0.03473609203457912
+     ],
+     "num": 957.0,
+     "den": 31320.0
+    },
+    "near_threshold_share": {
+     "estimate": 0.9125798212005108,
+     "ci95": [
+      0.9071586738171714,
+      0.9179415052847063
+     ],
+     "num": 28582.0,
+     "den": 31320.0
+    }
+   },
+   "velocity": {
+    "transitions_per_object_min": {
+     "estimate": 41.233412004560606,
+     "ci95": [
+      40.459486624742325,
+      42.08724033689917
+     ],
+     "num": 100719.0,
+     "den": 2442.655
+    },
+    "chatter_share": {
+     "estimate": 0.24651753889534248,
+     "ci95": [
+      0.242908089679139,
+      0.2504367759360108
+     ],
+     "num": 24829.0,
+     "den": 100719.0
+    },
+    "near_threshold_share": {
+     "estimate": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "num": 0.0,
+     "den": 100719.0
+    }
+   },
+   "g_app": {
+    "transitions_per_object_min": {
+     "estimate": 57.687229674268366,
+     "ci95": [
+      56.623616763587336,
+      58.717450215385085
+     ],
+     "num": 140910.0,
+     "den": 2442.655
+    },
+    "chatter_share": {
+     "estimate": 0.44938613299269037,
+     "ci95": [
+      0.4459201632786858,
+      0.4529628949664797
+     ],
+     "num": 63323.0,
+     "den": 140910.0
+    },
+    "near_threshold_share": {
+     "estimate": 0.48247817756014477,
+     "ci95": [
+      0.47610712804229915,
+      0.4887710307073015
+     ],
+     "num": 67986.0,
+     "den": 140910.0
+    }
+   },
+   "g_away": {
+    "transitions_per_object_min": {
+     "estimate": 61.47409273925298,
+     "ci95": [
+      60.259787297553274,
+      62.77157630166227
+     ],
+     "num": 150160.0,
+     "den": 2442.655
+    },
+    "chatter_share": {
+     "estimate": 0.4518580181140117,
+     "ci95": [
+      0.44894811430280246,
+      0.45493643180514054
+     ],
+     "num": 67851.0,
+     "den": 150160.0
+    },
+    "near_threshold_share": {
+     "estimate": 0.5178742674480554,
+     "ci95": [
+      0.5119965226585014,
+      0.5238021496186599
+     ],
+     "num": 77764.0,
+     "den": 150160.0
+    }
+   }
+  },
+  "all": {
+   "conf": {
+    "transitions_per_object_min": {
+     "estimate": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "num": 0.0,
+     "den": 2862.3016666666667
+    },
+    "chatter_share": {
+     "estimate": null,
+     "ci95": null,
+     "num": 0.0,
+     "den": 0.0
+    },
+    "near_threshold_share": {
+     "estimate": null,
+     "ci95": null,
+     "num": 0.0,
+     "den": 0.0
+    }
+   },
+   "area": {
+    "transitions_per_object_min": {
+     "estimate": 5.25241632462453,
+     "ci95": [
+      5.053735733335548,
+      5.443062810981565
+     ],
+     "num": 15034.0,
+     "den": 2862.3016666666667
+    },
+    "chatter_share": {
+     "estimate": 0.04616203272582147,
+     "ci95": [
+      0.042131425381290354,
+      0.05021825703709942
+     ],
+     "num": 694.0,
+     "den": 15034.0
+    },
+    "near_threshold_share": {
+     "estimate": 0.989756551815884,
+     "ci95": [
+      0.9881281496715715,
+      0.9913187902121866
+     ],
+     "num": 14880.0,
+     "den": 15034.0
+    }
+   },
+   "region": {
+    "transitions_per_object_min": {
+     "estimate": 12.242944343742012,
+     "ci95": [
+      11.833031460099487,
+      12.647683917781473
+     ],
+     "num": 35043.0,
+     "den": 2862.3016666666667
+    },
+    "chatter_share": {
+     "estimate": 0.009074565533772793,
+     "ci95": [
+      0.007859420335527074,
+      0.010370970818345522
+     ],
+     "num": 318.0,
+     "den": 35043.0
+    },
+    "near_threshold_share": {
+     "estimate": 0.916987700824701,
+     "ci95": [
+      0.911646693522479,
+      0.9219454372781639
+     ],
+     "num": 32134.0,
+     "den": 35043.0
+    }
+   },
+   "velocity": {
+    "transitions_per_object_min": {
+     "estimate": 17.580257380278457,
+     "ci95": [
+      17.231923380968134,
+      17.94874519529007
+     ],
+     "num": 50320.0,
+     "den": 2862.3016666666667
+    },
+    "chatter_share": {
+     "estimate": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "num": 0.0,
+     "den": 50320.0
+    },
+    "near_threshold_share": {
+     "estimate": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "num": 0.0,
+     "den": 50320.0
+    }
+   },
+   "g_app": {
+    "transitions_per_object_min": {
+     "estimate": 32.118906637490454,
+     "ci95": [
+      31.48692366253457,
+      32.75904460508433
+     ],
+     "num": 91934.0,
+     "den": 2862.3016666666667
+    },
+    "chatter_share": {
+     "estimate": 0.25262688450410076,
+     "ci95": [
+      0.24888115261850366,
+      0.25656536491491755
+     ],
+     "num": 23225.0,
+     "den": 91934.0
+    },
+    "near_threshold_share": {
+     "estimate": 0.6818152152631235,
+     "ci95": [
+      0.6744214546478173,
+      0.6888413195985318
+     ],
+     "num": 62682.0,
+     "den": 91934.0
+    }
+   },
+   "g_away": {
+    "transitions_per_object_min": {
+     "estimate": 36.99260676576718,
+     "ci95": [
+      36.20177063395579,
+      37.87533202543032
+     ],
+     "num": 105884.0,
+     "den": 2862.3016666666667
+    },
+    "chatter_share": {
+     "estimate": 0.26798194250311663,
+     "ci95": [
+      0.26389442780765954,
+      0.27195897436120553
+     ],
+     "num": 28375.0,
+     "den": 105884.0
+    },
+    "near_threshold_share": {
+     "estimate": 0.7414623550300329,
+     "ci95": [
+      0.7350911073765388,
+      0.7477273862770135
+     ],
+     "num": 78509.0,
+     "den": 105884.0
+    }
+   }
+  },
+  "no_ego_comp": {
+   "conf": {
+    "transitions_per_object_min": {
+     "estimate": 20.26074087417175,
+     "ci95": [
+      19.66338143846327,
+      20.914103318918773
+     ],
+     "num": 49490.0,
+     "den": 2442.655
+    },
+    "chatter_share": {
+     "estimate": 0.41074964639321077,
+     "ci95": [
+      0.4064359459922587,
+      0.41535003779588475
+     ],
+     "num": 20328.0,
+     "den": 49490.0
+    },
+    "near_threshold_share": {
+     "estimate": 0.7687613659325117,
+     "ci95": [
+      0.7633653560912196,
+      0.7737776066163244
+     ],
+     "num": 38046.0,
+     "den": 49490.0
+    }
+   },
+   "area": {
+    "transitions_per_object_min": {
+     "estimate": 7.1815299336173135,
+     "ci95": [
+      6.908650098162101,
+      7.444096520860421
+     ],
+     "num": 17542.0,
+     "den": 2442.655
+    },
+    "chatter_share": {
+     "estimate": 0.2495724546801961,
+     "ci95": [
+      0.23984555235869426,
+      0.259331964191831
+     ],
+     "num": 4378.0,
+     "den": 17542.0
+    },
+    "near_threshold_share": {
+     "estimate": 0.9643712233496751,
+     "ci95": [
+      0.9613777946359087,
+      0.967296261577934
+     ],
+     "num": 16917.0,
+     "den": 17542.0
+    }
+   },
+   "region": {
+    "transitions_per_object_min": {
+     "estimate": 12.822113642737103,
+     "ci95": [
+      12.36798377356407,
+      13.27032632831683
+     ],
+     "num": 31320.0,
+     "den": 2442.655
+    },
+    "chatter_share": {
+     "estimate": 0.030555555555555555,
+     "ci95": [
+      0.02663436794395944,
+      0.03473609203457912
+     ],
+     "num": 957.0,
+     "den": 31320.0
+    },
+    "near_threshold_share": {
+     "estimate": 0.9125798212005108,
+     "ci95": [
+      0.9071586738171714,
+      0.9179415052847063
+     ],
+     "num": 28582.0,
+     "den": 31320.0
+    }
+   },
+   "velocity": {
+    "transitions_per_object_min": {
+     "estimate": 41.233412004560606,
+     "ci95": [
+      40.459486624742325,
+      42.08724033689917
+     ],
+     "num": 100719.0,
+     "den": 2442.655
+    },
+    "chatter_share": {
+     "estimate": 0.24651753889534248,
+     "ci95": [
+      0.242908089679139,
+      0.2504367759360108
+     ],
+     "num": 24829.0,
+     "den": 100719.0
+    },
+    "near_threshold_share": {
+     "estimate": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "num": 0.0,
+     "den": 100719.0
+    }
+   },
+   "g_app": {
+    "transitions_per_object_min": {
+     "estimate": 66.70937975276901,
+     "ci95": [
+      65.59343125325204,
+      67.83087415531051
+     ],
+     "num": 162948.0,
+     "den": 2442.655
+    },
+    "chatter_share": {
+     "estimate": 0.4384466210079289,
+     "ci95": [
+      0.4345185479038538,
+      0.4423394065082025
+     ],
+     "num": 71444.0,
+     "den": 162948.0
+    },
+    "near_threshold_share": {
+     "estimate": 0.46449787662321723,
+     "ci95": [
+      0.45759881881769554,
+      0.47128067690436365
+     ],
+     "num": 75689.0,
+     "den": 162948.0
+    }
+   },
+   "g_away": {
+    "transitions_per_object_min": {
+     "estimate": 42.368242752251135,
+     "ci95": [
+      41.24053213750256,
+      43.50988792473797
+     ],
+     "num": 103491.0,
+     "den": 2442.655
+    },
+    "chatter_share": {
+     "estimate": 0.44233798108048045,
+     "ci95": [
+      0.4383576568020793,
+      0.44592856948206283
+     ],
+     "num": 45778.0,
+     "den": 103491.0
+    },
+    "near_threshold_share": {
+     "estimate": 0.5345488979718043,
+     "ci95": [
+      0.528451202713941,
+      0.5403673261068184
+     ],
+     "num": 55321.0,
+     "den": 103491.0
+    }
+   }
+  }
+ },
+ "scene_graph_by_variant": {
+  "original": {
+   "APPROACHING": {
+    "flicker_share": {
+     "estimate": 0.19145406971311094,
+     "ci95": [
+      0.18655058376715475,
+      0.19644774017666256
+     ],
+     "num": 8195.0,
+     "den": 42804.0
+    },
+    "segments": 42804,
+    "valid_edge_steps_per_min": {
+     "estimate": 217.53582100373353,
+     "ci95": [
+      205.06530753633817,
+      230.64719791640164
+     ],
+     "num": 174066.0,
+     "den": 800.1716645876568
+    },
+    "lifetime_median_s": {
+     "estimate": 0.2,
+     "ci95": [
+      0.2,
+      0.2
+     ],
+     "n_segments": 42804
+    }
+   },
+   "MOVING_AWAY": {
+    "flicker_share": {
+     "estimate": 0.278557524843766,
+     "ci95": [
+      0.27060327794893535,
+      0.28672926083146816
+     ],
+     "num": 10876.0,
+     "den": 39044.0
+    },
+    "segments": 39044,
+    "valid_edge_steps_per_min": {
+     "estimate": 210.49358213252353,
+     "ci95": [
+      198.34807379114508,
+      223.51455659391164
+     ],
+     "num": 168431.0,
+     "den": 800.1716645876568
+    },
+    "lifetime_median_s": {
+     "estimate": 0.2,
+     "ci95": [
+      0.2,
+      0.2
+     ],
+     "n_segments": 39044
+    }
+   },
+   "CUTTING_IN_FRONT_OF": {
+    "flicker_share": {
+     "estimate": 0.16073204694648896,
+     "ci95": [
+      0.1480459704460989,
+      0.17406759175854872
+     ],
+     "num": 808.0,
+     "den": 5027.0
+    },
+    "segments": 5027,
+    "valid_edge_steps_per_min": {
+     "estimate": 27.506597614078423,
+     "ci95": [
+      25.1418629497879,
+      29.940554470626562
+     ],
+     "num": 22010.0,
+     "den": 800.1716645876568
+    },
+    "lifetime_median_s": {
+     "estimate": 0.3,
+     "ci95": [
+      0.2,
+      0.3
+     ],
+     "n_segments": 5027
+    }
+   },
+   "CROSSING_PATH": {
+    "flicker_share": {
+     "estimate": 0.345088161209068,
+     "ci95": [
+      0.2865414419440828,
+      0.39377857142857137
+     ],
+     "num": 137.0,
+     "den": 397.0
+    },
+    "segments": 397,
+    "valid_edge_steps_per_min": {
+     "estimate": 2.533206422704996,
+     "ci95": [
+      1.7579029114413274,
+      3.383919814522436
+     ],
+     "num": 2027.0,
+     "den": 800.1716645876568
+    },
+    "lifetime_median_s": {
+     "estimate": 0.2,
+     "ci95": [
+      0.2,
+      0.3
+     ],
+     "n_segments": 397
+    }
+   },
+   "POTENTIAL_CONFLICT": {
+    "flicker_share": {
+     "estimate": 0.18234117058529264,
+     "ci95": [
+      0.167572904838904,
+      0.19651874544905057
+     ],
+     "num": 2187.0,
+     "den": 11994.0
+    },
+    "segments": 11994,
+    "valid_edge_steps_per_min": {
+     "estimate": 58.994840843715856,
+     "ci95": [
+      51.338927067830326,
+      67.20045811732575
+     ],
+     "num": 47206.0,
+     "den": 800.1716645876568
+    },
+    "lifetime_median_s": {
+     "estimate": 0.2,
+     "ci95": [
+      0.2,
+      0.2
+     ],
+     "n_segments": 11994
+    }
+   },
+   "INTERACTING_WITH": {
+    "flicker_share": {
+     "estimate": 0.17637425623669414,
+     "ci95": [
+      0.16554181169159685,
+      0.18718840091682953
+     ],
+     "num": 3231.0,
+     "den": 18319.0
+    },
+    "segments": 18319,
+    "valid_edge_steps_per_min": {
+     "estimate": 75.0388980981247,
+     "ci95": [
+      67.49285908351946,
+      83.00400016505506
+     ],
+     "num": 60044.0,
+     "den": 800.1716645876568
+    },
+    "lifetime_median_s": {
+     "estimate": 0.2,
+     "ci95": [
+      0.2,
+      0.2
+     ],
+     "n_segments": 18319
+    }
+   },
+   "SAME_DIRECTION": {
+    "flicker_share": {
+     "estimate": 0.22662811510395153,
+     "ci95": [
+      0.2155497990303081,
+      0.23836238346783004
+     ],
+     "num": 1646.0,
+     "den": 7263.0
+    },
+    "segments": 7263,
+    "valid_edge_steps_per_min": {
+     "estimate": 19.71202018022985,
+     "ci95": [
+      18.237441520685497,
+      21.206409521427148
+     ],
+     "num": 15773.0,
+     "den": 800.1716645876568
+    },
+    "lifetime_median_s": {
+     "estimate": 0.1,
+     "ci95": [
+      0.1,
+      0.1
+     ],
+     "n_segments": 7263
+    }
+   },
+   "FOLLOWING": {
+    "flicker_share": {
+     "estimate": 0.34193492332421044,
+     "ci95": [
+      0.3324078722101652,
+      0.35113873679639085
+     ],
+     "num": 7871.0,
+     "den": 23019.0
+    },
+    "segments": 23019,
+    "valid_edge_steps_per_min": {
+     "estimate": 259.75051254421305,
+     "ci95": [
+      249.7966313240977,
+      269.42589358837733
+     ],
+     "num": 207845.0,
+     "den": 800.1716645876568
+    },
+    "lifetime_median_s": {
+     "estimate": 0.3,
+     "ci95": [
+      0.3,
+      0.3
+     ],
+     "n_segments": 23019
+    }
+   },
+   "KINEMATIC_ALL": {
+    "flicker_share": {
+     "estimate": 0.23636781702475873,
+     "ci95": [
+      0.23206410994405485,
+      0.24092740506896101
+     ],
+     "num": 34951.0,
+     "den": 147867.0
+    },
+    "segments": 147867,
+    "valid_edge_steps_per_min": {
+     "estimate": 871.565478839324,
+     "ci95": [
+      834.6561937166314,
+      908.1049019784977
+     ],
+     "num": 697402.0,
+     "den": 800.1716645876568
+    },
+    "lifetime_median_s": {
+     "estimate": 0.2,
+     "ci95": [
+      0.2,
+      0.2
+     ],
+     "n_segments": 147867
+    }
+   },
+   "early_approaching_in_last_5s": {
+    "positives_with_event": 638,
+    "share": 0.9012539184952978
+   }
+  },
+  "gapfill": {
+   "APPROACHING": {
+    "flicker_share": {
+     "estimate": 0.15841968911917098,
+     "ci95": [
+      0.15411376510952216,
+      0.1629735603645072
+     ],
+     "num": 7338.0,
+     "den": 46320.0
+    },
+    "segments": 46320,
+    "valid_edge_steps_per_min": {
+     "estimate": 248.62415004725077,
+     "ci95": [
+      235.19438360238533,
+      262.9752589605091
+     ],
+     "num": 198942.0,
+     "den": 800.1716645876568
+    },
+    "lifetime_median_s": {
+     "estimate": 0.2,
+     "ci95": [
+      0.2,
+      0.2
+     ],
+     "n_segments": 46320
+    },
+    "flicker_share_diff_vs_original": {
+     "estimate": -0.033034380593939955,
+     "ci95": [
+      -0.03566280114626049,
+      -0.030407635095735627
+     ]
+    }
+   },
+   "MOVING_AWAY": {
+    "flicker_share": {
+     "estimate": 0.2280928697281263,
+     "ci95": [
+      0.2215591368359281,
+      0.23498991540281816
+     ],
+     "num": 10227.0,
+     "den": 44837.0
+    },
+    "segments": 44837,
+    "valid_edge_steps_per_min": {
+     "estimate": 263.78464689670034,
+     "ci95": [
+      250.44375415509487,
+      277.9211476897988
+     ],
+     "num": 211073.0,
+     "den": 800.1716645876568
+    },
+    "lifetime_median_s": {
+     "estimate": 0.2,
+     "ci95": [
+      0.2,
+      0.2
+     ],
+     "n_segments": 44837
+    },
+    "flicker_share_diff_vs_original": {
+     "estimate": -0.05046465511563969,
+     "ci95": [
+      -0.05412178417834087,
+      -0.046904652801038955
+     ]
+    }
+   },
+   "CUTTING_IN_FRONT_OF": {
+    "flicker_share": {
+     "estimate": 0.11234315728042019,
+     "ci95": [
+      0.10255654543140746,
+      0.12269477039395248
+     ],
+     "num": 770.0,
+     "den": 6854.0
+    },
+    "segments": 6854,
+    "valid_edge_steps_per_min": {
+     "estimate": 40.59878828218772,
+     "ci95": [
+      37.572082150633804,
+      43.716215042706295
+     ],
+     "num": 32486.0,
+     "den": 800.1716645876568
+    },
+    "lifetime_median_s": {
+     "estimate": 0.3,
+     "ci95": [
+      0.3,
+      0.3
+     ],
+     "n_segments": 6854
+    },
+    "flicker_share_diff_vs_original": {
+     "estimate": -0.048388889666068774,
+     "ci95": [
+      -0.05921064462228738,
+      -0.037603966253009886
+     ]
+    }
+   },
+   "CROSSING_PATH": {
+    "flicker_share": {
+     "estimate": 0.21212121212121213,
+     "ci95": [
+      0.15710625269287515,
+      0.26508395989974937
+     ],
+     "num": 105.0,
+     "den": 495.0
+    },
+    "segments": 495,
+    "valid_edge_steps_per_min": {
+     "estimate": 3.5642351837960775,
+     "ci95": [
+      2.597784616006535,
+      4.631042264399649
+     ],
+     "num": 2852.0,
+     "den": 800.1716645876568
+    },
+    "lifetime_median_s": {
+     "estimate": 0.3,
+     "ci95": [
+      0.3,
+      0.4
+     ],
+     "n_segments": 495
+    },
+    "flicker_share_diff_vs_original": {
+     "estimate": -0.13296694908785586,
+     "ci95": [
+      -0.1660135893932067,
+      -0.09776752227576724
+     ]
+    }
+   },
+   "POTENTIAL_CONFLICT": {
+    "flicker_share": {
+     "estimate": 0.1529755658821766,
+     "ci95": [
+      0.14162273781351858,
+      0.16435228225229717
+     ],
+     "num": 2041.0,
+     "den": 13342.0
+    },
+    "segments": 13342,
+    "valid_edge_steps_per_min": {
+     "estimate": 68.70400744361478,
+     "ci95": [
+      60.315127489864345,
+      77.7860536598287
+     ],
+     "num": 54975.0,
+     "den": 800.1716645876568
+    },
+    "lifetime_median_s": {
+     "estimate": 0.2,
+     "ci95": [
+      0.2,
+      0.2
+     ],
+     "n_segments": 13342
+    },
+    "flicker_share_diff_vs_original": {
+     "estimate": -0.029365604703116055,
+     "ci95": [
+      -0.03503950491517035,
+      -0.0238136390749679
+     ]
+    }
+   },
+   "INTERACTING_WITH": {
+    "flicker_share": {
+     "estimate": 0.11460803577478149,
+     "ci95": [
+      0.10721699383379378,
+      0.12237684277254564
+     ],
+     "num": 3383.0,
+     "den": 29518.0
+    },
+    "segments": 29518,
+    "valid_edge_steps_per_min": {
+     "estimate": 129.75340741852304,
+     "ci95": [
+      119.59717185175214,
+      140.16537278543868
+     ],
+     "num": 103825.0,
+     "den": 800.1716645876568
+    },
+    "lifetime_median_s": {
+     "estimate": 0.2,
+     "ci95": [
+      0.2,
+      0.2
+     ],
+     "n_segments": 29518
+    },
+    "flicker_share_diff_vs_original": {
+     "estimate": -0.06176622046191266,
+     "ci95": [
+      -0.06849625048213032,
+      -0.05453267579219165
+     ]
+    }
+   },
+   "SAME_DIRECTION": {
+    "flicker_share": {
+     "estimate": 0.2183428209993675,
+     "ci95": [
+      0.20786419835303052,
+      0.2292213107574248
+     ],
+     "num": 1726.0,
+     "den": 7905.0
+    },
+    "segments": 7905,
+    "valid_edge_steps_per_min": {
+     "estimate": 21.58661792766818,
+     "ci95": [
+      20.076340786218136,
+      23.125117713848752
+     ],
+     "num": 17273.0,
+     "den": 800.1716645876568
+    },
+    "lifetime_median_s": {
+     "estimate": 0.1,
+     "ci95": [
+      0.1,
+      0.1
+     ],
+     "n_segments": 7905
+    },
+    "flicker_share_diff_vs_original": {
+     "estimate": -0.008285294104584034,
+     "ci95": [
+      -0.012169878354843115,
+      -0.004057366573451505
+     ]
+    }
+   },
+   "FOLLOWING": {
+    "flicker_share": {
+     "estimate": 0.24394420103741754,
+     "ci95": [
+      0.23518193751656735,
+      0.25285917185011686
+     ],
+     "num": 4844.0,
+     "den": 19857.0
+    },
+    "segments": 19857,
+    "valid_edge_steps_per_min": {
+     "estimate": 282.1919470447131,
+     "ci95": [
+      272.1429671595218,
+      291.625187832455
+     ],
+     "num": 225802.0,
+     "den": 800.1716645876568
+    },
+    "lifetime_median_s": {
+     "estimate": 0.4,
+     "ci95": [
+      0.4,
+      0.5
+     ],
+     "n_segments": 19857
+    },
+    "flicker_share_diff_vs_original": {
+     "estimate": -0.0979907222867929,
+     "ci95": [
+      -0.10435433613547829,
+      -0.09160543391698509
+     ]
+    }
+   },
+   "KINEMATIC_ALL": {
+    "flicker_share": {
+     "estimate": 0.17994654935906532,
+     "ci95": [
+      0.1764934666618323,
+      0.18357635454134189
+     ],
+     "num": 30434.0,
+     "den": 169128.0
+    },
+    "segments": 169128,
+    "valid_edge_steps_per_min": {
+     "estimate": 1058.807800244454,
+     "ci95": [
+      1017.7720088113462,
+      1099.8117138923942
+     ],
+     "num": 847228.0,
+     "den": 800.1716645876568
+    },
+    "lifetime_median_s": {
+     "estimate": 0.2,
+     "ci95": [
+      0.2,
+      0.2
+     ],
+     "n_segments": 169128
+    },
+    "flicker_share_diff_vs_original": {
+     "estimate": -0.056421267665693414,
+     "ci95": [
+      -0.05891607203707641,
+      -0.05391720029431537
+     ]
+    }
+   },
+   "early_approaching_in_last_5s": {
+    "positives_with_event": 638,
+    "share": 0.9075235109717869
+   }
+  },
+  "merge": {
+   "APPROACHING": {
+    "flicker_share": {
+     "estimate": 0.19226442264422644,
+     "ci95": [
+      0.18742718374290537,
+      0.19717731205109812
+     ],
+     "num": 8545.0,
+     "den": 44444.0
+    },
+    "segments": 44444,
+    "valid_edge_steps_per_min": {
+     "estimate": 227.683643476533,
+     "ci95": [
+      214.77818788153678,
+      240.96854515314115
+     ],
+     "num": 182186.0,
+     "den": 800.1716645876568
+    },
+    "lifetime_median_s": {
+     "estimate": 0.2,
+     "ci95": [
+      0.2,
+      0.2
+     ],
+     "n_segments": 44444
+    },
+    "flicker_share_diff_vs_original": {
+     "estimate": 0.0008103529311155044,
+     "ci95": [
+      -1.3007300912794978e-05,
+      0.0016393501908375748
+     ]
+    }
+   },
+   "MOVING_AWAY": {
+    "flicker_share": {
+     "estimate": 0.27858582424786926,
+     "ci95": [
+      0.27092854548834255,
+      0.28657524530813516
+     ],
+     "num": 11473.0,
+     "den": 41183.0
+    },
+    "segments": 41183,
+    "valid_edge_steps_per_min": {
+     "estimate": 230.66425389495996,
+     "ci95": [
+      217.65898083805658,
+      244.59393317335451
+     ],
+     "num": 184571.0,
+     "den": 800.1716645876568
+    },
+    "lifetime_median_s": {
+     "estimate": 0.2,
+     "ci95": [
+      0.2,
+      0.2
+     ],
+     "n_segments": 41183
+    },
+    "flicker_share_diff_vs_original": {
+     "estimate": 2.829940410326026e-05,
+     "ci95": [
+      -0.0010512444039394802,
+      0.0012426470606269721
+     ]
+    }
+   },
+   "CUTTING_IN_FRONT_OF": {
+    "flicker_share": {
+     "estimate": 0.16255522827687777,
+     "ci95": [
+      0.15003508000370264,
+      0.17586119902517008
+     ],
+     "num": 883.0,
+     "den": 5432.0
+    },
+    "segments": 5432,
+    "valid_edge_steps_per_min": {
+     "estimate": 30.167276683609224,
+     "ci95": [
+      27.7683768166249,
+      32.61142831862849
+     ],
+     "num": 24139.0,
+     "den": 800.1716645876568
+    },
+    "lifetime_median_s": {
+     "estimate": 0.3,
+     "ci95": [
+      0.2,
+      0.3
+     ],
+     "n_segments": 5432
+    },
+    "flicker_share_diff_vs_original": {
+     "estimate": 0.0018231813303888067,
+     "ci95": [
+      -0.0010651590530743917,
+      0.004810198568458938
+     ]
+    }
+   },
+   "CROSSING_PATH": {
+    "flicker_share": {
+     "estimate": 0.34382566585956414,
+     "ci95": [
+      0.2845249702090781,
+      0.39118388052895575
+     ],
+     "num": 142.0,
+     "den": 413.0
+    },
+    "segments": 413,
+    "valid_edge_steps_per_min": {
+     "estimate": 2.645682287551296,
+     "ci95": [
+      1.8603331022329346,
+      3.530420826290271
+     ],
+     "num": 2117.0,
+     "den": 800.1716645876568
+    },
+    "lifetime_median_s": {
+     "estimate": 0.2,
+     "ci95": [
+      0.2,
+      0.3
+     ],
+     "n_segments": 413
+    },
+    "flicker_share_diff_vs_original": {
+     "estimate": -0.001262495349503845,
+     "ci95": [
+      -0.009142104565880953,
+      0.007186240996468723
+     ]
+    }
+   },
+   "POTENTIAL_CONFLICT": {
+    "flicker_share": {
+     "estimate": 0.183341198678622,
+     "ci95": [
+      0.16893329583689384,
+      0.1974325065495095
+     ],
+     "num": 2331.0,
+     "den": 12714.0
+    },
+    "segments": 12714,
+    "valid_edge_steps_per_min": {
+     "estimate": 63.20268792079909,
+     "ci95": [
+      54.95268830399721,
+      71.88295261457078
+     ],
+     "num": 50573.0,
+     "den": 800.1716645876568
+    },
+    "lifetime_median_s": {
+     "estimate": 0.2,
+     "ci95": [
+      0.2,
+      0.2
+     ],
+     "n_segments": 12714
+    },
+    "flicker_share_diff_vs_original": {
+     "estimate": 0.0010000280933293582,
+     "ci95": [
+      -0.0009398609420241177,
+      0.0029645705251510695
+     ]
+    }
+   },
+   "INTERACTING_WITH": {
+    "flicker_share": {
+     "estimate": 0.1755215971992241,
+     "ci95": [
+      0.16555846966339025,
+      0.1853021742986734
+     ],
+     "num": 3710.0,
+     "den": 21137.0
+    },
+    "segments": 21137,
+    "valid_edge_steps_per_min": {
+     "estimate": 87.01632797242401,
+     "ci95": [
+      78.84294630563124,
+      95.64391476617884
+     ],
+     "num": 69628.0,
+     "den": 800.1716645876568
+    },
+    "lifetime_median_s": {
+     "estimate": 0.2,
+     "ci95": [
+      0.2,
+      0.2
+     ],
+     "n_segments": 21137
+    },
+    "flicker_share_diff_vs_original": {
+     "estimate": -0.0008526590374700327,
+     "ci95": [
+      -0.0039666143313962475,
+      0.0024017528607766497
+     ]
+    }
+   },
+   "SAME_DIRECTION": {
+    "flicker_share": {
+     "estimate": 0.22431668237511782,
+     "ci95": [
+      0.2131202691087642,
+      0.2358729980281177
+     ],
+     "num": 1666.0,
+     "den": 7427.0
+    },
+    "segments": 7427,
+    "valid_edge_steps_per_min": {
+     "estimate": 20.443113301730797,
+     "ci95": [
+      18.919148428141973,
+      21.94811385675785
+     ],
+     "num": 16358.0,
+     "den": 800.1716645876568
+    },
+    "lifetime_median_s": {
+     "estimate": 0.1,
+     "ci95": [
+      0.1,
+      0.1
+     ],
+     "n_segments": 7427
+    },
+    "flicker_share_diff_vs_original": {
+     "estimate": -0.0023114327288337178,
+     "ci95": [
+      -0.004745181941064659,
+      0.00032393400941353577
+     ]
+    }
+   },
+   "FOLLOWING": {
+    "flicker_share": {
+     "estimate": 0.3268656088219201,
+     "ci95": [
+      0.3176768627049539,
+      0.3355805508453988
+     ],
+     "num": 7766.0,
+     "den": 23759.0
+    },
+    "segments": 23759,
+    "valid_edge_steps_per_min": {
+     "estimate": 265.57051368409327,
+     "ci95": [
+      255.64353546758798,
+      275.1226983887839
+     ],
+     "num": 212502.0,
+     "den": 800.1716645876568
+    },
+    "lifetime_median_s": {
+     "estimate": 0.3,
+     "ci95": [
+      0.3,
+      0.3
+     ],
+     "n_segments": 23759
+    },
+    "flicker_share_diff_vs_original": {
+     "estimate": -0.01506931450229032,
+     "ci95": [
+      -0.018673292466612496,
+      -0.011598583641879531
+     ]
+    }
+   },
+   "KINEMATIC_ALL": {
+    "flicker_share": {
+     "estimate": 0.23331565596866635,
+     "ci95": [
+      0.22926710288736235,
+      0.23753802289318085
+     ],
+     "num": 36516.0,
+     "den": 156509.0
+    },
+    "segments": 156509,
+    "valid_edge_steps_per_min": {
+     "estimate": 927.3934992217006,
+     "ci95": [
+      889.153858753165,
+      965.644889928992
+     ],
+     "num": 742074.0,
+     "den": 800.1716645876568
+    },
+    "lifetime_median_s": {
+     "estimate": 0.2,
+     "ci95": [
+      0.2,
+      0.2
+     ],
+     "n_segments": 156509
+    },
+    "flicker_share_diff_vs_original": {
+     "estimate": -0.0030521610560923784,
+     "ci95": [
+      -0.003902670274023702,
+      -0.0021471039620198354
+     ]
+    }
+   },
+   "early_approaching_in_last_5s": {
+    "positives_with_event": 638,
+    "share": 0.9059561128526645
+   }
+  },
+  "smooth": {
+   "APPROACHING": {
+    "flicker_share": {
+     "estimate": 0.12782919453862365,
+     "ci95": [
+      0.12309335656202763,
+      0.13280874258606812
+     ],
+     "num": 4185.0,
+     "den": 32739.0
+    },
+    "segments": 32739,
+    "valid_edge_steps_per_min": {
+     "estimate": 221.7749113766074,
+     "ci95": [
+      208.90896119864163,
+      235.41509717653403
+     ],
+     "num": 177458.0,
+     "den": 800.1716645876568
+    },
+    "lifetime_median_s": {
+     "estimate": 0.3,
+     "ci95": [
+      0.3,
+      0.3
+     ],
+     "n_segments": 32739
+    },
+    "flicker_share_diff_vs_original": {
+     "estimate": -0.06362487517448728,
+     "ci95": [
+      -0.0678938635594701,
+      -0.05924122734934584
+     ]
+    }
+   },
+   "MOVING_AWAY": {
+    "flicker_share": {
+     "estimate": 0.22078943767957313,
+     "ci95": [
+      0.21304692392839816,
+      0.22923885629942375
+     ],
+     "num": 6455.0,
+     "den": 29236.0
+    },
+    "segments": 29236,
+    "valid_edge_steps_per_min": {
+     "estimate": 217.6283011592738,
+     "ci95": [
+      204.9055284336679,
+      231.20773679597258
+     ],
+     "num": 174140.0,
+     "den": 800.1716645876568
+    },
+    "lifetime_median_s": {
+     "estimate": 0.3,
+     "ci95": [
+      0.3,
+      0.3
+     ],
+     "n_segments": 29236
+    },
+    "flicker_share_diff_vs_original": {
+     "estimate": -0.05776808716419288,
+     "ci95": [
+      -0.06260072029022692,
+      -0.0526651240058781
+     ]
+    }
+   },
+   "CUTTING_IN_FRONT_OF": {
+    "flicker_share": {
+     "estimate": 0.14859002169197397,
+     "ci95": [
+      0.1357416412961482,
+      0.16204787355620945
+     ],
+     "num": 685.0,
+     "den": 4610.0
+    },
+    "segments": 4610,
+    "valid_edge_steps_per_min": {
+     "estimate": 27.59657830595546,
+     "ci95": [
+      25.179621428099658,
+      30.109838502592275
+     ],
+     "num": 22082.0,
+     "den": 800.1716645876568
+    },
+    "lifetime_median_s": {
+     "estimate": 0.3,
+     "ci95": [
+      0.3,
+      0.3
+     ],
+     "n_segments": 4610
+    },
+    "flicker_share_diff_vs_original": {
+     "estimate": -0.012142025254514993,
+     "ci95": [
+      -0.01957138197563391,
+      -0.005214163522916126
+     ]
+    }
+   },
+   "CROSSING_PATH": {
+    "flicker_share": {
+     "estimate": 0.2554517133956386,
+     "ci95": [
+      0.18358405892175572,
+      0.3195605627038601
+     ],
+     "num": 82.0,
+     "den": 321.0
+    },
+    "segments": 321,
+    "valid_edge_steps_per_min": {
+     "estimate": 2.643182823888045,
+     "ci95": [
+      1.8441686119263168,
+      3.517919455836743
+     ],
+     "num": 2115.0,
+     "den": 800.1716645876568
+    },
+    "lifetime_median_s": {
+     "estimate": 0.3,
+     "ci95": [
+      0.2,
+      0.3
+     ],
+     "n_segments": 321
+    },
+    "flicker_share_diff_vs_original": {
+     "estimate": -0.08963644781342939,
+     "ci95": [
+      -0.13963163666823392,
+      -0.04847656901073246
+     ]
+    }
+   },
+   "POTENTIAL_CONFLICT": {
+    "flicker_share": {
+     "estimate": 0.15916675093538274,
+     "ci95": [
+      0.1424176782555057,
+      0.17535579783059213
+     ],
+     "num": 1574.0,
+     "den": 9889.0
+    },
+    "segments": 9889,
+    "valid_edge_steps_per_min": {
+     "estimate": 58.15127185736861,
+     "ci95": [
+      50.34886140483976,
+      66.43746502055126
+     ],
+     "num": 46531.0,
+     "den": 800.1716645876568
+    },
+    "lifetime_median_s": {
+     "estimate": 0.2,
+     "ci95": [
+      0.2,
+      0.2
+     ],
+     "n_segments": 9889
+    },
+    "flicker_share_diff_vs_original": {
+     "estimate": -0.023174419649909905,
+     "ci95": [
+      -0.0308177055226267,
+      -0.015461375551875522
+     ]
+    }
+   },
+   "INTERACTING_WITH": {
+    "flicker_share": {
+     "estimate": 0.1670925188662428,
+     "ci95": [
+      0.15620695984123792,
+      0.17816177268487013
+     ],
+     "num": 2812.0,
+     "den": 16829.0
+    },
+    "segments": 16829,
+    "valid_edge_steps_per_min": {
+     "estimate": 75.8012345154163,
+     "ci95": [
+      68.07266001608392,
+      84.06120446704081
+     ],
+     "num": 60654.0,
+     "den": 800.1716645876568
+    },
+    "lifetime_median_s": {
+     "estimate": 0.2,
+     "ci95": [
+      0.2,
+      0.2
+     ],
+     "n_segments": 16829
+    },
+    "flicker_share_diff_vs_original": {
+     "estimate": -0.009281737370451348,
+     "ci95": [
+      -0.013977783922394207,
+      -0.00457721143741811
+     ]
+    }
+   },
+   "SAME_DIRECTION": {
+    "flicker_share": {
+     "estimate": 0.1755994358251058,
+     "ci95": [
+      0.16568687138944554,
+      0.1852587622546322
+     ],
+     "num": 1245.0,
+     "den": 7090.0
+    },
+    "segments": 7090,
+    "valid_edge_steps_per_min": {
+     "estimate": 25.584510057038322,
+     "ci95": [
+      23.850117900036043,
+      27.420902190519165
+     ],
+     "num": 20472.0,
+     "den": 800.1716645876568
+    },
+    "lifetime_median_s": {
+     "estimate": 0.2,
+     "ci95": [
+      0.2,
+      0.2
+     ],
+     "n_segments": 7090
+    },
+    "flicker_share_diff_vs_original": {
+     "estimate": -0.051028679278845746,
+     "ci95": [
+      -0.0625250628889041,
+      -0.03939318786376309
+     ]
+    }
+   },
+   "FOLLOWING": {
+    "flicker_share": {
+     "estimate": 0.32221870334343755,
+     "ci95": [
+      0.3125746812064127,
+      0.331419137292262
+     ],
+     "num": 7122.0,
+     "den": 22103.0
+    },
+    "segments": 22103,
+    "valid_edge_steps_per_min": {
+     "estimate": 259.9179766096509,
+     "ci95": [
+      250.02218439400573,
+      269.5762385572091
+     ],
+     "num": 207979.0,
+     "den": 800.1716645876568
+    },
+    "lifetime_median_s": {
+     "estimate": 0.3,
+     "ci95": [
+      0.3,
+      0.3
+     ],
+     "n_segments": 22103
+    },
+    "flicker_share_diff_vs_original": {
+     "estimate": -0.019716219980772887,
+     "ci95": [
+      -0.023365212223750084,
+      -0.01627715097048544
+     ]
+    }
+   },
+   "KINEMATIC_ALL": {
+    "flicker_share": {
+     "estimate": 0.19671543841650585,
+     "ci95": [
+      0.1916025392153702,
+      0.2016180870623042
+     ],
+     "num": 24160.0,
+     "den": 122817.0
+    },
+    "segments": 122817,
+    "valid_edge_steps_per_min": {
+     "estimate": 889.0979667051988,
+     "ci95": [
+      851.5678719077467,
+      926.9071257332896
+     ],
+     "num": 711431.0,
+     "den": 800.1716645876568
+    },
+    "lifetime_median_s": {
+     "estimate": 0.3,
+     "ci95": [
+      0.3,
+      0.3
+     ],
+     "n_segments": 122817
+    },
+    "flicker_share_diff_vs_original": {
+     "estimate": -0.03965237860825288,
+     "ci95": [
+      -0.04194559029580131,
+      -0.03732372326745844
+     ]
+    }
+   },
+   "early_approaching_in_last_5s": {
+    "positives_with_event": 638,
+    "share": 0.8918495297805643
+   }
+  },
+  "conf": {
+   "APPROACHING": {
+    "flicker_share": {
+     "estimate": 0.18913425113184884,
+     "ci95": [
+      0.18430046178404233,
+      0.19403100901523046
+     ],
+     "num": 8188.0,
+     "den": 43292.0
+    },
+    "segments": 43292,
+    "valid_edge_steps_per_min": {
+     "estimate": 219.75409500486887,
+     "ci95": [
+      207.2696295529254,
+      232.7703793989128
+     ],
+     "num": 175841.0,
+     "den": 800.1716645876568
+    },
+    "lifetime_median_s": {
+     "estimate": 0.2,
+     "ci95": [
+      0.2,
+      0.2
+     ],
+     "n_segments": 43292
+    },
+    "flicker_share_diff_vs_original": {
+     "estimate": -0.0023198185812620953,
+     "ci95": [
+      -0.003241720775329629,
+      -0.0014714882197474583
+     ]
+    }
+   },
+   "MOVING_AWAY": {
+    "flicker_share": {
+     "estimate": 0.27405174579251446,
+     "ci95": [
+      0.2663578753799643,
+      0.2819586264662627
+     ],
+     "num": 10910.0,
+     "den": 39810.0
+    },
+    "segments": 39810,
+    "valid_edge_steps_per_min": {
+     "estimate": 216.4585521648723,
+     "ci95": [
+      204.0565517273302,
+      229.6999002257269
+     ],
+     "num": 173204.0,
+     "den": 800.1716645876568
+    },
+    "lifetime_median_s": {
+     "estimate": 0.2,
+     "ci95": [
+      0.2,
+      0.2
+     ],
+     "n_segments": 39810
+    },
+    "flicker_share_diff_vs_original": {
+     "estimate": -0.004505779051251546,
+     "ci95": [
+      -0.0063121622027926625,
+      -0.0026617133132449677
+     ]
+    }
+   },
+   "CUTTING_IN_FRONT_OF": {
+    "flicker_share": {
+     "estimate": 0.1577905365274203,
+     "ci95": [
+      0.1453178100611929,
+      0.17097598982832804
+     ],
+     "num": 797.0,
+     "den": 5051.0
+    },
+    "segments": 5051,
+    "valid_edge_steps_per_min": {
+     "estimate": 27.74654612575053,
+     "ci95": [
+      25.382960840610977,
+      30.17813947041736
+     ],
+     "num": 22202.0,
+     "den": 800.1716645876568
+    },
+    "lifetime_median_s": {
+     "estimate": 0.3,
+     "ci95": [
+      0.2,
+      0.3
+     ],
+     "n_segments": 5051
+    },
+    "flicker_share_diff_vs_original": {
+     "estimate": -0.002941510419068649,
+     "ci95": [
+      -0.005934571436773324,
+      0.00017120024705752642
+     ]
+    }
+   },
+   "CROSSING_PATH": {
+    "flicker_share": {
+     "estimate": 0.3333333333333333,
+     "ci95": [
+      0.278942075015124,
+      0.37760716177360776
+     ],
+     "num": 131.0,
+     "den": 393.0
+    },
+    "segments": 393,
+    "valid_edge_steps_per_min": {
+     "estimate": 2.591943818791397,
+     "ci95": [
+      1.7874324080725095,
+      3.486112203008133
+     ],
+     "num": 2074.0,
+     "den": 800.1716645876568
+    },
+    "lifetime_median_s": {
+     "estimate": 0.2,
+     "ci95": [
+      0.2,
+      0.3
+     ],
+     "n_segments": 393
+    },
+    "flicker_share_diff_vs_original": {
+     "estimate": -0.011754827875734675,
+     "ci95": [
+      -0.036755263589431306,
+      0.007223500140047307
+     ]
+    }
+   },
+   "POTENTIAL_CONFLICT": {
+    "flicker_share": {
+     "estimate": 0.18184065255005355,
+     "ci95": [
+      0.16731805956558435,
+      0.19589871675000242
+     ],
+     "num": 2207.0,
+     "den": 12137.0
+    },
+    "segments": 12137,
+    "valid_edge_steps_per_min": {
+     "estimate": 60.918178132587585,
+     "ci95": [
+      53.09078313128415,
+      69.34897782524585
+     ],
+     "num": 48745.0,
+     "den": 800.1716645876568
+    },
+    "lifetime_median_s": {
+     "estimate": 0.2,
+     "ci95": [
+      0.2,
+      0.2
+     ],
+     "n_segments": 12137
+    },
+    "flicker_share_diff_vs_original": {
+     "estimate": -0.0005005180352390948,
+     "ci95": [
+      -0.004027593756509448,
+      0.0032850917672228226
+     ]
+    }
+   },
+   "INTERACTING_WITH": {
+    "flicker_share": {
+     "estimate": 0.17257294429708223,
+     "ci95": [
+      0.16282340590657027,
+      0.1826492452168481
+     ],
+     "num": 3253.0,
+     "den": 18850.0
+    },
+    "segments": 18850,
+    "valid_edge_steps_per_min": {
+     "estimate": 78.41067457985045,
+     "ci95": [
+      70.70096324230411,
+      86.64699935256309
+     ],
+     "num": 62742.0,
+     "den": 800.1716645876568
+    },
+    "lifetime_median_s": {
+     "estimate": 0.2,
+     "ci95": [
+      0.2,
+      0.2
+     ],
+     "n_segments": 18850
+    },
+    "flicker_share_diff_vs_original": {
+     "estimate": -0.0038013119396119177,
+     "ci95": [
+      -0.007447326229024692,
+      -0.00020629931976064476
+     ]
+    }
+   },
+   "SAME_DIRECTION": {
+    "flicker_share": {
+     "estimate": 0.2264176296694437,
+     "ci95": [
+      0.2153849511100753,
+      0.23780732206861238
+     ],
+     "num": 1685.0,
+     "den": 7442.0
+    },
+    "segments": 7442,
+    "valid_edge_steps_per_min": {
+     "estimate": 20.215662108374946,
+     "ci95": [
+      18.690387971075573,
+      21.730032710288672
+     ],
+     "num": 16176.0,
+     "den": 800.1716645876568
+    },
+    "lifetime_median_s": {
+     "estimate": 0.1,
+     "ci95": [
+      0.1,
+      0.1
+     ],
+     "n_segments": 7442
+    },
+    "flicker_share_diff_vs_original": {
+     "estimate": -0.00021048543450782886,
+     "ci95": [
+      -0.002422712402691684,
+      0.0020659892958676722
+     ]
+    }
+   },
+   "FOLLOWING": {
+    "flicker_share": {
+     "estimate": 0.33992454793807725,
+     "ci95": [
+      0.33038668796935616,
+      0.3496117391702316
+     ],
+     "num": 7839.0,
+     "den": 23061.0
+    },
+    "segments": 23061,
+    "valid_edge_steps_per_min": {
+     "estimate": 266.7240161646837,
+     "ci95": [
+      256.7016883260299,
+      276.2382939509551
+     ],
+     "num": 213425.0,
+     "den": 800.1716645876568
+    },
+    "lifetime_median_s": {
+     "estimate": 0.3,
+     "ci95": [
+      0.3,
+      0.3
+     ],
+     "n_segments": 23061
+    },
+    "flicker_share_diff_vs_original": {
+     "estimate": -0.0020103753861331897,
+     "ci95": [
+      -0.0054584731086510215,
+      0.0013390869837480734
+     ]
+    }
+   },
+   "KINEMATIC_ALL": {
+    "flicker_share": {
+     "estimate": 0.23334399744061426,
+     "ci95": [
+      0.22931168859114903,
+      0.23769499836234104
+     ],
+     "num": 35010.0,
+     "den": 150036.0
+    },
+    "segments": 150036,
+    "valid_edge_steps_per_min": {
+     "estimate": 892.8196680997797,
+     "ci95": [
+      855.6675351749562,
+      929.6087231756221
+     ],
+     "num": 714409.0,
+     "den": 800.1716645876568
+    },
+    "lifetime_median_s": {
+     "estimate": 0.2,
+     "ci95": [
+      0.2,
+      0.2
+     ],
+     "n_segments": 150036
+    },
+    "flicker_share_diff_vs_original": {
+     "estimate": -0.003023819584144466,
+     "ci95": [
+      -0.004204559596377387,
+      -0.0018726793212989691
+     ]
+    }
+   },
+   "early_approaching_in_last_5s": {
+    "positives_with_event": 638,
+    "share": 0.9043887147335423
+   }
+  },
+  "all": {
+   "APPROACHING": {
+    "flicker_share": {
+     "estimate": 0.06567736032481272,
+     "ci95": [
+      0.062497490193096014,
+      0.06889865324965497
+     ],
+     "num": 2297.0,
+     "den": 34974.0
+    },
+    "segments": 34974,
+    "valid_edge_steps_per_min": {
+     "estimate": 269.30096320149556,
+     "ci95": [
+      254.85001524285533,
+      284.26192934915866
+     ],
+     "num": 215487.0,
+     "den": 800.1716645876568
+    },
+    "lifetime_median_s": {
+     "estimate": 0.4,
+     "ci95": [
+      0.4,
+      0.4
+     ],
+     "n_segments": 34974
+    },
+    "flicker_share_diff_vs_original": {
+     "estimate": -0.1257767093882982,
+     "ci95": [
+      -0.13041822745644022,
+      -0.1209695544753822
+     ]
+    }
+   },
+   "MOVING_AWAY": {
+    "flicker_share": {
+     "estimate": 0.12072034026122892,
+     "ci95": [
+      0.11535708896028857,
+      0.1265397636509514
+     ],
+     "num": 4002.0,
+     "den": 33151.0
+    },
+    "segments": 33151,
+    "valid_edge_steps_per_min": {
+     "estimate": 310.1496978500084,
+     "ci95": [
+      294.76013040792105,
+      326.68484413462795
+     ],
+     "num": 248173.0,
+     "den": 800.1716645876568
+    },
+    "lifetime_median_s": {
+     "estimate": 0.4,
+     "ci95": [
+      0.4,
+      0.4
+     ],
+     "n_segments": 33151
+    },
+    "flicker_share_diff_vs_original": {
+     "estimate": -0.1578371845825371,
+     "ci95": [
+      -0.1639509262455902,
+      -0.15134083542769924
+     ]
+    }
+   },
+   "CUTTING_IN_FRONT_OF": {
+    "flicker_share": {
+     "estimate": 0.0854295206454675,
+     "ci95": [
+      0.07598121548448629,
+      0.09487586136241878
+     ],
+     "num": 540.0,
+     "den": 6321.0
+    },
+    "segments": 6321,
+    "valid_edge_steps_per_min": {
+     "estimate": 44.06429465128537,
+     "ci95": [
+      40.87653272491653,
+      47.355411503706705
+     ],
+     "num": 35259.0,
+     "den": 800.1716645876568
+    },
+    "lifetime_median_s": {
+     "estimate": 0.4,
+     "ci95": [
+      0.4,
+      0.4
+     ],
+     "n_segments": 6321
+    },
+    "flicker_share_diff_vs_original": {
+     "estimate": -0.07530252630102147,
+     "ci95": [
+      -0.08804292461951105,
+      -0.06290358846164354
+     ]
+    }
+   },
+   "CROSSING_PATH": {
+    "flicker_share": {
+     "estimate": 0.0741687979539642,
+     "ci95": [
+      0.04199200230861195,
+      0.10673169579372799
+     ],
+     "num": 29.0,
+     "den": 391.0
+    },
+    "segments": 391,
+    "valid_edge_steps_per_min": {
+     "estimate": 3.9291568786307387,
+     "ci95": [
+      2.86429279361752,
+      5.079607140775958
+     ],
+     "num": 3144.0,
+     "den": 800.1716645876568
+    },
+    "lifetime_median_s": {
+     "estimate": 0.4,
+     "ci95": [
+      0.4,
+      0.5
+     ],
+     "n_segments": 391
+    },
+    "flicker_share_diff_vs_original": {
+     "estimate": -0.2709193632551038,
+     "ci95": [
+      -0.31981288342008124,
+      -0.2108849657896345
+     ]
+    }
+   },
+   "POTENTIAL_CONFLICT": {
+    "flicker_share": {
+     "estimate": 0.09851162790697675,
+     "ci95": [
+      0.08589377009570029,
+      0.11146381802888662
+     ],
+     "num": 1059.0,
+     "den": 10750.0
+    },
+    "segments": 10750,
+    "valid_edge_steps_per_min": {
+     "estimate": 76.92349370021604,
+     "ci95": [
+      67.47731337983116,
+      87.21484228180357
+     ],
+     "num": 61552.0,
+     "den": 800.1716645876568
+    },
+    "lifetime_median_s": {
+     "estimate": 0.3,
+     "ci95": [
+      0.3,
+      0.3
+     ],
+     "n_segments": 10750
+    },
+    "flicker_share_diff_vs_original": {
+     "estimate": -0.0838295426783159,
+     "ci95": [
+      -0.0948853388859578,
+      -0.07301984390453091
+     ]
+    }
+   },
+   "INTERACTING_WITH": {
+    "flicker_share": {
+     "estimate": 0.06810886252616888,
+     "ci95": [
+      0.06132574625120341,
+      0.07468753149315904
+     ],
+     "num": 1952.0,
+     "den": 28660.0
+    },
+    "segments": 28660,
+    "valid_edge_steps_per_min": {
+     "estimate": 156.19773297571976,
+     "ci95": [
+      144.2205037102154,
+      168.4700537008912
+     ],
+     "num": 124985.0,
+     "den": 800.1716645876568
+    },
+    "lifetime_median_s": {
+     "estimate": 0.3,
+     "ci95": [
+      0.3,
+      0.3
+     ],
+     "n_segments": 28660
+    },
+    "flicker_share_diff_vs_original": {
+     "estimate": -0.10826539371052527,
+     "ci95": [
+      -0.11674206949930689,
+      -0.09970582213366563
+     ]
+    }
+   },
+   "SAME_DIRECTION": {
+    "flicker_share": {
+     "estimate": 0.16251511487303508,
+     "ci95": [
+      0.15344089183087595,
+      0.17110686027677832
+     ],
+     "num": 1344.0,
+     "den": 8270.0
+    },
+    "segments": 8270,
+    "valid_edge_steps_per_min": {
+     "estimate": 30.414723586271084,
+     "ci95": [
+      28.491783430509724,
+      32.34779235633676
+     ],
+     "num": 24337.0,
+     "den": 800.1716645876568
+    },
+    "lifetime_median_s": {
+     "estimate": 0.2,
+     "ci95": [
+      0.2,
+      0.2
+     ],
+     "n_segments": 8270
+    },
+    "flicker_share_diff_vs_original": {
+     "estimate": -0.06411300023091646,
+     "ci95": [
+      -0.07632503595331133,
+      -0.05204052147787552
+     ]
+    }
+   },
+   "FOLLOWING": {
+    "flicker_share": {
+     "estimate": 0.11596087171867261,
+     "ci95": [
+      0.10990482929771525,
+      0.12250637028683665
+     ],
+     "num": 1873.0,
+     "den": 16152.0
+    },
+    "segments": 16152,
+    "valid_edge_steps_per_min": {
+     "estimate": 306.54672097943194,
+     "ci95": [
+      296.4789476225344,
+      316.5078427710808
+     ],
+     "num": 245290.0,
+     "den": 800.1716645876568
+    },
+    "lifetime_median_s": {
+     "estimate": 0.6,
+     "ci95": [
+      0.6,
+      0.6
+     ],
+     "n_segments": 16152
+    },
+    "flicker_share_diff_vs_original": {
+     "estimate": -0.22597405160553782,
+     "ci95": [
+      -0.23535145702424215,
+      -0.21601953216231856
+     ]
+    }
+   },
+   "KINEMATIC_ALL": {
+    "flicker_share": {
+     "estimate": 0.09444071854560139,
+     "ci95": [
+      0.09137440398290587,
+      0.09760213798797854
+     ],
+     "num": 13096.0,
+     "den": 138669.0
+    },
+    "segments": 138669,
+    "valid_edge_steps_per_min": {
+     "estimate": 1197.5267838230588,
+     "ci95": [
+      1152.234318185945,
+      1242.5526318591046
+     ],
+     "num": 958227.0,
+     "den": 800.1716645876568
+    },
+    "lifetime_median_s": {
+     "estimate": 0.4,
+     "ci95": [
+      0.4,
+      0.4
+     ],
+     "n_segments": 138669
+    },
+    "flicker_share_diff_vs_original": {
+     "estimate": -0.14192709847915735,
+     "ci95": [
+      -0.14554427661811306,
+      -0.13819642263640597
+     ]
+    }
+   },
+   "early_approaching_in_last_5s": {
+    "positives_with_event": 638,
+    "share": 0.9028213166144201
+   }
+  },
+  "no_ego_comp": {
+   "APPROACHING": {
+    "flicker_share": {
+     "estimate": 0.23346147990255786,
+     "ci95": [
+      0.22834634220700686,
+      0.23876754382782245
+     ],
+     "num": 12267.0,
+     "den": 52544.0
+    },
+    "segments": 52544,
+    "valid_edge_steps_per_min": {
+     "estimate": 345.3196510556147,
+     "ci95": [
+      326.08355882335235,
+      365.80065176442173
+     ],
+     "num": 276315.0,
+     "den": 800.1716645876568
+    },
+    "lifetime_median_s": {
+     "estimate": 0.2,
+     "ci95": [
+      0.2,
+      0.3
+     ],
+     "n_segments": 52544
+    },
+    "flicker_share_diff_vs_original": {
+     "estimate": 0.042007410189446925,
+     "ci95": [
+      0.03703369092875896,
+      0.04713058589976289
+     ]
+    }
+   },
+   "MOVING_AWAY": {
+    "flicker_share": {
+     "estimate": 0.19893247479454376,
+     "ci95": [
+      0.1913978639277401,
+      0.20675124902416936
+     ],
+     "num": 4696.0,
+     "den": 23606.0
+    },
+    "segments": 23606,
+    "valid_edge_steps_per_min": {
+     "estimate": 100.99582824098745,
+     "ci95": [
+      93.88028160340576,
+      108.20404337106154
+     ],
+     "num": 80814.0,
+     "den": 800.1716645876568
+    },
+    "lifetime_median_s": {
+     "estimate": 0.2,
+     "ci95": [
+      0.2,
+      0.2
+     ],
+     "n_segments": 23606
+    },
+    "flicker_share_diff_vs_original": {
+     "estimate": -0.07962505004922224,
+     "ci95": [
+      -0.08737319014223383,
+      -0.07227578217212517
+     ]
+    }
+   },
+   "CUTTING_IN_FRONT_OF": {
+    "flicker_share": {
+     "estimate": 0.09830985915492958,
+     "ci95": [
+      0.08710503842869342,
+      0.10962564338187403
+     ],
+     "num": 349.0,
+     "den": 3550.0
+    },
+    "segments": 3550,
+    "valid_edge_steps_per_min": {
+     "estimate": 19.720768303051226,
+     "ci95": [
+      17.91546730217665,
+      21.572463598949927
+     ],
+     "num": 15780.0,
+     "den": 800.1716645876568
+    },
+    "lifetime_median_s": {
+     "estimate": 0.4,
+     "ci95": [
+      0.3,
+      0.4
+     ],
+     "n_segments": 3550
+    },
+    "flicker_share_diff_vs_original": {
+     "estimate": -0.06242218779155938,
+     "ci95": [
+      -0.07649235252903742,
+      -0.0496077870704396
+     ]
+    }
+   },
+   "CROSSING_PATH": {
+    "flicker_share": {
+     "estimate": 0.2960199004975124,
+     "ci95": [
+      0.24259382486026085,
+      0.33918256004905556
+     ],
+     "num": 119.0,
+     "den": 402.0
+    },
+    "segments": 402,
+    "valid_edge_steps_per_min": {
+     "estimate": 2.796899839177988,
+     "ci95": [
+      2.0090808065856947,
+      3.6975997016257405
+     ],
+     "num": 2238.0,
+     "den": 800.1716645876568
+    },
+    "lifetime_median_s": {
+     "estimate": 0.2,
+     "ci95": [
+      0.2,
+      0.3
+     ],
+     "n_segments": 402
+    },
+    "flicker_share_diff_vs_original": {
+     "estimate": -0.04906826071155557,
+     "ci95": [
+      -0.09266711602719865,
+      -0.014096527109956843
+     ]
+    }
+   },
+   "POTENTIAL_CONFLICT": {
+    "flicker_share": {
+     "estimate": 0.2074305014289426,
+     "ci95": [
+      0.19786071242190587,
+      0.21738156256184069
+     ],
+     "num": 3992.0,
+     "den": 19245.0
+    },
+    "segments": 19245,
+    "valid_edge_steps_per_min": {
+     "estimate": 103.61901535556949,
+     "ci95": [
+      94.57861650143998,
+      113.2738927631082
+     ],
+     "num": 82913.0,
+     "den": 800.1716645876568
+    },
+    "lifetime_median_s": {
+     "estimate": 0.2,
+     "ci95": [
+      0.2,
+      0.2
+     ],
+     "n_segments": 19245
+    },
+    "flicker_share_diff_vs_original": {
+     "estimate": 0.02508933084364995,
+     "ci95": [
+      0.015957405818510583,
+      0.03445760182123406
+     ]
+    }
+   },
+   "INTERACTING_WITH": {
+    "flicker_share": {
+     "estimate": 0.1410652438453618,
+     "ci95": [
+      0.13152699888722313,
+      0.15145196706271263
+     ],
+     "num": 1507.0,
+     "den": 10683.0
+    },
+    "segments": 10683,
+    "valid_edge_steps_per_min": {
+     "estimate": 45.13031590366197,
+     "ci95": [
+      39.9618534387213,
+      50.524088585934784
+     ],
+     "num": 36112.0,
+     "den": 800.1716645876568
+    },
+    "lifetime_median_s": {
+     "estimate": 0.2,
+     "ci95": [
+      0.2,
+      0.2
+     ],
+     "n_segments": 10683
+    },
+    "flicker_share_diff_vs_original": {
+     "estimate": -0.035309012391332356,
+     "ci95": [
+      -0.04544594040539745,
+      -0.026006028935177436
+     ]
+    }
+   },
+   "SAME_DIRECTION": {
+    "flicker_share": {
+     "estimate": 0.2888476984862527,
+     "ci95": [
+      0.27564279343383713,
+      0.30158866044151567
+     ],
+     "num": 2805.0,
+     "den": 9711.0
+    },
+    "segments": 9711,
+    "valid_edge_steps_per_min": {
+     "estimate": 32.932933226996575,
+     "ci95": [
+      30.241358640109137,
+      35.76433248491794
+     ],
+     "num": 26352.0,
+     "den": 800.1716645876568
+    },
+    "lifetime_median_s": {
+     "estimate": 0.2,
+     "ci95": [
+      0.1,
+      0.2
+     ],
+     "n_segments": 9711
+    },
+    "flicker_share_diff_vs_original": {
+     "estimate": 0.06221958338230116,
+     "ci95": [
+      0.047870056986600254,
+      0.07693957143862393
+     ]
+    }
+   },
+   "FOLLOWING": {
+    "flicker_share": {
+     "estimate": 0.3607770141275296,
+     "ci95": [
+      0.35087158516615924,
+      0.3700798739828601
+     ],
+     "num": 7559.0,
+     "den": 20952.0
+    },
+    "segments": 20952,
+    "valid_edge_steps_per_min": {
+     "estimate": 249.22402132643103,
+     "ci95": [
+      239.56858188364205,
+      258.60583664625943
+     ],
+     "num": 199422.0,
+     "den": 800.1716645876568
+    },
+    "lifetime_median_s": {
+     "estimate": 0.3,
+     "ci95": [
+      0.3,
+      0.3
+     ],
+     "n_segments": 20952
+    },
+    "flicker_share_diff_vs_original": {
+     "estimate": 0.018842090803319167,
+     "ci95": [
+      0.01514511870900889,
+      0.022748580330788783
+     ]
+    }
+   },
+   "KINEMATIC_ALL": {
+    "flicker_share": {
+     "estimate": 0.23664290334273916,
+     "ci95": [
+      0.23269982780127477,
+      0.2406437667084502
+     ],
+     "num": 33294.0,
+     "den": 140693.0
+    },
+    "segments": 140693,
+    "valid_edge_steps_per_min": {
+     "estimate": 899.7394332514904,
+     "ci95": [
+      860.8645936942031,
+      938.1467382288356
+     ],
+     "num": 719946.0,
+     "den": 800.1716645876568
+    },
+    "lifetime_median_s": {
+     "estimate": 0.2,
+     "ci95": [
+      0.2,
+      0.2
+     ],
+     "n_segments": 140693
+    },
+    "flicker_share_diff_vs_original": {
+     "estimate": 0.0002750863179804275,
+     "ci95": [
+      -0.00286776754846275,
+      0.003375730132706798
+     ]
+    }
+   },
+   "early_approaching_in_last_5s": {
+    "positives_with_event": 638,
+    "share": 0.9231974921630094
+   }
+  }
+ },
+ "flicker_attribution": {
+  "APPROACHING": {
+   "segment_ends": 42804,
+   "flicker_events": 8195,
+   "segment_end_cause_share": {
+    "kinematic:noise": 0.2390664423885618,
+    "kinematic:no_reference": 0.22208204840669096,
+    "kinematic:real_or_borderline": 0.1655452761424166,
+    "track_absent:same_id_gap": 0.10657882440893375,
+    "region_exit": 0.09833193159517802,
+    "track_absent:track_ended": 0.0936594710774694,
+    "no_velocity": 0.041584898607606766,
+    "conf_gate": 0.01911036351742828,
+    "track_absent:fragment_new_id": 0.010232688533781889,
+    "area_gate": 0.0038080553219325295
+   },
+   "flicker_cause_share": {
+    "kinematic:noise": 0.4600366076876144,
+    "kinematic:no_reference": 0.18389261744966443,
+    "track_absent:same_id_gap": 0.12641854789505796,
+    "no_velocity": 0.124954240390482,
+    "kinematic:real_or_borderline": 0.06394142769981696,
+    "conf_gate": 0.036241610738255034,
+    "region_exit": 0.0029286150091519217,
+    "area_gate": 0.0015863331299572911
+   },
+   "flicker_cause_counts": {
+    "kinematic:noise": 3770,
+    "kinematic:no_reference": 1507,
+    "track_absent:same_id_gap": 1036,
+    "no_velocity": 1024,
+    "kinematic:real_or_borderline": 524,
+    "conf_gate": 297,
+    "region_exit": 24,
+    "area_gate": 13
+   },
+   "subgroups": {
+    "short_track=True": {
+     "segment_ends": 8328,
+     "flicker": 1764,
+     "flicker_share": 0.21181556195965417
+    },
+    "short_track=False": {
+     "segment_ends": 34476,
+     "flicker": 6431,
+     "flicker_share": 0.1865355609699501
+    },
+    "lost_track=True": {
+     "segment_ends": 8206,
+     "flicker": 2075,
+     "flicker_share": 0.2528637582256885
+    },
+    "lost_track=False": {
+     "segment_ends": 34598,
+     "flicker": 6120,
+     "flicker_share": 0.1768888375050581
+    },
+    "ego_turning=True": {
+     "segment_ends": 4096,
+     "flicker": 829,
+     "flicker_share": 0.202392578125
+    },
+    "ego_turning=False": {
+     "segment_ends": 38708,
+     "flicker": 7366,
+     "flicker_share": 0.1902965795184458
+    },
+    "lateral_motion=True": {
+     "segment_ends": 3494,
+     "flicker": 1498,
+     "flicker_share": 0.42873497424155693
+    },
+    "lateral_motion=False": {
+     "segment_ends": 39310,
+     "flicker": 6697,
+     "flicker_share": 0.1703637751208344
+    }
+   },
+   "flicker_share_caused_by": {
+    "track_absent_or_no_velocity (tracker gaps / fragments)": {
+     "estimate": 0.25137278828553994,
+     "ci95": [
+      0.23750297183613753,
+      0.2644268424760629
+     ],
+     "num": 2060.0,
+     "den": 8195.0
+    },
+    "gate_toggle (conf / area / region / lead)": {
+     "estimate": 0.04075655887736425,
+     "ci95": [
+      0.03610171584245367,
+      0.04585584847975678
+     ],
+     "num": 334.0,
+     "den": 8195.0
+    },
+    "kinematic_condition": {
+     "estimate": 0.7078706528370958,
+     "ci95": [
+      0.6930087883280188,
+      0.7230604120191043
+     ],
+     "num": 5801.0,
+     "den": 8195.0
+    },
+    "kinematic_noise (reference still satisfies the condition)": {
+     "estimate": 0.4600366076876144,
+     "ci95": [
+      0.44391197405698923,
+      0.4765628696443553
+     ],
+     "num": 3770.0,
+     "den": 8195.0
+    }
+   }
+  },
+  "MOVING_AWAY": {
+   "segment_ends": 39044,
+   "flicker_events": 10876,
+   "segment_end_cause_share": {
+    "kinematic:real_or_borderline": 0.42884950312467984,
+    "kinematic:no_reference": 0.12557627292285625,
+    "track_absent:same_id_gap": 0.11633029402725131,
+    "track_absent:track_ended": 0.07719495953283476,
+    "kinematic:noise": 0.06490113717856777,
+    "no_velocity": 0.05806269849400676,
+    "conf_gate": 0.05232558139534884,
+    "area_gate": 0.033423829525663355,
+    "region_exit": 0.02750742751767237,
+    "track_absent:fragment_new_id": 0.015828296281118738
+   },
+   "flicker_cause_share": {
+    "kinematic:real_or_borderline": 0.3963773446119897,
+    "track_absent:same_id_gap": 0.1369069510849577,
+    "kinematic:noise": 0.1257815373299007,
+    "no_velocity": 0.1226553880102979,
+    "kinematic:no_reference": 0.11520779698418536,
+    "conf_gate": 0.08744023538065465,
+    "area_gate": 0.014619345347554248,
+    "region_exit": 0.001011401250459728
+   },
+   "flicker_cause_counts": {
+    "kinematic:real_or_borderline": 4311,
+    "track_absent:same_id_gap": 1489,
+    "kinematic:noise": 1368,
+    "no_velocity": 1334,
+    "kinematic:no_reference": 1253,
+    "conf_gate": 951,
+    "area_gate": 159,
+    "region_exit": 11
+   },
+   "subgroups": {
+    "short_track=True": {
+     "segment_ends": 4537,
+     "flicker": 947,
+     "flicker_share": 0.20872823451620012
+    },
+    "short_track=False": {
+     "segment_ends": 34507,
+     "flicker": 9929,
+     "flicker_share": 0.2877387196800649
+    },
+    "lost_track=True": {
+     "segment_ends": 8730,
+     "flicker": 2797,
+     "flicker_share": 0.32038946162657506
+    },
+    "lost_track=False": {
+     "segment_ends": 30314,
+     "flicker": 8079,
+     "flicker_share": 0.266510523190605
+    },
+    "ego_turning=True": {
+     "segment_ends": 3453,
+     "flicker": 910,
+     "flicker_share": 0.26353895163625835
+    },
+    "ego_turning=False": {
+     "segment_ends": 35591,
+     "flicker": 9966,
+     "flicker_share": 0.2800146104352224
+    },
+    "lateral_motion=True": {
+     "segment_ends": 1500,
+     "flicker": 440,
+     "flicker_share": 0.29333333333333333
+    },
+    "lateral_motion=False": {
+     "segment_ends": 37544,
+     "flicker": 10436,
+     "flicker_share": 0.2779671851694012
+    }
+   },
+   "flicker_share_caused_by": {
+    "track_absent_or_no_velocity (tracker gaps / fragments)": {
+     "estimate": 0.2595623390952556,
+     "ci95": [
+      0.2463390247976745,
+      0.27315377202786073
+     ],
+     "num": 2823.0,
+     "den": 10876.0
+    },
+    "gate_toggle (conf / area / region / lead)": {
+     "estimate": 0.10307098197866862,
+     "ci95": [
+      0.09545765685630246,
+      0.11105915729570483
+     ],
+     "num": 1121.0,
+     "den": 10876.0
+    },
+    "kinematic_condition": {
+     "estimate": 0.6373666789260758,
+     "ci95": [
+      0.6211523288324411,
+      0.653419532882687
+     ],
+     "num": 6932.0,
+     "den": 10876.0
+    },
+    "kinematic_noise (reference still satisfies the condition)": {
+     "estimate": 0.1257815373299007,
+     "ci95": [
+      0.11535288296936498,
+      0.13614595541712765
+     ],
+     "num": 1368.0,
+     "den": 10876.0
+    }
+   }
+  },
+  "CUTTING_IN_FRONT_OF": {
+   "segment_ends": 5027,
+   "flicker_events": 808,
+   "segment_end_cause_share": {
+    "kinematic": 0.6612293614481798,
+    "track_absent:same_id_gap": 0.11080167097672568,
+    "track_absent:track_ended": 0.10642530336184604,
+    "no_velocity": 0.06703799482792919,
+    "conf_gate": 0.01909687686492938,
+    "region_exit": 0.015118360851402427,
+    "track_absent:fragment_new_id": 0.013526954445991645,
+    "area_gate": 0.006763477222995823
+   },
+   "flicker_cause_share": {
+    "kinematic": 0.4814356435643564,
+    "track_absent:same_id_gap": 0.2599009900990099,
+    "no_velocity": 0.19801980198019803,
+    "conf_gate": 0.055693069306930694,
+    "region_exit": 0.0037128712871287127,
+    "area_gate": 0.0012376237623762376
+   },
+   "flicker_cause_counts": {
+    "kinematic": 389,
+    "track_absent:same_id_gap": 210,
+    "no_velocity": 160,
+    "conf_gate": 45,
+    "region_exit": 3,
+    "area_gate": 1
+   },
+   "subgroups": {
+    "short_track=True": {
+     "segment_ends": 1168,
+     "flicker": 172,
+     "flicker_share": 0.14726027397260275
+    },
+    "short_track=False": {
+     "segment_ends": 3859,
+     "flicker": 636,
+     "flicker_share": 0.16480953614926147
+    },
+    "lost_track=True": {
+     "segment_ends": 1137,
+     "flicker": 285,
+     "flicker_share": 0.25065963060686014
+    },
+    "lost_track=False": {
+     "segment_ends": 3890,
+     "flicker": 523,
+     "flicker_share": 0.13444730077120823
+    },
+    "ego_turning=True": {
+     "segment_ends": 485,
+     "flicker": 78,
+     "flicker_share": 0.16082474226804125
+    },
+    "ego_turning=False": {
+     "segment_ends": 4542,
+     "flicker": 730,
+     "flicker_share": 0.16072214883311317
+    },
+    "lateral_motion=True": {
+     "segment_ends": 1012,
+     "flicker": 97,
+     "flicker_share": 0.0958498023715415
+    },
+    "lateral_motion=False": {
+     "segment_ends": 4015,
+     "flicker": 711,
+     "flicker_share": 0.17708592777085927
+    }
+   }
+  },
+  "CROSSING_PATH": {
+   "segment_ends": 397,
+   "flicker_events": 137,
+   "segment_end_cause_share": {
+    "kinematic": 0.5692695214105793,
+    "track_absent:same_id_gap": 0.2141057934508816,
+    "no_velocity": 0.08816120906801007,
+    "conf_gate": 0.05793450881612091,
+    "track_absent:track_ended": 0.05289672544080604,
+    "track_absent:fragment_new_id": 0.012594458438287154,
+    "region_exit": 0.005037783375314861
+   },
+   "flicker_cause_share": {
+    "kinematic": 0.4744525547445255,
+    "track_absent:same_id_gap": 0.24087591240875914,
+    "no_velocity": 0.16058394160583941,
+    "conf_gate": 0.12408759124087591
+   },
+   "flicker_cause_counts": {
+    "kinematic": 65,
+    "track_absent:same_id_gap": 33,
+    "no_velocity": 22,
+    "conf_gate": 17
+   },
+   "subgroups": {
+    "short_track=True": {
+     "segment_ends": 64,
+     "flicker": 25,
+     "flicker_share": 0.390625
+    },
+    "short_track=False": {
+     "segment_ends": 333,
+     "flicker": 112,
+     "flicker_share": 0.33633633633633636
+    },
+    "lost_track=True": {
+     "segment_ends": 125,
+     "flicker": 42,
+     "flicker_share": 0.336
+    },
+    "lost_track=False": {
+     "segment_ends": 272,
+     "flicker": 95,
+     "flicker_share": 0.3492647058823529
+    },
+    "ego_turning=True": {
+     "segment_ends": 28,
+     "flicker": 5,
+     "flicker_share": 0.17857142857142858
+    },
+    "ego_turning=False": {
+     "segment_ends": 369,
+     "flicker": 132,
+     "flicker_share": 0.35772357723577236
+    },
+    "lateral_motion=True": {
+     "segment_ends": 167,
+     "flicker": 83,
+     "flicker_share": 0.49700598802395207
+    },
+    "lateral_motion=False": {
+     "segment_ends": 230,
+     "flicker": 54,
+     "flicker_share": 0.23478260869565218
+    }
+   }
+  },
+  "POTENTIAL_CONFLICT": {
+   "segment_ends": 11994,
+   "flicker_events": 2187,
+   "segment_end_cause_share": {
+    "kinematic": 0.7355344338836085,
+    "track_absent:same_id_gap": 0.10396865099216275,
+    "conf_gate": 0.053526763381690844,
+    "no_velocity": 0.04327163581790895,
+    "track_absent:track_ended": 0.04218776054694014,
+    "area_gate": 0.011005502751375688,
+    "track_absent:fragment_new_id": 0.01008837752209438,
+    "region_exit": 0.00041687510421877606
+   },
+   "flicker_cause_share": {
+    "kinematic": 0.5848193872885231,
+    "track_absent:same_id_gap": 0.13580246913580246,
+    "conf_gate": 0.13580246913580246,
+    "no_velocity": 0.12665752171925013,
+    "area_gate": 0.01646090534979424,
+    "region_exit": 0.0004572473708276177
+   },
+   "flicker_cause_counts": {
+    "kinematic": 1279,
+    "track_absent:same_id_gap": 297,
+    "conf_gate": 297,
+    "no_velocity": 277,
+    "area_gate": 36,
+    "region_exit": 1
+   },
+   "subgroups": {
+    "short_track=True": {
+     "segment_ends": 2348,
+     "flicker": 344,
+     "flicker_share": 0.1465076660988075
+    },
+    "short_track=False": {
+     "segment_ends": 9646,
+     "flicker": 1843,
+     "flicker_share": 0.19106365332780428
+    },
+    "lost_track=True": {
+     "segment_ends": 2481,
+     "flicker": 608,
+     "flicker_share": 0.24506247480854493
+    },
+    "lost_track=False": {
+     "segment_ends": 9513,
+     "flicker": 1579,
+     "flicker_share": 0.16598339114895405
+    },
+    "ego_turning=True": {
+     "segment_ends": 1014,
+     "flicker": 161,
+     "flicker_share": 0.15877712031558186
+    },
+    "ego_turning=False": {
+     "segment_ends": 10980,
+     "flicker": 2026,
+     "flicker_share": 0.18451730418943535
+    },
+    "lateral_motion=True": {
+     "segment_ends": 2188,
+     "flicker": 376,
+     "flicker_share": 0.17184643510054845
+    },
+    "lateral_motion=False": {
+     "segment_ends": 9806,
+     "flicker": 1811,
+     "flicker_share": 0.1846828472363859
+    }
+   },
+   "flicker_share_caused_by": {
+    "track_absent_or_no_velocity (tracker gaps / fragments)": {
+     "estimate": 0.26245999085505256,
+     "ci95": [
+      0.2326721456133529,
+      0.2919402137321291
+     ],
+     "num": 574.0,
+     "den": 2187.0
+    },
+    "gate_toggle (conf / area / region / lead)": {
+     "estimate": 0.15272062185642432,
+     "ci95": [
+      0.12872023699200552,
+      0.1783217278546781
+     ],
+     "num": 334.0,
+     "den": 2187.0
+    },
+    "kinematic_condition": {
+     "estimate": 0.5848193872885231,
+     "ci95": [
+      0.5457481901371967,
+      0.6239146820612504
+     ],
+     "num": 1279.0,
+     "den": 2187.0
+    },
+    "kinematic_noise (reference still satisfies the condition)": {
+     "estimate": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "num": 0.0,
+     "den": 2187.0
+    }
+   }
+  },
+  "INTERACTING_WITH": {
+   "segment_ends": 18319,
+   "flicker_events": 3231,
+   "segment_end_cause_share": {
+    "kinematic": 0.3419946503630111,
+    "track_absent:same_id_gap": 0.2034499699765271,
+    "track_absent:track_ended": 0.19684480593918882,
+    "area_gate": 0.09476499808941537,
+    "no_velocity": 0.0684535182051422,
+    "conf_gate": 0.06779846061466237,
+    "track_absent:fragment_new_id": 0.02669359681205306
+   },
+   "flicker_cause_share": {
+    "kinematic": 0.3231197771587744,
+    "track_absent:same_id_gap": 0.23924481584648716,
+    "no_velocity": 0.18724852986691426,
+    "conf_gate": 0.14639430516867843,
+    "area_gate": 0.10399257195914577
+   },
+   "flicker_cause_counts": {
+    "kinematic": 1044,
+    "track_absent:same_id_gap": 773,
+    "no_velocity": 605,
+    "conf_gate": 473,
+    "area_gate": 336
+   },
+   "subgroups": {
+    "short_track=True": {
+     "segment_ends": 2577,
+     "flicker": 440,
+     "flicker_share": 0.17074117190531626
+    },
+    "short_track=False": {
+     "segment_ends": 15742,
+     "flicker": 2791,
+     "flicker_share": 0.17729640452293227
+    },
+    "lost_track=True": {
+     "segment_ends": 3098,
+     "flicker": 693,
+     "flicker_share": 0.223692704970949
+    },
+    "lost_track=False": {
+     "segment_ends": 15221,
+     "flicker": 2538,
+     "flicker_share": 0.1667433151566914
+    },
+    "ego_turning=True": {
+     "segment_ends": 1322,
+     "flicker": 197,
+     "flicker_share": 0.14901664145234494
+    },
+    "ego_turning=False": {
+     "segment_ends": 16997,
+     "flicker": 3034,
+     "flicker_share": 0.17850208860387126
+    },
+    "lateral_motion=True": {
+     "segment_ends": 2999,
+     "flicker": 681,
+     "flicker_share": 0.2270756918972991
+    },
+    "lateral_motion=False": {
+     "segment_ends": 15320,
+     "flicker": 2550,
+     "flicker_share": 0.1664490861618799
+    }
+   }
+  },
+  "SAME_DIRECTION": {
+   "segment_ends": 7263,
+   "flicker_events": 1646,
+   "segment_end_cause_share": {
+    "kinematic": 0.849098168800771,
+    "lead_change": 0.07999449263389784,
+    "track_absent:same_id_gap": 0.02781219881591629,
+    "conf_gate": 0.019688833815227867,
+    "no_velocity": 0.015558309238606636,
+    "track_absent:track_ended": 0.003855156271513149,
+    "track_absent:fragment_new_id": 0.0024783147459727386,
+    "area_gate": 0.0015145256780944513
+   },
+   "flicker_cause_share": {
+    "kinematic": 0.8863912515188336,
+    "lead_change": 0.038882138517618466,
+    "no_velocity": 0.027339003645200487,
+    "conf_gate": 0.02551640340218712,
+    "track_absent:same_id_gap": 0.019441069258809233,
+    "area_gate": 0.002430133657351154
+   },
+   "flicker_cause_counts": {
+    "kinematic": 1459,
+    "lead_change": 64,
+    "no_velocity": 45,
+    "conf_gate": 42,
+    "track_absent:same_id_gap": 32,
+    "area_gate": 4
+   },
+   "subgroups": {
+    "short_track=True": {
+     "segment_ends": 383,
+     "flicker": 53,
+     "flicker_share": 0.13838120104438642
+    },
+    "short_track=False": {
+     "segment_ends": 6880,
+     "flicker": 1593,
+     "flicker_share": 0.2315406976744186
+    },
+    "lost_track=True": {
+     "segment_ends": 780,
+     "flicker": 158,
+     "flicker_share": 0.20256410256410257
+    },
+    "lost_track=False": {
+     "segment_ends": 6483,
+     "flicker": 1488,
+     "flicker_share": 0.22952336881073576
+    },
+    "ego_turning=True": {
+     "segment_ends": 854,
+     "flicker": 209,
+     "flicker_share": 0.24473067915690866
+    },
+    "ego_turning=False": {
+     "segment_ends": 6409,
+     "flicker": 1437,
+     "flicker_share": 0.22421594632547978
+    },
+    "lateral_motion=True": {
+     "segment_ends": 623,
+     "flicker": 94,
+     "flicker_share": 0.1508828250401284
+    },
+    "lateral_motion=False": {
+     "segment_ends": 6640,
+     "flicker": 1552,
+     "flicker_share": 0.23373493975903614
+    }
+   }
+  },
+  "FOLLOWING": {
+   "segment_ends": 23019,
+   "flicker_events": 7871,
+   "segment_end_cause_share": {
+    "lead_change": 0.45662278986923843,
+    "track_absent:same_id_gap": 0.16699248446935142,
+    "kinematic": 0.1125591902341544,
+    "conf_gate": 0.09852730353186498,
+    "no_velocity": 0.09822320691602589,
+    "track_absent:track_ended": 0.033971936226595424,
+    "area_gate": 0.018028585081888874,
+    "track_absent:fragment_new_id": 0.015074503670880576
+   },
+   "flicker_cause_share": {
+    "lead_change": 0.3182568923897853,
+    "no_velocity": 0.22716300343031381,
+    "track_absent:same_id_gap": 0.19616313047897344,
+    "conf_gate": 0.1670689874221827,
+    "kinematic": 0.07737263371871426,
+    "area_gate": 0.013975352560030492
+   },
+   "flicker_cause_counts": {
+    "lead_change": 2505,
+    "no_velocity": 1788,
+    "track_absent:same_id_gap": 1544,
+    "conf_gate": 1315,
+    "kinematic": 609,
+    "area_gate": 110
+   },
+   "subgroups": {
+    "short_track=True": {
+     "segment_ends": 2936,
+     "flicker": 749,
+     "flicker_share": 0.2551089918256131
+    },
+    "short_track=False": {
+     "segment_ends": 20083,
+     "flicker": 7122,
+     "flicker_share": 0.35462829258576906
+    },
+    "lost_track=True": {
+     "segment_ends": 6725,
+     "flicker": 3162,
+     "flicker_share": 0.47018587360594793
+    },
+    "lost_track=False": {
+     "segment_ends": 16294,
+     "flicker": 4709,
+     "flicker_share": 0.2890020866576654
+    },
+    "ego_turning=True": {
+     "segment_ends": 2288,
+     "flicker": 616,
+     "flicker_share": 0.2692307692307692
+    },
+    "ego_turning=False": {
+     "segment_ends": 20731,
+     "flicker": 7255,
+     "flicker_share": 0.3499589986011287
+    },
+    "lateral_motion=True": {
+     "segment_ends": 3286,
+     "flicker": 430,
+     "flicker_share": 0.13085818624467438
+    },
+    "lateral_motion=False": {
+     "segment_ends": 19733,
+     "flicker": 7441,
+     "flicker_share": 0.37708407236608726
+    }
+   }
+  },
+  "KINEMATIC_ALL": {
+   "flicker_share_caused_by": {
+    "track_absent_or_no_velocity (tracker gaps / fragments)": {
+     "estimate": 0.3052559297301937,
+     "ci95": [
+      0.2955968692474318,
+      0.31536767327633486
+     ],
+     "num": 10669.0,
+     "den": 34951.0
+    },
+    "gate_toggle (conf / area / region / lead)": {
+     "estimate": 0.1918113930931876,
+     "ci95": [
+      0.18432606035353385,
+      0.19928620100724337
+     ],
+     "num": 6704.0,
+     "den": 34951.0
+    },
+    "kinematic_condition": {
+     "estimate": 0.5029326771766187,
+     "ci95": [
+      0.49076583746202684,
+      0.5148359087490587
+     ],
+     "num": 17578.0,
+     "den": 34951.0
+    },
+    "kinematic_noise (reference still satisfies the condition)": {
+     "estimate": 0.14700580813138395,
+     "ci95": [
+      0.13950099536547514,
+      0.15417658633214792
+     ],
+     "num": 5138.0,
+     "den": 34951.0
+    }
+   }
+  },
+  "hidden_flicker_identity_break": {
+   "APPROACHING": {
+    "segment_ends_by_fragment": 438,
+    "reappeared_on_new_id_within_1s": 45,
+    "visible_flicker_events": 8195
+   },
+   "MOVING_AWAY": {
+    "segment_ends_by_fragment": 618,
+    "reappeared_on_new_id_within_1s": 106,
+    "visible_flicker_events": 10876
+   },
+   "CUTTING_IN_FRONT_OF": {
+    "segment_ends_by_fragment": 68,
+    "reappeared_on_new_id_within_1s": 4,
+    "visible_flicker_events": 808
+   },
+   "CROSSING_PATH": {
+    "segment_ends_by_fragment": 5,
+    "reappeared_on_new_id_within_1s": 1,
+    "visible_flicker_events": 137
+   },
+   "POTENTIAL_CONFLICT": {
+    "segment_ends_by_fragment": 121,
+    "reappeared_on_new_id_within_1s": 19,
+    "visible_flicker_events": 2187
+   },
+   "INTERACTING_WITH": {
+    "segment_ends_by_fragment": 489,
+    "reappeared_on_new_id_within_1s": 44,
+    "visible_flicker_events": 3231
+   },
+   "SAME_DIRECTION": {
+    "segment_ends_by_fragment": 18,
+    "reappeared_on_new_id_within_1s": 0,
+    "visible_flicker_events": 1646
+   },
+   "FOLLOWING": {
+    "segment_ends_by_fragment": 347,
+    "reappeared_on_new_id_within_1s": 66,
+    "visible_flicker_events": 7871
+   }
+  }
+ },
+ "provenance": {
+  "code_sha256": {
+   "safedrive_v4/evaluation/tracker_audit_m3.py": "1efc402384eee218d117300588aa1d870c46b8a256ed2b9e59dcb2b494ca7c9e",
+   "safedrive_v4/scene_graph/builder.py": "f1142c220b90fca45444fc21f6a5f787eee66d6627ecd15904515e0cfdb1476b",
+   "safedrive_v4/configs/v4_default.json": "0d212830fb355f3d49fb0dc86651a045dc0349a38b77192f0b2fb109fdfd7add",
+   "safedrive_v4/evaluation/core_audit.py": "9345abaa5c34ef2b57233571a88d4362d91e26368ca5872d7ba520e135f9f909",
+   "safedrive_v4/evaluation/scene_graph_c2.py": "adba15add56280d654b7adafebb045cfe901487701af456e7194ed24bf08f9bd",
+   "src/tracking/tracker.py": "10d21111dc605c938c2dd4fea163b02b5b2bedcccc5f39123432ac808eb34013",
+   "src/features/extractor.py": "7521be895fddde4083f94710237fad0f38881236c25cfc462d240afa62d8266b",
+   "configs/default.yaml": "f25a6543d2e384e77dd097fe83796882e0c69115b299f9e9f9181c32b3b854a3",
+   "data/processed/splits_full.json": "49654f7d93aeba25bbd0c24ed06ecbf432f203f4419ad373cb86547c699e9c09"
+  },
+  "videos_digest": "1f0b5acb74699b6c19dd6c19b029d53ae9b2e72a190654f9a3e93b150e00bfe7",
+  "python": "3.12.10",
+  "numpy": "2.5.4"
+ },
+ "heldout_files_opened": 0,
+ "seconds": 710.0
+}

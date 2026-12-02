@@ -74,6 +74,11 @@ class V4Pipeline:
     def __init__(self, model: ResearchModel | None = None, cfg: dict | None = None, buffer_steps: int = 30):
         self.cfg = cfg or load_config()
         self.model = model or ResearchModel()
+        trained_cfg = (getattr(self.model, "meta", None) or {}).get("v4_config_hash")
+        if trained_cfg and trained_cfg != config_hash(self.cfg):
+            # the research bundle uses scene-graph / KG features: a different v4 config (e.g. scene_graph.kinematics) would
+            # silently change its inputs; fail closed instead (the frozen-v3 model has no such hash and is unaffected)
+            raise ValueError(f"model trained with v4 config {trained_cfg[:8]} != current {config_hash(self.cfg)[:8]}")
         self.W = float(self.model.meta.get("window_s", 1.0))
         thr = self.model.meta.get("thresholds_from_dev_oof", {})
         wc = self.cfg["warning"]

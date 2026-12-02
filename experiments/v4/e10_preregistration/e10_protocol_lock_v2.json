@@ -1,0 +1,286 @@
+{
+ "id": "E10",
+ "version": 2,
+ "status": "FROZEN_AMENDED_PENDING_CODE_LOCK",
+ "created": "2026-11-30T11:33:56",
+ "previous_lock_file": "e10_protocol_lock.json",
+ "previous_lock_sha256": "41c96f8b0bcf0c356fd05dd2968e1b8dcd27dd93d5960e22c2157ad4bc7b78a2",
+ "previous_lock_file_sha256": "ebbdd8786ab440e1219106c7a169cccf9be1af7240e4b80aaeef8e3899653d01",
+ "previous_protocol_sha256": "4b5ff78f85dd9f37eb5ee6106fc847eaffba63ec48971ad29b90e2efda4d76de",
+ "protocol": {
+  "id": "E10",
+  "title": "U-H vs Top-p_mean vs Random: frame selection at equal annotation budget (simulation R-S)",
+  "type": "confirmatory simulation with Nexar dev labels; NOT a real-world driving or annotation-cost claim",
+  "prior_exploratory_evidence": "PRE-E10 diagnostic (docs/SAFEDRIVE_V4_PRE_E10_UH_TOPP_DIAGNOSTIC.md): very high overlap between U-H and Top-p_mean; exploratory only, neither confirms nor refutes any hypothesis",
+  "arms": {
+   "random": "I1 on every round (locked FrameSampler)",
+   "top_p": "I2 path ranked by p_mean on every round with a non-degenerate model (control for direction R; NOT an E9 arm)",
+   "uh": "I2 as in E9: p_mean while < 10 accepted positives in the training set (cold start), U-H afterwards"
+  },
+  "stages": "frame_al.stage: SEED (random seed set) / FALLBACK (single-class model -> random) / COLD_START / U_H",
+  "data": {
+   "pool": "frame_al.dev_pool.pool_candidates(study, k, 'S') = locked FrameStudy.candidate_pool track S",
+   "eval": "n3_07a.evaluation.EvalSet(study, k): v3-protocol windows of fold k, horizons 0.5 / 1.0 / 1.5 s",
+   "folds": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "fold_0": "not used (E9 stage 0)",
+   "split": "video-level (v3 folds, rng 13)",
+   "held_out": "never loaded (FrameStudy HeldOutAccess)",
+   "labels": "nexar-interval-v1 via the oracle only; frame-anticipation-v1 is refused; unknown never becomes negative"
+  },
+  "model": {
+   "class": "n3_07a.model.FrameEnsemble",
+   "n_members": 5,
+   "params": "v3 LightGBM (make_model('lgbm'))",
+   "training_order": "label-reveal order",
+   "seed": "seed manifest role 'model'"
+  },
+  "sampling": {
+   "keyframes": "2 Hz, t >= 1 s, 1 s window ending at the keyframe",
+   "spacing_s": 1.0,
+   "batch_cap": 4,
+   "total_cap": 8,
+   "seed_set": 100,
+   "tie_break": "blake2b(selection seed, round, frame_id)"
+  },
+  "budgets": [
+   100,
+   200,
+   400,
+   800,
+   1600,
+   3200
+  ],
+  "budgets_fixed": true,
+  "exhaustion": "a shortfall is recorded, never relaxed; the analysis drops that budget point and all later points for ALL arms of the unit (as E9 amendment A5); counts reported",
+  "units": {
+   "definition": "(eval fold k, seed s)",
+   "n": 40,
+   "folds": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  "metrics": {
+   "primary": "AUC-mAP: trapezoid over log2(budget) of mAP (mean of AP at the three horizons, nexar_map), normalised by the log2 range",
+   "secondary": [
+    "final mAP (budget 3200)",
+    "AP per horizon 0.5 / 1.0 / 1.5 s (AUC and final)",
+    "dangerous frames selected (oracle positives revealed) per budget",
+    "video coverage (distinct videos in the labelled set) per budget",
+    "overlap Top-p vs U-H (see overlap_rule)"
+   ]
+  },
+  "comparisons": {
+   "primary_family": {
+    "P1": "uh - top_p (AUC-mAP)",
+    "P2": "uh - random (AUC-mAP)"
+   },
+   "secondary_family": {
+    "S1": "top_p - random (AUC-mAP)",
+    "S2..": "the three pairs on final mAP"
+   }
+  },
+  "statistics": {
+   "unit": "(fold, seed) paired across arms; frames and videos are never independent observations",
+   "estimand": "mean over folds of the within-fold mean paired difference (conditional on the dataset)",
+   "ci": "two-level bootstrap within fold: resample seeds, then evaluation videos (one multiplicity vector per fold, shared by all arms and seeds); folds fixed strata; 10,000 replicates; seed 20261201; percentile 95 %",
+   "p": "2 * min(P*(d <= 0), P*(d >= 0))",
+   "multiplicity": "Holm within the primary family {P1, P2}; separate Holm within the secondary family",
+   "decision": {
+    "supported": "Holm p < 0.05 and CI lower bound > 0",
+    "harm": "CI upper bound < 0",
+    "no_evidence": "otherwise (never read as equivalence)"
+   },
+   "sensitivity": [
+    "per fold (within-fold CI)",
+    "leave-one-fold-out",
+    "seed-only bootstrap 10,000 replicates",
+    "Wilcoxon on 40 pairs (dependence noted; secondary)"
+   ],
+   "power": "not claimed. PRE-E10 (exploratory, 12 units, budget 800) gave SD 0.0147 of the paired final-mAP difference Top-p - U-H; under an (optimistic) independence assumption ~69 units would be needed for 80 % power at 0.005. E10 has 40 dependent units: P2 is expected to be adequately powered (E9 effect U-H - random +0.047), P1 is likely underpowered for small differences; hence the overlap rule"
+  },
+  "overlap_rule": {
+   "metric_per_unit": "cumulative Jaccard J_u = |S_top_p ∩ S_uh| / |S_top_p ∪ S_uh| of the two arms' labelled sets at the largest budget reached by both arms in unit u (3200 unless exhausted)",
+   "aggregation": "J = median over the 40 units of J_u (primary); also reported: mean over folds of the within-fold mean J_u, per fold, per seed, per budget (cumulative) and per round (batch Jaccard)",
+   "threshold": 0.9,
+   "if_J_above_threshold": "P1 is reported as NOT IDENTIFIABLE in this configuration: no equivalence claim, no claim that U-H has no value; its CI / p are still reported descriptively; mAP is never used to justify a post-hoc protocol change",
+   "if_J_at_or_below": "P1 is decided by the statistics.decision rule",
+   "applies_to": "P1 (uh vs top_p) only; P2 / S1 are decided as usual (overlap reported)",
+   "evaluated": "after all 40 units, before reading any P1 effect"
+  },
+  "excluded": "unique-frame (disagreement) experiment, U-SD / U-MI: future studies E11 / E12, not part of E10",
+  "forking_paths": "E10 was designed after the PRE-E10 diagnostic on the same dev data; new derived seeds; PRE-E10 mAP differences were not used to choose seeds, budgets, arms or the hypothesis direction",
+  "outputs": "experiments/v4/e10_main/r_unit_k{k}_s{s}.json + r_unit_k{k}_s{s}_preds.npz (r_runner format, never overwritten) + analysis.json; never written into e9_main",
+  "gates_before_run": [
+   "owner approval of this preregistration",
+   "E10 analysis code implemented, tested on synthetic / readiness data, hash recorded in a new lock version with status READY_TO_RUN",
+   "regression + V3 / N3-07A / E9 hash checks pass"
+  ],
+  "version": 2,
+  "amendments": [
+   {
+    "id": "E10-A1",
+    "approved": "2026-11-30, by the project owner, before any E10 run",
+    "G1_na_rule": {
+     "status_name": "NA_COMMON_SEED",
+     "condition": "the common 100-frame seed set contains no dangerous frame, so no arm can train: at the seed budget every arm has a degenerate (single-class) model, NA mAP and 0 training positives, and the NA pattern (set of NA budgets) is identical in all three arms",
+     "consequence": "the unit stays in the registered 40-unit list, is reported (fold, seed, reason, NA budgets) and is excluded synchronously for all three arms from the inferential mAP / AUC comparisons; bootstrap and paired tests use only the valid units (complete in all three arms)",
+     "never": [
+      "replace or re-draw a seed",
+      "re-run with a new seed",
+      "treat NA as 0",
+      "truncate budgets to compute AUC",
+      "exclude a single arm"
+     ],
+     "secondary_statistics": "statistics still defined for the unit (overlap, dangerous frames, video coverage, per-budget values that exist) keep the unit; every statistic reports its denominator",
+     "other_na": "NA in one arm only, NA not identical across arms, NA not starting at the seed budget, or any non-degenerate NA reason -> protocol error (analysis stops), the G1 rule is not applied",
+     "fold_without_valid_unit": "the analysis stops (the registered estimand, a mean over folds, is undefined); no minimum number of valid units is registered (any such threshold needs a separate approval)",
+     "reporting": "number of valid units, number of NA units, list of fold / seed and cause"
+    },
+    "G2_prediction_artifacts": {
+     "artifact": "experiments/v4/e10_main/r_unit_k{k}_s{s}_preds.npz, one per unit, mandatory for the video bootstrap",
+     "content": "y, g, video of the fold's evaluation windows + one array per '<arm>|<budget>' for the registered arms and budgets (exactly these keys)",
+     "integrity": "sha256 recorded in r_unit_k{k}_s{s}.json (eval_predictions_sha256) and verified before analysis; file name and keys bind it to fold, seed, arm and budget",
+     "never_overwritten": "r_runner.write_unit refuses to overwrite an existing unit JSON or prediction file",
+     "estimand": "unchanged: no metric, estimand or decision rule is modified"
+    },
+    "unchanged": "arms, units (40), seeds (seed manifest), budgets, metrics, comparisons, bootstrap, Holm, overlap rule, data"
+   }
+  ],
+  "na_rule": {
+   "status_name": "NA_COMMON_SEED",
+   "condition": "the common 100-frame seed set contains no dangerous frame, so no arm can train: at the seed budget every arm has a degenerate (single-class) model, NA mAP and 0 training positives, and the NA pattern (set of NA budgets) is identical in all three arms",
+   "consequence": "the unit stays in the registered 40-unit list, is reported (fold, seed, reason, NA budgets) and is excluded synchronously for all three arms from the inferential mAP / AUC comparisons; bootstrap and paired tests use only the valid units (complete in all three arms)",
+   "never": [
+    "replace or re-draw a seed",
+    "re-run with a new seed",
+    "treat NA as 0",
+    "truncate budgets to compute AUC",
+    "exclude a single arm"
+   ],
+   "secondary_statistics": "statistics still defined for the unit (overlap, dangerous frames, video coverage, per-budget values that exist) keep the unit; every statistic reports its denominator",
+   "other_na": "NA in one arm only, NA not identical across arms, NA not starting at the seed budget, or any non-degenerate NA reason -> protocol error (analysis stops), the G1 rule is not applied",
+   "fold_without_valid_unit": "the analysis stops (the registered estimand, a mean over folds, is undefined); no minimum number of valid units is registered (any such threshold needs a separate approval)",
+   "reporting": "number of valid units, number of NA units, list of fold / seed and cause"
+  },
+  "prediction_artifacts": {
+   "artifact": "experiments/v4/e10_main/r_unit_k{k}_s{s}_preds.npz, one per unit, mandatory for the video bootstrap",
+   "content": "y, g, video of the fold's evaluation windows + one array per '<arm>|<budget>' for the registered arms and budgets (exactly these keys)",
+   "integrity": "sha256 recorded in r_unit_k{k}_s{s}.json (eval_predictions_sha256) and verified before analysis; file name and keys bind it to fold, seed, arm and budget",
+   "never_overwritten": "r_runner.write_unit refuses to overwrite an existing unit JSON or prediction file",
+   "estimand": "unchanged: no metric, estimand or decision rule is modified"
+  }
+ },
+ "protocol_sha256": "a349f2ae4bb0d3d57aa23c22cce9d0b2fe53a5d8192a06dd37e60c70e1f68f2c",
+ "amendment_sha256": "9b882f96454182c8244034b96ac97769a6c90998c83a33c554f6eb73c4b8f9be",
+ "seed_manifest_sha256": "f17a43408d8d6e5aae26429afc2e042fd51946a9f626755a0656463e4bd9933e",
+ "preregistration_doc_sha256": "43895da517de6faf7486e24ec22525b4ac41a722117d36aef7ccffb674c252fc",
+ "amendment_doc_sha256": "0e19718d7f153b8f0c74919eb808064a5d61c875b8702498c166b93f3f51a877",
+ "provenance": {
+  "splits_full_sha256": "49654f7d93aeba25bbd0c24ed06ecbf432f203f4419ad373cb86547c699e9c09",
+  "frozen_v3_hashes_sha256": "1d15d1ccf83350b9bfcc90be87f1d8e953675060f031a13c6622a54922a5d75f",
+  "v3_eligible": {
+   "safedrive_v3": true,
+   "safedrive_v3_stabilized": true
+  },
+  "v3_feature_config_sha256": "870ab60075fbe67a43fd35a03668794abff6a653a0aed20cc8c1d7bafde78adf",
+  "n3_07a_code_sha256": {
+   "safedrive_v4/n3_07a/__init__.py": "12d9ba692fa736ced2201a14e8f2c1245a5f11c8ed751b790b6a362f02cd02fb",
+   "safedrive_v4/n3_07a/analysis.py": "33e08e5a5f9412f151f5889a9773caad418fc554f1c0d51f882098744c42bdc7",
+   "safedrive_v4/n3_07a/data.py": "fb80e26f0bcb087f73919c72de6a460a90b36cb44a7b3df677a9b2e87ebdf13c",
+   "safedrive_v4/n3_07a/decoded.py": "393647d455311523e9cc26fce4c46097e914f746ef7267e498c0ae1e640a7fd9",
+   "safedrive_v4/n3_07a/evaluation.py": "f5b80a0dc1e28d402773eba3a95c48f380c379307d1ecb5bc9c5853b57537c50",
+   "safedrive_v4/n3_07a/features.py": "cda7dbe42c6fab94ba57e49c41d04f5145f0cfcb0bd3dcf1a8f9615aa04e87aa",
+   "safedrive_v4/n3_07a/labels.py": "2c57e8cbfce8486c8c326a0e0dd15d01d1338cc1b0f2cea44c7017bd599dbaae",
+   "safedrive_v4/n3_07a/loop.py": "8361a975851ce57278f2b5063b421ad1c9604f5f992cace09f79d75dfa5f14fd",
+   "safedrive_v4/n3_07a/manifest.py": "d52b30219fac70ec7c4687dbd8445b4519a7002a86ca02f90b0e5e0ce3e91ca4",
+   "safedrive_v4/n3_07a/model.py": "10e7ae96cbe7593a34daa0f2407bdfd5df9ec6d7e29cf88cc17832d9368fd18b",
+   "safedrive_v4/n3_07a/pilot.py": "7155dc2d103020a6a0f717673ebdf8b9542718210c14fbecf0c821f680f0f67c",
+   "safedrive_v4/n3_07a/runner.py": "4c0bed322566a863a40f14fb51ea152d22762c72d71a7ef4403cb92351f99bfb",
+   "safedrive_v4/n3_07a/sampler.py": "bde3ffa2906a4ecb1c55d2d647e365078764be7f23725b590e448f2180fe0997",
+   "safedrive_v4/n3_07a/stage0.py": "7ecb1ba5c6d56711bbc969397c33ef90894fe5e6ea9d466a32d14420c5fa1ba5",
+   "safedrive_v4/n3_07a/uncertainty.py": "349b6bf51e573849cbf182ebbb911fda8f0841fd3cc3d7c82d2b0a9688151889"
+  },
+  "n3_07a_code_equals_e9_manifest": true,
+  "e9_manifest_sha256": "b27150d34fc7cf2036faefa1457816342054b07b4aecbd49f85be1ec64e2228a",
+  "e9_lock_sha256": "2bd236bca09bc845b111cf3f2592222e3a07811b9ff4f275a8b7784cf7a12d19",
+  "frame_al_code_sha256": {
+   "safedrive_v4/frame_al/__init__.py": "4195398e6ca8c36d7c28a90f00706187c721f841a60f7ff5ffa04b0a484bac19",
+   "safedrive_v4/frame_al/candidates.py": "eb49a981210dd9390ea3884fd1755f4d2304b75bb1945895c0eec600a8a771b7",
+   "safedrive_v4/frame_al/dev_pool.py": "bd9fc12a0f768440159c0aa58b35ac0dbd9173d3188c4d8bd0499b95a7207e96",
+   "safedrive_v4/frame_al/e10_analysis.py": "9f8fbb4fd9403bd74be819f60ce19b431c29f4ba06e04f96433eae341771d568",
+   "safedrive_v4/frame_al/e10_prereg.py": "829610a431991469b7dd268566806e651c8b5f4fe4bd84818eb2ebeb8f324433",
+   "safedrive_v4/frame_al/e9_compat.py": "2cfb99d3dc6c828bbaae85eb7dfd71f74d7e182f5226786a8f5e68f2d94fee2c",
+   "safedrive_v4/frame_al/explain.py": "e7d4d8cbee5d07ad47c7c49a9d85c78b7c790aa787ecb066d9b543d3f86e23e8",
+   "safedrive_v4/frame_al/features_adapter.py": "a9f6d641d3eea1850449914bb9d8f5ab805abf186db0cfa76fe2f05379b3586d",
+   "safedrive_v4/frame_al/heldout_guard.py": "a8ba03f2e66835d4a283d231321f6bfe562ea6449fd01a1b9d459cfec8d35b49",
+   "safedrive_v4/frame_al/pre_e10_diagnostic.py": "9cce0bc3d119e9a4965ef2045f9d9d1f9b80331b8c31464bf2797be924f3d7c0",
+   "safedrive_v4/frame_al/r_runner.py": "647c09df3ecd0b8c58cbd17cde06571f0d05d96c57f19011780885e5960a9c5f",
+   "safedrive_v4/frame_al/scoring.py": "f5bb65e0a099956dc8f086e4105ffcb8fb7e653eaec0f642a1ffb487104d1a8f",
+   "safedrive_v4/frame_al/selection.py": "4a9de80bd117be25fbb0b607c1cf60418fb8985299c9dac25024152540ffa291",
+   "safedrive_v4/frame_al/stage.py": "56a9c6366e01d1e87460bed95aa8608c5dcbaa8b3aa00b6b659ccb19b13ee365"
+  },
+  "pre_e10_summary_sha256": "1c19e7881c517d1136c9d006646a41939686ef97fb04a920ead59d25daf352c9",
+  "eval_set_sha256_per_fold": {
+   "1": "1d92a03015700ed916177d5a67052f71aeff444fea021f7d018b7474e9303861",
+   "2": "063431e4b07d05cdabc0205aaa8cd7d95e62755434c95c6305db78333c428157",
+   "3": "83bde3e5dc8c5f94cb275251aef74b04d291270455cb760a8f60ac74f8b263f7",
+   "4": "e4f33c6d282963766012f00b2bd79be8440d6006077780378c5bfd79211bd25c"
+  },
+  "pool_digest_per_fold": {
+   "1": {
+    "digest": "d83cff2d5f0110add0ad34e3098eb4d56ab40dcaf6aa5cd2032db2d6c09d8a8b",
+    "n_candidates": 38364,
+    "n_videos": 1001,
+    "max_selectable_total_cap": 8008,
+    "max_budget_feasible_by_caps": true,
+    "features_bit_identical_to_e9": true
+   },
+   "2": {
+    "digest": "d885deff924520703d437460439e47f426f91cda438389010c1049520fccf67c",
+    "n_candidates": 38608,
+    "n_videos": 1008,
+    "max_selectable_total_cap": 8064,
+    "max_budget_feasible_by_caps": true,
+    "features_bit_identical_to_e9": true
+   },
+   "3": {
+    "digest": "c13a6ec38a050c8c3d893aba097983e669109d4471434c0e35dd90034bd5157c",
+    "n_candidates": 38600,
+    "n_videos": 1006,
+    "max_selectable_total_cap": 8048,
+    "max_budget_feasible_by_caps": true,
+    "features_bit_identical_to_e9": true
+   },
+   "4": {
+    "digest": "2ecfced47d110392aafbd3f8f5e82c6ba20c34bafae50f6ec8a78271d6e6842f",
+    "n_candidates": 38670,
+    "n_videos": 1003,
+    "max_selectable_total_cap": 8024,
+    "max_budget_feasible_by_caps": true,
+    "features_bit_identical_to_e9": true
+   }
+  },
+  "heldout_registry_sha256": "48ce1232a31807c28a429361a693c80e939bdab8dd85259ffd3719eab837a16c"
+ },
+ "lock_sha256": "75bccad1704094bc64c1e87a154da5518644b5e915cda01757fbb549fbdf7c37"
+}

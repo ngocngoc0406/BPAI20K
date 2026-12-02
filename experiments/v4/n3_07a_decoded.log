@@ -1,0 +1,15 @@
+0/1276 1s
+200/1276 230s
+400/1276 456s
+600/1276 694s
+800/1276 881s
+1000/1276 1059s
+1200/1276 1240s
+{
+ "videos": 1276,
+ "frames": 96788,
+ "missing_frames": 0,
+ "seconds": 1311.5232031999622,
+ "sha256": "730e850aa0906d16e9946fd2020bf43d2db583c1df5c1f5557b331671f237dc9",
+ "definition": "grey of the source frame resized to 640x360 (INTER_AREA): brightness = mean/255; lap_var = var(Laplacian ksize 3); sat_share = share of grey >= 250"
+}

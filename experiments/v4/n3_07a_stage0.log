@@ -1,0 +1,56 @@
+{
+ "status": "SELECTED",
+ "primary_u": "U-H",
+ "scores": {
+  "U-H": 0.805838994497593,
+  "U-MI": 0.7917964108283615,
+  "U-SD": 0.8031224812539621,
+  "U-MG": 0.8072565180293702,
+  "U-MGop": 0.5611803194152012,
+  "U-TV": 0.797258554839267
+ },
+ "pooled_tie_set": [
+  "U-H",
+  "U-SD",
+  "U-MG",
+  "U-TV"
+ ],
+ "directions": {
+  "A->B": {
+   "scores": {
+    "U-H": 0.8001987569528979,
+    "U-MI": 0.7848802982501978,
+    "U-SD": 0.7946775751077686,
+    "U-MG": 0.8017862495060646,
+    "U-MGop": 0.7051140388416373,
+    "U-TV": 0.788005308723164
+   },
+   "tie_set": [
+    "U-H",
+    "U-SD",
+    "U-MG"
+   ]
+  },
+  "B->A": {
+   "scores": {
+    "U-H": 0.8106994331891789,
+    "U-MI": 0.7976888180849313,
+    "U-SD": 0.8107172758156718,
+    "U-MG": 0.812156961832639,
+    "U-MGop": 0.6081766466098653,
+    "U-TV": 0.8053793688695323
+   },
+   "tie_set": [
+    "U-H",
+    "U-SD",
+    "U-MG",
+    "U-TV"
+   ]
+  }
+ },
+ "reason": "max mean AUROC (pooled); ties within 0.01 broken by the registered simplicity order; consistent in both directions"
+}
+
+real	1m50.757s
+user	0m0.015s
+sys	0m0.000s

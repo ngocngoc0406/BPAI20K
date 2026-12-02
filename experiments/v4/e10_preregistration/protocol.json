@@ -1,0 +1,129 @@
+{
+ "id": "E10",
+ "title": "U-H vs Top-p_mean vs Random: frame selection at equal annotation budget (simulation R-S)",
+ "type": "confirmatory simulation with Nexar dev labels; NOT a real-world driving or annotation-cost claim",
+ "prior_exploratory_evidence": "PRE-E10 diagnostic (docs/SAFEDRIVE_V4_PRE_E10_UH_TOPP_DIAGNOSTIC.md): very high overlap between U-H and Top-p_mean; exploratory only, neither confirms nor refutes any hypothesis",
+ "arms": {
+  "random": "I1 on every round (locked FrameSampler)",
+  "top_p": "I2 path ranked by p_mean on every round with a non-degenerate model (control for direction R; NOT an E9 arm)",
+  "uh": "I2 as in E9: p_mean while < 10 accepted positives in the training set (cold start), U-H afterwards"
+ },
+ "stages": "frame_al.stage: SEED (random seed set) / FALLBACK (single-class model -> random) / COLD_START / U_H",
+ "data": {
+  "pool": "frame_al.dev_pool.pool_candidates(study, k, 'S') = locked FrameStudy.candidate_pool track S",
+  "eval": "n3_07a.evaluation.EvalSet(study, k): v3-protocol windows of fold k, horizons 0.5 / 1.0 / 1.5 s",
+  "folds": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "fold_0": "not used (E9 stage 0)",
+  "split": "video-level (v3 folds, rng 13)",
+  "held_out": "never loaded (FrameStudy HeldOutAccess)",
+  "labels": "nexar-interval-v1 via the oracle only; frame-anticipation-v1 is refused; unknown never becomes negative"
+ },
+ "model": {
+  "class": "n3_07a.model.FrameEnsemble",
+  "n_members": 5,
+  "params": "v3 LightGBM (make_model('lgbm'))",
+  "training_order": "label-reveal order",
+  "seed": "seed manifest role 'model'"
+ },
+ "sampling": {
+  "keyframes": "2 Hz, t >= 1 s, 1 s window ending at the keyframe",
+  "spacing_s": 1.0,
+  "batch_cap": 4,
+  "total_cap": 8,
+  "seed_set": 100,
+  "tie_break": "blake2b(selection seed, round, frame_id)"
+ },
+ "budgets": [
+  100,
+  200,
+  400,
+  800,
+  1600,
+  3200
+ ],
+ "budgets_fixed": true,
+ "exhaustion": "a shortfall is recorded, never relaxed; the analysis drops that budget point and all later points for ALL arms of the unit (as E9 amendment A5); counts reported",
+ "units": {
+  "definition": "(eval fold k, seed s)",
+  "n": 40,
+  "folds": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ]
+ },
+ "metrics": {
+  "primary": "AUC-mAP: trapezoid over log2(budget) of mAP (mean of AP at the three horizons, nexar_map), normalised by the log2 range",
+  "secondary": [
+   "final mAP (budget 3200)",
+   "AP per horizon 0.5 / 1.0 / 1.5 s (AUC and final)",
+   "dangerous frames selected (oracle positives revealed) per budget",
+   "video coverage (distinct videos in the labelled set) per budget",
+   "overlap Top-p vs U-H (see overlap_rule)"
+  ]
+ },
+ "comparisons": {
+  "primary_family": {
+   "P1": "uh - top_p (AUC-mAP)",
+   "P2": "uh - random (AUC-mAP)"
+  },
+  "secondary_family": {
+   "S1": "top_p - random (AUC-mAP)",
+   "S2..": "the three pairs on final mAP"
+  }
+ },
+ "statistics": {
+  "unit": "(fold, seed) paired across arms; frames and videos are never independent observations",
+  "estimand": "mean over folds of the within-fold mean paired difference (conditional on the dataset)",
+  "ci": "two-level bootstrap within fold: resample seeds, then evaluation videos (one multiplicity vector per fold, shared by all arms and seeds); folds fixed strata; 10,000 replicates; seed 20261201; percentile 95 %",
+  "p": "2 * min(P*(d <= 0), P*(d >= 0))",
+  "multiplicity": "Holm within the primary family {P1, P2}; separate Holm within the secondary family",
+  "decision": {
+   "supported": "Holm p < 0.05 and CI lower bound > 0",
+   "harm": "CI upper bound < 0",
+   "no_evidence": "otherwise (never read as equivalence)"
+  },
+  "sensitivity": [
+   "per fold (within-fold CI)",
+   "leave-one-fold-out",
+   "seed-only bootstrap 10,000 replicates",
+   "Wilcoxon on 40 pairs (dependence noted; secondary)"
+  ],
+  "power": "not claimed. PRE-E10 (exploratory, 12 units, budget 800) gave SD 0.0147 of the paired final-mAP difference Top-p - U-H; under an (optimistic) independence assumption ~69 units would be needed for 80 % power at 0.005. E10 has 40 dependent units: P2 is expected to be adequately powered (E9 effect U-H - random +0.047), P1 is likely underpowered for small differences; hence the overlap rule"
+ },
+ "overlap_rule": {
+  "metric_per_unit": "cumulative Jaccard J_u = |S_top_p ∩ S_uh| / |S_top_p ∪ S_uh| of the two arms' labelled sets at the largest budget reached by both arms in unit u (3200 unless exhausted)",
+  "aggregation": "J = median over the 40 units of J_u (primary); also reported: mean over folds of the within-fold mean J_u, per fold, per seed, per budget (cumulative) and per round (batch Jaccard)",
+  "threshold": 0.9,
+  "if_J_above_threshold": "P1 is reported as NOT IDENTIFIABLE in this configuration: no equivalence claim, no claim that U-H has no value; its CI / p are still reported descriptively; mAP is never used to justify a post-hoc protocol change",
+  "if_J_at_or_below": "P1 is decided by the statistics.decision rule",
+  "applies_to": "P1 (uh vs top_p) only; P2 / S1 are decided as usual (overlap reported)",
+  "evaluated": "after all 40 units, before reading any P1 effect"
+ },
+ "excluded": "unique-frame (disagreement) experiment, U-SD / U-MI: future studies E11 / E12, not part of E10",
+ "forking_paths": "E10 was designed after the PRE-E10 diagnostic on the same dev data; new derived seeds; PRE-E10 mAP differences were not used to choose seeds, budgets, arms or the hypothesis direction",
+ "outputs": "experiments/v4/e10_main/r_unit_k{k}_s{s}.json (r_runner format) + analysis.json; never written into e9_main",
+ "gates_before_run": [
+  "owner approval of this preregistration",
+  "E10 analysis code implemented, tested on synthetic / readiness data, hash recorded in a new lock version with status READY_TO_RUN",
+  "regression + V3 / N3-07A / E9 hash checks pass"
+ ]
+}

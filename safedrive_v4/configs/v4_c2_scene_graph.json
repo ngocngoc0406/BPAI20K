@@ -1,0 +1,63 @@
+{
+  "config_version": "v4-default-1+c2-scene-graph-experimental",
+  "status": "EXPERIMENTAL: AI-core audit C2 negative result (failed dev acceptance, rejected as default). Research use only; the default config keeps two_point kinematics.",
+  "fps": 10.0,
+  "scene_graph": {
+    "k_steps": 3,
+    "history_steps": 20,
+    "min_conf": 0.3,
+    "min_area": 0.002,
+    "persistence_m": 2,
+    "persistence_n": 3,
+    "corridor_half_width": 0.2,
+    "corridor_top_y": 0.35,
+    "adjacent_outer": 0.4,
+    "approach_growth_min": 0.15,
+    "away_growth_min": 0.15,
+    "cutin_lateral_min": 0.08,
+    "cutin_horizon_s": 1.5,
+    "crossing_lateral_min": 0.1,
+    "near_rel_dist": 1.5,
+    "ego_near_bottom_y": 0.85,
+    "occlusion_iou": 0.2,
+    "conflict_horizon_s": 1.5,
+    "interaction_ttr_s": 2.0,
+    "same_direction_growth_max": 0.05,
+    "ego_moving_flow_min": 0.01,
+    "enable_opposite_direction": false,
+    "tau_cap_s": 10.0,
+    "compensation": "h",
+    "kinematics": "causal_lsq",
+    "lsq_window_s": 1.0,
+    "lsq_min_points": 4,
+    "lsq_min_span_s": 0.3,
+    "lsq_max_gap_s": 0.5,
+    "lsq_outlier_mad": 3.0,
+    "approach_exit_growth": 0.075,
+    "away_exit_growth": 0.075,
+    "exit_grace_steps": 2
+  },
+  "reasoning": {
+    "low_tau_s": 2.5,
+    "critical_tau_s": 1.5,
+    "high_closing_growth": 0.5,
+    "min_track_steps": 3,
+    "low_detection_conf": 0.45,
+    "dark_brightness": 0.18,
+    "churn_rate_max": 0.5,
+    "ego_turn_flow_dx": 0.02
+  },
+  "warning": {
+    "moderate_quantile_fa_per_h": 20,
+    "high_quantile_fa_per_h": 10,
+    "consecutive_steps": 3,
+    "reliability_min": 0.45,
+    "mutual_info_max_quantile": 0.95
+  },
+  "windows_s": [
+    0.5,
+    1.0,
+    2.0
+  ],
+  "default_window_s": 1.0
+}

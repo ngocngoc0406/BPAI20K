@@ -1,0 +1,65 @@
+{
+ "protocol": "E9-N3-07A",
+ "mode": "MAIN",
+ "config": {
+  "folds": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "budgets": [
+   100,
+   200,
+   400,
+   800,
+   1600,
+   3200
+  ],
+  "strategies": [
+   "I1_random",
+   "I2_uncertainty",
+   "I3_diversity",
+   "I4_class_balanced",
+   "I5_unc_div",
+   "I6_unc_div_rar"
+  ],
+  "n_members": 5,
+  "track": "S",
+  "require_blur": true
+ },
+ "primary_u": "U-H",
+ "stage0_artifact_sha256": "88ce86aa8a6f2fbb3df8e4e01e344e545a8d66a766057685bb84a6c737f4b901",
+ "lock_sha256": "2bd236bca09bc845b111cf3f2592222e3a07811b9ff4f275a8b7784cf7a12d19",
+ "amendments_sha256": "1569d88c4a706af15623a95a08b7b3f532e956f8bce162941cceefcd42431953",
+ "code_sha256": {
+  "safedrive_v4/n3_07a/__init__.py": "12d9ba692fa736ced2201a14e8f2c1245a5f11c8ed751b790b6a362f02cd02fb",
+  "safedrive_v4/n3_07a/analysis.py": "33e08e5a5f9412f151f5889a9773caad418fc554f1c0d51f882098744c42bdc7",
+  "safedrive_v4/n3_07a/data.py": "fb80e26f0bcb087f73919c72de6a460a90b36cb44a7b3df677a9b2e87ebdf13c",
+  "safedrive_v4/n3_07a/decoded.py": "393647d455311523e9cc26fce4c46097e914f746ef7267e498c0ae1e640a7fd9",
+  "safedrive_v4/n3_07a/evaluation.py": "f5b80a0dc1e28d402773eba3a95c48f380c379307d1ecb5bc9c5853b57537c50",
+  "safedrive_v4/n3_07a/features.py": "cda7dbe42c6fab94ba57e49c41d04f5145f0cfcb0bd3dcf1a8f9615aa04e87aa",
+  "safedrive_v4/n3_07a/labels.py": "2c57e8cbfce8486c8c326a0e0dd15d01d1338cc1b0f2cea44c7017bd599dbaae",
+  "safedrive_v4/n3_07a/loop.py": "8361a975851ce57278f2b5063b421ad1c9604f5f992cace09f79d75dfa5f14fd",
+  "safedrive_v4/n3_07a/manifest.py": "d52b30219fac70ec7c4687dbd8445b4519a7002a86ca02f90b0e5e0ce3e91ca4",
+  "safedrive_v4/n3_07a/model.py": "10e7ae96cbe7593a34daa0f2407bdfd5df9ec6d7e29cf88cc17832d9368fd18b",
+  "safedrive_v4/n3_07a/pilot.py": "7155dc2d103020a6a0f717673ebdf8b9542718210c14fbecf0c821f680f0f67c",
+  "safedrive_v4/n3_07a/runner.py": "4c0bed322566a863a40f14fb51ea152d22762c72d71a7ef4403cb92351f99bfb",
+  "safedrive_v4/n3_07a/sampler.py": "bde3ffa2906a4ecb1c55d2d647e365078764be7f23725b590e448f2180fe0997",
+  "safedrive_v4/n3_07a/stage0.py": "7ecb1ba5c6d56711bbc969397c33ef90894fe5e6ea9d466a32d14420c5fa1ba5",
+  "safedrive_v4/n3_07a/uncertainty.py": "349b6bf51e573849cbf182ebbb911fda8f0841fd3cc3d7c82d2b0a9688151889"
+ },
+ "created": "2026-11-29T13:32:58"
+}

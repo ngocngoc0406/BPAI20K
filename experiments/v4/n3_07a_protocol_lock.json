@@ -1,0 +1,181 @@
+{
+ "id": "E9-N3-07A",
+ "locked": "2026-11-29T12:09:54",
+ "branch": "v4-ai-core",
+ "base_commit": "c1acb853f3f2c9c60c2c28cfd26dd5f84465bc39",
+ "doc": "docs/SAFEDRIVE_V4_N3_07A_PROTOCOL_LOCK.md",
+ "code_sha256": {
+  "safedrive_v4/n3_07a/__init__.py": "12d9ba692fa736ced2201a14e8f2c1245a5f11c8ed751b790b6a362f02cd02fb",
+  "safedrive_v4/n3_07a/data.py": "fb80e26f0bcb087f73919c72de6a460a90b36cb44a7b3df677a9b2e87ebdf13c",
+  "safedrive_v4/n3_07a/decoded.py": "393647d455311523e9cc26fce4c46097e914f746ef7267e498c0ae1e640a7fd9",
+  "safedrive_v4/n3_07a/features.py": "cda7dbe42c6fab94ba57e49c41d04f5145f0cfcb0bd3dcf1a8f9615aa04e87aa",
+  "safedrive_v4/n3_07a/labels.py": "2c57e8cbfce8486c8c326a0e0dd15d01d1338cc1b0f2cea44c7017bd599dbaae",
+  "safedrive_v4/n3_07a/loop.py": "5a796833a0d93bbf3d305060d1a1e67df6adf097c1f3c682268d8be1bcdbefd7",
+  "safedrive_v4/n3_07a/model.py": "10e7ae96cbe7593a34daa0f2407bdfd5df9ec6d7e29cf88cc17832d9368fd18b",
+  "safedrive_v4/n3_07a/pilot.py": "7155dc2d103020a6a0f717673ebdf8b9542718210c14fbecf0c821f680f0f67c",
+  "safedrive_v4/n3_07a/sampler.py": "bde3ffa2906a4ecb1c55d2d647e365078764be7f23725b590e448f2180fe0997",
+  "safedrive_v4/n3_07a/uncertainty.py": "349b6bf51e573849cbf182ebbb911fda8f0841fd3cc3d7c82d2b0a9688151889"
+ },
+ "labels": {
+  "window": "10 cache steps (s-9..s) ending at the keyframe step; end time t = s/10",
+  "rules": {
+   "ineligible_no_window": "t < 1.0",
+   "interval_positive": "event clip, alert <= t <= event (closed, tol 1e-6) -> 1",
+   "clip_weak_negative": "normal clip -> 0 (clip-derived weak label)",
+   "unknown_pre_alert": "t < alert -> None",
+   "unknown_post_event": "t > event -> None",
+   "unknown_no_interval": "missing times -> None"
+  },
+  "partial_overlap": "decided by window END only",
+  "unknown_never_negative": true,
+  "eval": "v3 oof_ev[k] (seed 5000+k), unchanged; report per horizon 0.5/1.0/1.5 s",
+  "frame_index": "ceil((s/10 - 1e-6) * source_fps) (= sample_on_grid)"
+ },
+ "sampling": {
+  "grid": "every 5th cache step (2 Hz), t >= 1.0",
+  "spacing_s": 1.0,
+  "batch_cap_per_video": 4,
+  "total_cap_per_video": 8,
+  "global_cap": "budget only",
+  "spacing_scope": "all labelled frames incl. seed set and earlier batches + current batch",
+  "exhaustion": "batch stops short and is flagged; that budget point and later are dropped for ALL strategies of the unit; >10 % units affected = protocol deviation"
+ },
+ "information": {
+  "sampler_inputs": [
+   "frame_id",
+   "video_id",
+   "step",
+   "t",
+   "frame_index",
+   "per-frame scores"
+  ],
+  "forbidden_columns": [
+   "label",
+   "status",
+   "y",
+   "time_of_event",
+   "time_of_alert",
+   "clip_label"
+  ],
+  "class_balanced": "strata by predicted q = mean p (top 10 % of feasible candidates), B/2 each, random within stratum; refill from other stratum",
+  "oracle": "reveal() after selection only, logged; double / foreign reveal = error; unknown -> None",
+  "cold_start": "revealed positives < 10 -> I2/I5/I6 use q instead of U"
+ },
+ "uncertainty": {
+  "U-H": "H(pbar)/ln2",
+  "U-MI": "max(H(pbar)-mean H(p_m),0)/ln2",
+  "U-SD": "2*std_m p_m",
+  "U-MG": "1-|2pbar-1|",
+  "U-MGop": "clip(1-|pbar-tau|/max(tau,1-tau),0,1); tau = q99 of pbar on revealed negatives (0.5 if < 50)",
+  "U-TV": "|pbar(t)-pbar(t-0.5 s)|; 0 if t-0.5 < 1.0",
+  "clip_p": [
+   1e-06,
+   0.999999
+  ],
+  "redundancy": "U-H and U-MG rank-identical; U-MGop = U-MG at tau=0.5; U-MI ~ U-SD",
+  "combination_rank": "rk = (average rank - 1)/(n - 1) over feasible candidates at pick time",
+  "tie_break": "score desc, then blake2b(seed|round|frame_id) asc"
+ },
+ "stage0": {
+  "folds": [
+   0
+  ],
+  "folds_1_4_used": false,
+  "split": "fold-0 videos halved A/B stratified by clip label, seed 10001",
+  "train": "1600 track-S frames of one half, random under the sampling rules, seed 10002; 5-member FrameEnsemble",
+  "score": "all track-S frames of the other half; swap; pool",
+  "errors": {
+   "e_0.5": "1[(pbar >= 0.5) != y]",
+   "e_tau": "1[(pbar >= tau) != y], tau = q99 on training-half negatives"
+  },
+  "metrics": {
+   "AUROC": "Mann-Whitney, average ranks for ties",
+   "AUPRC": "average precision (report only)",
+   "ci": "video bootstrap 2000"
+  },
+  "decision": "max mean(AUROC_e0.5, AUROC_etau); within 0.01 of max = tie -> order U-H, U-SD, U-MI, U-MG, U-MGop, U-TV",
+  "recorded_before_main": true,
+  "status": "not run",
+  "primary_u": null,
+  "bias_note": "e_0.5 mechanically favours U-H/U-MG and e_tau favours U-MGop; the mean of both is used"
+ },
+ "main": {
+  "track": "S",
+  "eval_folds": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "fold0_in_results": false,
+  "seeds": 10,
+  "units": 40,
+  "seed_set": 100,
+  "budgets": [
+   100,
+   200,
+   400,
+   800,
+   1600,
+   3200
+  ],
+  "seed_keys": {
+   "seed_set": "11000+100k+s",
+   "selection": "12000+100k+s",
+   "model": "13000+s"
+  },
+  "model": "FrameEnsemble: 5 LightGBM members make_model('lgbm') (v3 params), video bootstrap, single-class redraw <= 50",
+  "embedding": "z-score + PCA(32, random_state 0) fitted on pool candidates only",
+  "R": "0.5 rk(clip combo rarity) + 0.5 mean rk(-brightness_cache, n_tracks, -min_box_area, -lap_var_decoded)",
+  "weights": {
+   "I5": {
+    "U": 0.6666666666666666,
+    "D": 0.3333333333333333
+   },
+   "I6": {
+    "U": 0.5,
+    "D": 0.25,
+    "R": 0.25
+   }
+  },
+  "weights_tuned": false,
+  "strategies": [
+   "I1_random",
+   "I2_uncertainty",
+   "I3_diversity",
+   "I4_class_balanced",
+   "I5_unc_div",
+   "I6_unc_div_rar"
+  ]
+ },
+ "statistics": {
+  "unit": "(fold, seed)",
+  "estimand": "mean over folds of within-fold mean paired difference",
+  "primary_ci": "two-level bootstrap within fold (seeds + eval videos, same resample for all strategies), 2000, percentile 95 %",
+  "p": "2*min(P*(d<=0), P*(d>=0))",
+  "multiplicity": "Holm over {Q1,Q2}; separate Holm for exploratory",
+  "secondary": [
+   "seed-only bootstrap 10000",
+   "Wilcoxon signed-rank on 40 pairs (dependence noted)"
+  ],
+  "per_fold": "mean +- SD, difference and within-fold CI for every fold",
+  "per_horizon": true,
+  "decisions": {
+   "Q1": "AUC(I2) > AUC(I1)",
+   "Q2": "AUC(I6) > AUC(I1) and final mAP non-inferior (lower CI > -0.010)",
+   "harm": "upper CI < 0",
+   "no_evidence": "CI includes 0"
+  }
+ },
+ "decoded_proxies": {
+  "file": "data/processed/n3_07a/decoded_proxies.npz (not in git)",
+  "videos": 1276,
+  "frames": 96788,
+  "missing_frames": 0,
+  "seconds": 1311.5232031999622,
+  "sha256": "730e850aa0906d16e9946fd2020bf43d2db583c1df5c1f5557b331671f237dc9",
+  "definition": "grey of the source frame resized to 640x360 (INTER_AREA): brightness = mean/255; lap_var = var(Laplacian ksize 3); sat_share = share of grey >= 250"
+ },
+ "pilot": "experiments/v4/n3_07a_pilot_report.json",
+ "lock_sha256": "2bd236bca09bc845b111cf3f2592222e3a07811b9ff4f275a8b7784cf7a12d19"
+}

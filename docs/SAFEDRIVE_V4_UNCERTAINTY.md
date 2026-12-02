@@ -11,10 +11,10 @@
 |---|---|---|
 | Nguy cơ va chạm p | Trung bình đã hiệu chỉnh của 5 thành viên LightGBM v3 (mô hình đóng băng) | Ngưỡng cảnh báo |
 | Bất định mô hình | Mutual information + entropy của ensemble | INSUFFICIENT_EVIDENCE / HIGH thận trọng (ngưỡng tuỳ chọn) |
-| Độ tin cậy nhận thức | Opinion subjective logic "quan sát về người tham gia giao thông trên đường đi là đúng" (§2) | INSUFFICIENT_EVIDENCE (< 0.45) / HIGH thận trọng |
+| Độ tin cậy nhận thức | Opinion subjective logic "quan sát về người tham gia giao thông trên đường đi là đúng" (§2) | **Chỉ hiển thị và phân tích**, không phải cổng quyết định (audit C1: AUROC phát hiện lỗi 0.52, ngưỡng 0.45 chưa kiểm chứng). Cờ `perception_reliability_below_display_threshold` khi < 0.45 |
 | Bằng chứng rủi ro KG | Opinion subjective logic theo thời gian của các phát hiện rủi ro (§3) | Giải thích, loại sự kiện, cổng bằng chứng tuỳ chọn (H4-P1) |
 | Chất lượng đầu vào | `InputQualityMonitor`: đứng hình, đen, cháy sáng, đóng băng, mờ (ngưỡng kỹ thuật cố định) | DEGRADED_INPUT |
-| Bách phân vị OOD | Khoảng cách Mahalanobis bền vững của đặc trưng cửa sổ tới các cửa sổ dev | INSUFFICIENT_EVIDENCE (≥ 0.99) |
+| Bách phân vị OOD | Khoảng cách Mahalanobis bền vững (đường chéo) của đặc trưng cửa sổ tới các cửa sổ dev (`OODScorer`) | **Chưa nối vào quyết định** (pipeline truyền `ood=None`). **Không đạt kiểm chứng trên dev** (audit H1, `experiments/v4/ai_core_benchmark/h1_ood_dev.json`): AUROC phát hiện lỗi mô hình 0.53, Brier của P(lỗi) không tốt hơn tỉ lệ cơ sở, ngưỡng 0.99 và các ngưỡng cross-fit gắn cờ không khác ngẫu nhiên; ensemble entropy đạt 0.71. Thiết kế ban đầu (≥ 0.99 → INSUFFICIENT_EVIDENCE) **không được dùng**. Kết quả chỉ áp dụng cho bộ chấm hiện tại trên tập dev Nexar, không chứng minh mọi phương pháp OOD đều vô dụng (chưa kiểm tra lệch phân phối thật, ví dụ camera khác) |
 
 **Lưu ý (AI core audit, C1).** Độ tin cậy subjective logic hầu như không phân biệt được (AUROC 0.52). Xem
 `SAFEDRIVE_V4_AI_CORE_AUDIT.md`.

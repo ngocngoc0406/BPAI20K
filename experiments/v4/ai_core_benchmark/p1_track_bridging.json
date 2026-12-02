@@ -1,0 +1,440 @@
+{
+ "tag": "p1_track_bridging",
+ "created": "2026-12-02T15:22:13",
+ "definitions": "AI-core P1 (evaluation only, dev): causal track bridging by past-only prediction, V4-side on a COPY of the cached tracks.\nPre-registered in docs/AI_CORE_P1_P2C_P3_PREREGISTRATION.md (its SHA-256 is stored in the output).\n\n    python -m safedrive_v4.evaluation.p1_track_bridging --tag p1_track_bridging [--workers 10]\n\nBridging (decided causally, never with future information): a track absent at step s that has >= 3 observed steps, whose last\nobserved box does not touch the image border, and that has been bridged < N consecutive steps gets a predicted box: linear\nleast-squares extrapolation of cx, cy, log w, log h over its <= 5 most recent OBSERVED steps; conf = last observed conf. No\nbridge if the predicted box has IoU >= 0.5 with another observed track at that step (\"blocked\"). The unchanged default builder\nreceives predicted boxes like detections. N = 2 is the primary setting; N = 1 and 3 are sensitivity only.\nEvaluation (future information allowed here only): each bridge episode is classified reconnected_correct (same id returns right\nafter the episode and the extrapolated box has IoU >= 0.5 with it) / reconnected_inconsistent (returns, IoU < 0.5) /\nreturns_later (returns within 30 steps but after the bridge window) / phantom (does not return within 30 steps and has no M3\nfragment link). Injection test on the audit A2 sample (300 dev videos): delete L in {1, 2, 3} consecutive steps from\ncontinuous untruncated runs (>= 15 steps; one deletion per 15-step block; rng 11) and measure recovery and relation effects.\nP6 raw detections (72 dev videos) are used as a CONTROL only (not ground truth).\n",
+ "preregistration": {
+  "file": "docs/AI_CORE_P1_P2C_P3_PREREGISTRATION.md",
+  "sha256": "e0bbce89d8730412005f222135b78882d31cd79b233e634926e56ea04f586a7a"
+ },
+ "data": {
+  "dev_videos": 1276,
+  "negative_videos": 638,
+  "positive_with_event": 638,
+  "injection_videos": 300,
+  "p6_videos_used_as_control": 72
+ },
+ "results": {
+  "injection": {
+   "N1": {
+    "by_L": {
+     "L1": {
+      "correct": 0.9868686868686869,
+      "not_recovered": 0.010353535353535354,
+      "wrong": 0.002777777777777778,
+      "deleted_steps": 3960
+     },
+     "L2": {
+      "correct": 0.4922520661157025,
+      "not_recovered": 0.5064566115702479,
+      "wrong": 0.0012913223140495868,
+      "deleted_steps": 7744
+     },
+     "L3": {
+      "correct": 0.3288866085171883,
+      "not_recovered": 0.6704292799726356,
+      "wrong": 0.0006841115101761587,
+      "deleted_steps": 11694
+     }
+    },
+    "L_le_2": {
+     "correct": {
+      "estimate": 0.6596035543403964,
+      "ci95": [
+       0.654377062182565,
+       0.6645418805865251
+      ],
+      "num": 7720.0,
+      "den": 11704.0
+     },
+     "wrong": {
+      "estimate": 0.0017942583732057417,
+      "ci95": [
+       0.0010691426228738867,
+       0.002571738128189699
+      ],
+      "num": 21.0,
+      "den": 11704.0
+     },
+     "not_recovered_share": 0.3386021872863978
+    },
+    "relations": {
+     "lost_by_deletion": 44371,
+     "recovered": 18348,
+     "wrong_added": 2310
+    },
+    "wrong_over_recovered": 0.12589928057553956,
+    "recovered_over_lost": 0.4135133307791125
+   },
+   "N2": {
+    "by_L": {
+     "L1": {
+      "correct": 0.9868686868686869,
+      "not_recovered": 0.010353535353535354,
+      "wrong": 0.002777777777777778,
+      "deleted_steps": 3960
+     },
+     "L2": {
+      "correct": 0.9764979338842975,
+      "wrong": 0.008264462809917356,
+      "not_recovered": 0.015237603305785124,
+      "deleted_steps": 7744
+     },
+     "L3": {
+      "correct": 0.6522148110141953,
+      "not_recovered": 0.3426543526594835,
+      "wrong": 0.00513083632632119,
+      "deleted_steps": 11694
+     }
+    },
+    "L_le_2": {
+     "correct": {
+      "estimate": 0.9800068352699932,
+      "ci95": [
+       0.9750081072582107,
+       0.9843129336535466
+      ],
+      "num": 11470.0,
+      "den": 11704.0
+     },
+     "wrong": {
+      "estimate": 0.006408065618591935,
+      "ci95": [
+       0.004777199277001966,
+       0.008212014566941572
+      ],
+      "num": 75.0,
+      "den": 11704.0
+     },
+     "not_recovered_share": 0.013585099111414901
+    },
+    "relations": {
+     "lost_by_deletion": 44371,
+     "recovered": 33086,
+     "wrong_added": 5207
+    },
+    "wrong_over_recovered": 0.15737774285196154,
+    "recovered_over_lost": 0.745667215072908
+   },
+   "N3": {
+    "by_L": {
+     "L1": {
+      "correct": 0.9868686868686869,
+      "not_recovered": 0.010353535353535354,
+      "wrong": 0.002777777777777778,
+      "deleted_steps": 3960
+     },
+     "L2": {
+      "correct": 0.9764979338842975,
+      "wrong": 0.008264462809917356,
+      "not_recovered": 0.015237603305785124,
+      "deleted_steps": 7744
+     },
+     "L3": {
+      "correct": 0.9642551735932957,
+      "wrong": 0.019839233795108602,
+      "not_recovered": 0.01590559261159569,
+      "deleted_steps": 11694
+     }
+    },
+    "L_le_2": {
+     "correct": {
+      "estimate": 0.9800068352699932,
+      "ci95": [
+       0.9750081072582107,
+       0.9843129336535466
+      ],
+      "num": 11470.0,
+      "den": 11704.0
+     },
+     "wrong": {
+      "estimate": 0.006408065618591935,
+      "ci95": [
+       0.004777199277001966,
+       0.008212014566941572
+      ],
+      "num": 75.0,
+      "den": 11704.0
+     },
+     "not_recovered_share": 0.013585099111414901
+    },
+    "relations": {
+     "lost_by_deletion": 44371,
+     "recovered": 38026,
+     "wrong_added": 7389
+    },
+    "wrong_over_recovered": 0.19431441645190134,
+    "recovered_over_lost": 0.857001194473868
+   },
+   "videos": 300,
+   "deletions": {
+    "L1": 3960,
+    "L3": 3898,
+    "L2": 3872
+   }
+  },
+  "dev": {
+   "original": {
+    "flicker_share": {
+     "estimate": 0.23636781702475873,
+     "ci95": [
+      0.23206410994405485,
+      0.24092740506896101
+     ],
+     "num": 34951.0,
+     "den": 147867.0
+    },
+    "static_ref_radial_share": {
+     "estimate": 0.1648200051489554,
+     "ci95": [
+      0.1514345718687697,
+      0.1799157880975477
+     ],
+     "num": 33931.0,
+     "den": 205867.0
+    },
+    "negative_onsets_per_min": {
+     "estimate": 241.6920387088323,
+     "ci95": [
+      224.43063038628645,
+      260.94093325436864
+     ],
+     "num": 94732.0,
+     "den": 391.95333245595293
+    },
+    "early_approaching_share": 0.9012539184952978
+   },
+   "N1": {
+    "bridged_steps_per_min": {
+     "estimate": 94.45098263876443,
+     "ci95": [
+      91.1181495257872,
+      97.98954885970132
+     ],
+     "num": 75577.0,
+     "den": 800.1716645876568
+    },
+    "blocked_attempts": 5856,
+    "bridged_step_category_share": {
+     "phantom": 0.29576458446352727,
+     "reconnected_correct": 0.28602617198353997,
+     "returns_later": 0.3378805721317332,
+     "lost_new_id_fragment": 0.06546965346600156,
+     "reconnected_inconsistent": 0.01485901795519801
+    },
+    "flicker_share": {
+     "estimate": 0.2104472533751035,
+     "ci95": [
+      0.20685158253562444,
+      0.2142590033604124
+     ],
+     "num": 32782.0,
+     "den": 155773.0
+    },
+    "flicker_diff_vs_original": {
+     "estimate": -0.025920563649655226,
+     "ci95": [
+      -0.028128012361985796,
+      -0.023844471479557747
+     ]
+    },
+    "edge_steps_by_predicted_share": {
+     "estimate": 0.044560110191218104,
+     "ci95": [
+      0.04293517952136804,
+      0.04631111517611168
+     ],
+     "num": 33354.0,
+     "den": 748517.0
+    },
+    "edge_steps_by_phantom_share": {
+     "estimate": 0.01362160111259998,
+     "ci95": [
+      0.01299839121175815,
+      0.014283395046668621
+     ],
+     "num": 10196.0,
+     "den": 748517.0
+    },
+    "static_ref_radial_diff": {
+     "estimate": 0.00293031371330571,
+     "ci95": [
+      0.00255860427556589,
+      0.0033597753664140135
+     ]
+    },
+    "negative_onsets_relative_change": 0.06037239977189901,
+    "early_approaching_share": 0.9122257053291536,
+    "early_share_diff": 0.010971786833855801,
+    "early_onset_change_median_s": 0.0,
+    "p6_control": {
+     "bridged_steps_in_p6_videos": 3646,
+     "supported_by_raw_detection_share": 0.6843115743280307,
+     "note": "P6 raw detections (conf >= 0.10, IoU >= 0.5) are a control, not ground truth"
+    }
+   },
+   "N2": {
+    "bridged_steps_per_min": {
+     "estimate": 157.93361048984764,
+     "ci95": [
+      152.1845068471515,
+      163.864145105401
+     ],
+     "num": 126374.0,
+     "den": 800.1716645876568
+    },
+    "blocked_attempts": 7703,
+    "bridged_step_category_share": {
+     "phantom": 0.34678810514821085,
+     "reconnected_correct": 0.27709022425498914,
+     "returns_later": 0.2831120325383386,
+     "lost_new_id_fragment": 0.07187396141611407,
+     "reconnected_inconsistent": 0.021135676642347317
+    },
+    "flicker_share": {
+     "estimate": 0.20451554987149376,
+     "ci95": [
+      0.20084428228341003,
+      0.2082942022423695
+     ],
+     "num": 33262.0,
+     "den": 162638.0
+    },
+    "flicker_diff_vs_original": {
+     "estimate": -0.031852267153264974,
+     "ci95": [
+      -0.03412971977114849,
+      -0.029634377134990855
+     ]
+    },
+    "edge_steps_by_predicted_share": {
+     "estimate": 0.07592501138426214,
+     "ci95": [
+      0.07317738296369182,
+      0.07883256596045556
+     ],
+     "num": 59190.0,
+     "den": 779585.0
+    },
+    "edge_steps_by_phantom_share": {
+     "estimate": 0.027581341354695126,
+     "ci95": [
+      0.026408590992612054,
+      0.02881154468936206
+     ],
+     "num": 21502.0,
+     "den": 779585.0
+    },
+    "static_ref_radial_diff": {
+     "estimate": 0.004137349869560991,
+     "ci95": [
+      0.0036524450275440003,
+      0.004657128916159985
+     ]
+    },
+    "negative_onsets_relative_change": 0.1035628393623087,
+    "early_approaching_share": 0.9122257053291536,
+    "early_share_diff": 0.010971786833855801,
+    "early_onset_change_median_s": 0.0,
+    "p6_control": {
+     "bridged_steps_in_p6_videos": 6106,
+     "supported_by_raw_detection_share": 0.5895840157222404,
+     "note": "P6 raw detections (conf >= 0.10, IoU >= 0.5) are a control, not ground truth"
+    }
+   },
+   "N3": {
+    "bridged_steps_per_min": {
+     "estimate": 211.19343195823384,
+     "ci95": [
+      203.3754414887654,
+      219.17111391279812
+     ],
+     "num": 168991.0,
+     "den": 800.1716645876568
+    },
+    "blocked_attempts": 8286,
+    "bridged_step_category_share": {
+     "phantom": 0.38482522737897285,
+     "reconnected_correct": 0.2675882147569989,
+     "returns_later": 0.24163416986703434,
+     "lost_new_id_fragment": 0.07743607647744555,
+     "reconnected_inconsistent": 0.02851631151954838
+    },
+    "flicker_share": {
+     "estimate": 0.20542232729994475,
+     "ci95": [
+      0.20202844370354306,
+      0.209053432360524
+     ],
+     "num": 34581.0,
+     "den": 168341.0
+    },
+    "flicker_diff_vs_original": {
+     "estimate": -0.03094548972481398,
+     "ci95": [
+      -0.033273475819405485,
+      -0.028750465312286703
+     ]
+    },
+    "edge_steps_by_predicted_share": {
+     "estimate": 0.10207778277138678,
+     "ci95": [
+      0.0983767202880686,
+      0.10599863345814836
+     ],
+     "num": 82221.0,
+     "den": 805474.0
+    },
+    "edge_steps_by_phantom_share": {
+     "estimate": 0.04109878158699101,
+     "ci95": [
+      0.03944007371115685,
+      0.04280011957018157
+     ],
+     "num": 33104.0,
+     "den": 805474.0
+    },
+    "static_ref_radial_diff": {
+     "estimate": 0.0048340252940816675,
+     "ci95": [
+      0.0042916488086894725,
+      0.005416206971834349
+     ]
+    },
+    "negative_onsets_relative_change": 0.1387697418986933,
+    "early_approaching_share": 0.9122257053291536,
+    "early_share_diff": 0.010971786833855801,
+    "early_onset_change_median_s": 0.0,
+    "p6_control": {
+     "bridged_steps_in_p6_videos": 8172,
+     "supported_by_raw_detection_share": 0.5211698482623592,
+     "note": "P6 raw detections (conf >= 0.10, IoU >= 0.5) are a control, not ground truth"
+    }
+   }
+  },
+  "criteria_N2": {
+   "P1-a_injection_correct_ge_0.80": true,
+   "P1-b_injection_wrong_le_0.10": true,
+   "P1-c_wrong_over_recovered_le_0.10_and_recovered_ge_0.5_of_lost": false,
+   "P1-d_flicker_diff_le_-2pp_ci_upper_lt_0": true,
+   "P1-e_predicted_only_edge_steps_le_5pct": false,
+   "P1-f_phantom_edge_steps_le_2pct": false,
+   "P1-g_static_ref_radial_ci_upper_le_+0.5pp": true,
+   "P1-h_negative_onsets_not_up_5pct": false,
+   "P1-i_early_share_ge_-1pp_and_onset_change_le_0": true
+  },
+  "verdict_N2": "FAIL"
+ },
+ "provenance": {
+  "code_sha256": {
+   "safedrive_v4/evaluation/p1_track_bridging.py": "5727b0f4af51e866f686223dba24ad404a6418e75fd2ea367d175cdbf7351b9b",
+   "safedrive_v4/evaluation/tracker_audit_m3.py": "1efc402384eee218d117300588aa1d870c46b8a256ed2b9e59dcb2b494ca7c9e",
+   "safedrive_v4/scene_graph/builder.py": "f1142c220b90fca45444fc21f6a5f787eee66d6627ecd15904515e0cfdb1476b",
+   "safedrive_v4/configs/v4_default.json": "0d212830fb355f3d49fb0dc86651a045dc0349a38b77192f0b2fb109fdfd7add",
+   "data/processed/splits_full.json": "49654f7d93aeba25bbd0c24ed06ecbf432f203f4419ad373cb86547c699e9c09"
+  },
+  "videos_digest": "1f0b5acb74699b6c19dd6c19b029d53ae9b2e72a190654f9a3e93b150e00bfe7",
+  "python": "3.12.10"
+ },
+ "heldout_files_opened": 0,
+ "seconds": 557.2
+}

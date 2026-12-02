@@ -1,0 +1,342 @@
+{
+ "tag": "round2_dev80",
+ "created": "2026-12-02T20:52:17",
+ "prereg_sha256": "dc2ff06272a87f43b42a9e54708af880666a043f71ed45035dcac955ecbc99e0",
+ "videos": 1020,
+ "replication_symmetric_diff_total": {
+  "APPROACHING": 0,
+  "MOVING_AWAY": 0,
+  "POTENTIAL_CONFLICT": 0,
+  "A0:CUTTING_IN_FRONT_OF": 0,
+  "A0:CROSSING_PATH": 0,
+  "A0:INTERACTING_WITH": 0,
+  "F0:FOLLOWING": 0
+ },
+ "selection": {
+  "B": {
+   "APPROACHING": {
+    "config": "B2_m5",
+    "status": "selected",
+    "baseline": {
+     "flicker": 0.26893185480049286,
+     "fp": 0.0332426442766797,
+     "recall": 0.7925900524383099,
+     "precision": 0.9524798887333981,
+     "neg_onsets_per_min": 59.42043674752915,
+     "neg_contrary_per_min": 3.7049863455124963,
+     "ends": 42204
+    },
+    "n_feasible": 5,
+    "selected_metrics": {
+     "flicker": 0.18827252642264286,
+     "fp": 0.028696179648414744,
+     "recall": 0.821681169360024,
+     "precision": 0.9601141979431014,
+     "neg_onsets_per_min": 48.359821773005216,
+     "neg_contrary_per_min": 1.8253211417494697,
+     "ends": 33494
+    },
+    "BF": {
+     "bf": "t0.17",
+     "out_of_grid": false
+    },
+    "stability": {
+     "fold_selections": [
+      "B2_m5",
+      "B2_m5",
+      "B2_m5",
+      "B2_m5"
+     ],
+     "folds_with_other_method": 0,
+     "folds_at_boundary": 0,
+     "final_at_boundary": false,
+     "verdict": "stable"
+    }
+   },
+   "MOVING_AWAY": {
+    "config": "B2_m5",
+    "status": "selected",
+    "baseline": {
+     "flicker": 0.2231109689116408,
+     "fp": 0.026047578722305304,
+     "recall": 0.7096389137570874,
+     "precision": 0.8847431502298759,
+     "neg_onsets_per_min": 22.84688301240536,
+     "neg_contrary_per_min": 3.0368740536987677,
+     "ends": 18753
+    },
+    "n_feasible": 6,
+    "selected_metrics": {
+     "flicker": 0.16684079402073454,
+     "fp": 0.020101739908590235,
+     "recall": 0.7327450228076907,
+     "precision": 0.9112742888953689,
+     "neg_onsets_per_min": 15.42732019278974,
+     "neg_contrary_per_min": 1.4992567696681285,
+     "ends": 12443
+    },
+    "BF": {
+     "bf": "t0.18",
+     "out_of_grid": false
+    },
+    "stability": {
+     "fold_selections": [
+      "B2_m5",
+      "B2_m5",
+      "B2_m5",
+      "B2_m5"
+     ],
+     "folds_with_other_method": 0,
+     "folds_at_boundary": 0,
+     "final_at_boundary": false,
+     "verdict": "stable"
+    }
+   },
+   "POTENTIAL_CONFLICT": {
+    "config": "B4_q0.25",
+    "status": "selected",
+    "baseline": {
+     "flicker": 0.2307398689484064,
+     "fp": 0.005279444418198139,
+     "recall": 0.7860073861304883,
+     "precision": 0.9771962044689317,
+     "neg_onsets_per_min": 23.16655396542628,
+     "neg_contrary_per_min": 0.49229326765222126,
+     "ends": 15719
+    },
+    "n_feasible": 6,
+    "selected_metrics": {
+     "flicker": 0.1866291242509566,
+     "fp": 0.004458591203288137,
+     "recall": 0.7900287238407878,
+     "precision": 0.9807697205878607,
+     "neg_onsets_per_min": 20.64115343656099,
+     "neg_contrary_per_min": 0.35483475785322444,
+     "ends": 13851
+    },
+    "BF": {
+     "bf": "tau1.6",
+     "out_of_grid": false
+    },
+    "stability": {
+     "fold_selections": [
+      "B4_q0.25",
+      "B4_q0.25",
+      "B4_q0.25",
+      "B4_q0.25"
+     ],
+     "folds_with_other_method": 0,
+     "folds_at_boundary": 4,
+     "final_at_boundary": true,
+     "verdict": "kh\u00f4ng k\u1ebft lu\u1eadn \u0111\u01b0\u1ee3c (unstable)"
+    }
+   }
+  },
+  "A": {
+   "CUTTING_IN_FRONT_OF": {
+    "config": null,
+    "status": "REJECTED: no feasible configuration",
+    "baseline": {
+     "flicker": 0.17009670220679396,
+     "type3_share": 0.0,
+     "neg_onsets_per_min": 5.6006350969265695,
+     "t1_precision": 1.0,
+     "t1_recall": null,
+     "t3_wrong_rate": 0.0,
+     "identity_safe_rate": 1.0,
+     "ends": 4033,
+     "created_unobserved": 0,
+     "inj": {
+      "T1:n": 3026,
+      "T1:CUTTING_IN_FRONT_OF|disp": 533,
+      "T1:CUTTING_IN_FRONT_OF|inter": 533,
+      "T1:CROSSING_PATH|disp": 53,
+      "T1:CROSSING_PATH|inter": 53,
+      "T1:INTERACTING_WITH|disp": 2414,
+      "T1:INTERACTING_WITH|inter": 2414,
+      "T2:n": 1223,
+      "T2:safe_abstention": 1223,
+      "T3:n": 593,
+      "T3:safe_abstention": 593,
+      "T3:n_with_competitor": 472,
+      "T3:wrong_with_competitor": 0
+     }
+    },
+    "stability": {
+     "fold_selections": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "folds_with_other_method": 0,
+     "folds_at_boundary": 0,
+     "final_at_boundary": false,
+     "verdict": "stable"
+    }
+   },
+   "CROSSING_PATH": {
+    "config": null,
+    "status": "REJECTED: no feasible configuration",
+    "baseline": {
+     "flicker": 0.3745819397993311,
+     "type3_share": 0.0,
+     "neg_onsets_per_min": 0.35483475785322444,
+     "t1_precision": 1.0,
+     "t1_recall": null,
+     "t3_wrong_rate": 0.0,
+     "identity_safe_rate": 1.0,
+     "ends": 299,
+     "created_unobserved": 0,
+     "inj": {
+      "T1:n": 3026,
+      "T1:CUTTING_IN_FRONT_OF|disp": 533,
+      "T1:CUTTING_IN_FRONT_OF|inter": 533,
+      "T1:CROSSING_PATH|disp": 53,
+      "T1:CROSSING_PATH|inter": 53,
+      "T1:INTERACTING_WITH|disp": 2414,
+      "T1:INTERACTING_WITH|inter": 2414,
+      "T2:n": 1223,
+      "T2:safe_abstention": 1223,
+      "T3:n": 593,
+      "T3:safe_abstention": 593,
+      "T3:n_with_competitor": 472,
+      "T3:wrong_with_competitor": 0
+     }
+    },
+    "stability": {
+     "fold_selections": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "folds_with_other_method": 0,
+     "folds_at_boundary": 0,
+     "final_at_boundary": false,
+     "verdict": "stable"
+    }
+   },
+   "INTERACTING_WITH": {
+    "config": null,
+    "status": "REJECTED: no feasible configuration",
+    "baseline": {
+     "flicker": 0.1731403567822282,
+     "type3_share": 0.0,
+     "neg_onsets_per_min": 22.14680362528954,
+     "t1_precision": 1.0,
+     "t1_recall": null,
+     "t3_wrong_rate": 0.0,
+     "identity_safe_rate": 1.0,
+     "ends": 14855,
+     "created_unobserved": 0,
+     "inj": {
+      "T1:n": 3026,
+      "T1:CUTTING_IN_FRONT_OF|disp": 533,
+      "T1:CUTTING_IN_FRONT_OF|inter": 533,
+      "T1:CROSSING_PATH|disp": 53,
+      "T1:CROSSING_PATH|inter": 53,
+      "T1:INTERACTING_WITH|disp": 2414,
+      "T1:INTERACTING_WITH|inter": 2414,
+      "T2:n": 1223,
+      "T2:safe_abstention": 1223,
+      "T3:n": 593,
+      "T3:safe_abstention": 593,
+      "T3:n_with_competitor": 472,
+      "T3:wrong_with_competitor": 0
+     }
+    },
+    "stability": {
+     "fold_selections": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "folds_with_other_method": 0,
+     "folds_at_boundary": 0,
+     "final_at_boundary": false,
+     "verdict": "stable"
+    }
+   }
+  },
+  "F0": {
+   "lead_changes": 27437,
+   "share_y2diff_lt_0.02_and_old_in_corridor": 0.24007726792287787,
+   "share_old_absent": 0.37033932281226084,
+   "share_y2diff_lt_0.02": 0.3864125086561942,
+   "new_lead_len_median_steps": 2.0,
+   "H_F_supported": false
+  },
+  "F1": {
+   "config": null,
+   "status": "not run: H-F not supported on DEV80 (\u00a75)"
+  }
+ },
+ "frozen": {
+  "B": {
+   "APPROACHING": {
+    "config": "B2_m5",
+    "BF": "t0.17",
+    "BF_out_of_grid": false,
+    "status": "selected",
+    "stability": "stable"
+   },
+   "MOVING_AWAY": {
+    "config": "B2_m5",
+    "BF": "t0.18",
+    "BF_out_of_grid": false,
+    "status": "selected",
+    "stability": "stable"
+   },
+   "POTENTIAL_CONFLICT": {
+    "config": "B4_q0.25",
+    "BF": "tau1.6",
+    "BF_out_of_grid": false,
+    "status": "selected",
+    "stability": "kh\u00f4ng k\u1ebft lu\u1eadn \u0111\u01b0\u1ee3c (unstable)"
+   }
+  },
+  "A": {
+   "CUTTING_IN_FRONT_OF": {
+    "config": null,
+    "status": "REJECTED: no feasible configuration",
+    "stability": "stable"
+   },
+   "CROSSING_PATH": {
+    "config": null,
+    "status": "REJECTED: no feasible configuration",
+    "stability": "stable"
+   },
+   "INTERACTING_WITH": {
+    "config": null,
+    "status": "REJECTED: no feasible configuration",
+    "stability": "stable"
+   }
+  },
+  "F": {
+   "H_F_supported_on_DEV80": false,
+   "F1": null,
+   "status": "not run: H-F not supported on DEV80 (\u00a75)",
+   "stability": null
+  },
+  "prereg_sha256": "dc2ff06272a87f43b42a9e54708af880666a043f71ed45035dcac955ecbc99e0",
+  "dev80_sha256": "819c5b1f839d2c5f3a934b642ff08dbaa0f4b7ed425417d1b878e7909318328f"
+ },
+ "dev80_injection_manifest_sha256": "a1359b012457f460a2db590533f5314a1052320ff68b76ed2e92f9e8fce9a2c5",
+ "injections": {
+  "T1": 3026,
+  "T2": 1223,
+  "T3": 593
+ },
+ "heldout_or_lockbox_files_opened": 0,
+ "provenance": {
+  "safedrive_v4/evaluation/round2_core.py": "fd5a80c26af7b86ce3d8bd899a4856c594590959370d691d38c5dab43e9cd942",
+  "safedrive_v4/evaluation/round2_select.py": "e46edae092bfbd4d45965a0617f90389e87d12b96a12e8b6a68fbab605cee39a",
+  "safedrive_v4/scene_graph/builder.py": "f1142c220b90fca45444fc21f6a5f787eee66d6627ecd15904515e0cfdb1476b",
+  "safedrive_v4/configs/v4_default.json": "0d212830fb355f3d49fb0dc86651a045dc0349a38b77192f0b2fb109fdfd7add",
+  "data/processed/splits_full.json": "49654f7d93aeba25bbd0c24ed06ecbf432f203f4419ad373cb86547c699e9c09",
+  "experiments/v4/ai_core_benchmark/round2_split.json": "a1489e421444f41da08790266ef181303b10325ef5429fb268cd521f763d92c5"
+ },
+ "seconds": 1767.7
+}
