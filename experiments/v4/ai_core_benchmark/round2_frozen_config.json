@@ -1,0 +1,50 @@
+{
+ "B": {
+  "APPROACHING": {
+   "config": "B2_m5",
+   "BF": "t0.17",
+   "BF_out_of_grid": false,
+   "status": "selected",
+   "stability": "stable"
+  },
+  "MOVING_AWAY": {
+   "config": "B2_m5",
+   "BF": "t0.18",
+   "BF_out_of_grid": false,
+   "status": "selected",
+   "stability": "stable"
+  },
+  "POTENTIAL_CONFLICT": {
+   "config": "B4_q0.25",
+   "BF": "tau1.6",
+   "BF_out_of_grid": false,
+   "status": "selected",
+   "stability": "kh\u00f4ng k\u1ebft lu\u1eadn \u0111\u01b0\u1ee3c (unstable)"
+  }
+ },
+ "A": {
+  "CUTTING_IN_FRONT_OF": {
+   "config": null,
+   "status": "REJECTED: no feasible configuration",
+   "stability": "stable"
+  },
+  "CROSSING_PATH": {
+   "config": null,
+   "status": "REJECTED: no feasible configuration",
+   "stability": "stable"
+  },
+  "INTERACTING_WITH": {
+   "config": null,
+   "status": "REJECTED: no feasible configuration",
+   "stability": "stable"
+  }
+ },
+ "F": {
+  "H_F_supported_on_DEV80": false,
+  "F1": null,
+  "status": "not run: H-F not supported on DEV80 (\u00a75)",
+  "stability": null
+ },
+ "prereg_sha256": "dc2ff06272a87f43b42a9e54708af880666a043f71ed45035dcac955ecbc99e0",
+ "dev80_sha256": "819c5b1f839d2c5f3a934b642ff08dbaa0f4b7ed425417d1b878e7909318328f"
+}

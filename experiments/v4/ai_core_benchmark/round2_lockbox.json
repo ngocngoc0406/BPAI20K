@@ -1,0 +1,411 @@
+{
+ "tag": "round2_lockbox",
+ "on": "lockbox",
+ "videos": 256,
+ "created": "2026-12-02T21:11:49",
+ "prereg_sha256": "dc2ff06272a87f43b42a9e54708af880666a043f71ed45035dcac955ecbc99e0",
+ "frozen_config_sha256": "e507154e959632a5beaec0eeac02f13d264a1a679ea022a88045b258458340ff",
+ "frozen": {
+  "B": {
+   "APPROACHING": {
+    "config": "B2_m5",
+    "BF": "t0.17",
+    "BF_out_of_grid": false,
+    "status": "selected",
+    "stability": "stable"
+   },
+   "MOVING_AWAY": {
+    "config": "B2_m5",
+    "BF": "t0.18",
+    "BF_out_of_grid": false,
+    "status": "selected",
+    "stability": "stable"
+   },
+   "POTENTIAL_CONFLICT": {
+    "config": "B4_q0.25",
+    "BF": "tau1.6",
+    "BF_out_of_grid": false,
+    "status": "selected",
+    "stability": "kh\u00f4ng k\u1ebft lu\u1eadn \u0111\u01b0\u1ee3c (unstable)"
+   }
+  },
+  "A": {
+   "CUTTING_IN_FRONT_OF": {
+    "config": null,
+    "status": "REJECTED: no feasible configuration",
+    "stability": "stable"
+   },
+   "CROSSING_PATH": {
+    "config": null,
+    "status": "REJECTED: no feasible configuration",
+    "stability": "stable"
+   },
+   "INTERACTING_WITH": {
+    "config": null,
+    "status": "REJECTED: no feasible configuration",
+    "stability": "stable"
+   }
+  },
+  "F": {
+   "H_F_supported_on_DEV80": false,
+   "F1": null,
+   "status": "not run: H-F not supported on DEV80 (\u00a75)",
+   "stability": null
+  },
+  "prereg_sha256": "dc2ff06272a87f43b42a9e54708af880666a043f71ed45035dcac955ecbc99e0",
+  "dev80_sha256": "819c5b1f839d2c5f3a934b642ff08dbaa0f4b7ed425417d1b878e7909318328f"
+ },
+ "replication_symmetric_diff_total": {
+  "APPROACHING": 0,
+  "MOVING_AWAY": 0,
+  "POTENTIAL_CONFLICT": 0,
+  "A0:CUTTING_IN_FRONT_OF": 0,
+  "A0:CROSSING_PATH": 0,
+  "A0:INTERACTING_WITH": 0,
+  "F0:FOLLOWING": 0
+ },
+ "B": {
+  "APPROACHING": {
+   "config": "B2_m5",
+   "BF": "t0.17",
+   "B-1_flicker_vs_B0": {
+    "estimate": -0.07448047137569672,
+    "ci95": [
+     -0.08395076236458489,
+     -0.06468016649032966
+    ],
+    "p_one_sided_ge0": 0.0,
+    "pass": true
+   },
+   "B-2_flicker_vs_BF": {
+    "estimate": -0.07015345354148719,
+    "ci95": [
+     -0.07975582495667177,
+     -0.060584661582328024
+    ],
+    "p_one_sided_ge0": 0.0,
+    "pass": true
+   },
+   "B-3_fp": {
+    "estimate": -0.005753458195617581,
+    "ci95": [
+     -0.007785390182401235,
+     -0.003510722970382791
+    ],
+    "p_one_sided_ge0": 0.0,
+    "pass": true
+   },
+   "B-4_recall": {
+    "estimate": 0.03365900154890977,
+    "ci95": [
+     0.028793446250586247,
+     0.038761442081552085
+    ],
+    "p_one_sided_ge0": 1.0,
+    "pass": true
+   },
+   "B-5_precision": {
+    "method": 0.9528174148526195,
+    "B0": 0.9428837609287659,
+    "pass": true
+   },
+   "B-6_negative_onsets": {
+    "onsets_relative": {
+     "estimate": -0.18590171225261287,
+     "ci95": [
+      -0.20626809249675748,
+      -0.16857441555647168
+     ]
+    },
+    "contrary_relative": {
+     "estimate": -0.5086705202312138,
+     "ci95": [
+      -0.565600264923023,
+      -0.4434466575091575
+     ]
+    },
+    "pass": true
+   },
+   "B-7_onset_latency": {
+    "median_increase": 0.0,
+    "p90_increase": 0.1,
+    "paired_episodes": 2674,
+    "pass": true
+   },
+   "B-7b_offset_latency": {
+    "median_increase": 0.2,
+    "pass": true
+   },
+   "B-8_early_evidence": {
+    "share": 0.9453125,
+    "B0_share": 0.953125,
+    "paired": 121,
+    "median_delay": 0.0,
+    "p90_delay": 0.20000028610229492,
+    "pass": true
+   },
+   "B-9_cost_ms": {
+    "mean": 0.04222119901195909,
+    "p95": 0.0635,
+    "pass": true
+   },
+   "reference_episodes_on_set": 2706,
+   "verdict": "\u0110\u1ea0T",
+   "dev80_stability": "stable"
+  },
+  "MOVING_AWAY": {
+   "config": "B2_m5",
+   "BF": "t0.18",
+   "B-1_flicker_vs_B0": {
+    "estimate": -0.054145758695478496,
+    "ci95": [
+     -0.06923193900307957,
+     -0.0389417179894644
+    ],
+    "p_one_sided_ge0": 0.0,
+    "pass": true
+   },
+   "B-2_flicker_vs_BF": {
+    "estimate": -0.04641750766349742,
+    "ci95": [
+     -0.06391455895368194,
+     -0.030874458318238273
+    ],
+    "p_one_sided_ge0": 0.0,
+    "pass": true
+   },
+   "B-3_fp": {
+    "estimate": -0.006536907822254866,
+    "ci95": [
+     -0.008560733998506766,
+     -0.004703563916969406
+    ],
+    "p_one_sided_ge0": 0.0,
+    "pass": true
+   },
+   "B-4_recall": {
+    "estimate": 0.029033270558694202,
+    "ci95": [
+     0.02104400987008152,
+     0.03680701372582183
+    ],
+    "p_one_sided_ge0": 1.0,
+    "pass": true
+   },
+   "B-5_precision": {
+    "method": 0.9031505250875146,
+    "B0": 0.8759453884687163,
+    "pass": true
+   },
+   "B-6_negative_onsets": {
+    "onsets_relative": {
+     "estimate": -0.33184523809523814,
+     "ci95": [
+      -0.3614639921082339,
+      -0.3003338774888869
+     ]
+    },
+    "contrary_relative": {
+     "estimate": -0.5606557377049181,
+     "ci95": [
+      -0.6351811332336664,
+      -0.4803615196078433
+     ]
+    },
+    "pass": true
+   },
+   "B-7_onset_latency": {
+    "median_increase": 0.0,
+    "p90_increase": 0.2,
+    "paired_episodes": 810,
+    "pass": true
+   },
+   "B-7b_offset_latency": {
+    "median_increase": 0.6,
+    "pass": false
+   },
+   "B-9_cost_ms": {
+    "mean": 0.04222119901195909,
+    "p95": 0.0635,
+    "pass": true
+   },
+   "reference_episodes_on_set": 848,
+   "verdict": "B\u00c1C B\u1ece",
+   "dev80_stability": "stable"
+  },
+  "POTENTIAL_CONFLICT": {
+   "config": "B4_q0.25",
+   "BF": "tau1.6",
+   "B-1_flicker_vs_B0": {
+    "estimate": -0.052225394345143644,
+    "ci95": [
+     -0.06331637597151456,
+     -0.04125686480618522
+    ],
+    "p_one_sided_ge0": 0.0,
+    "pass": true
+   },
+   "B-2_flicker_vs_BF": {
+    "estimate": -0.041360482329706544,
+    "ci95": [
+     -0.05280453109718929,
+     -0.029407972243369326
+    ],
+    "p_one_sided_ge0": 0.0,
+    "pass": true
+   },
+   "B-3_fp": {
+    "estimate": -0.00021495103893002122,
+    "ci95": [
+     -0.0007936539435586906,
+     0.00032740055612537415
+    ],
+    "p_one_sided_ge0": 0.2355,
+    "pass": true
+   },
+   "B-4_recall": {
+    "estimate": 0.007658167261334947,
+    "ci95": [
+     0.0014299863070153076,
+     0.014501521818777249
+    ],
+    "p_one_sided_ge0": 0.99,
+    "pass": true
+   },
+   "B-5_precision": {
+    "method": 0.9781314279527985,
+    "B0": 0.9769600349421271,
+    "pass": true
+   },
+   "B-6_negative_onsets": {
+    "onsets_relative": {
+     "estimate": -0.11892797319933002,
+     "ci95": [
+      -0.14697859323446427,
+      -0.09304430375392972
+     ]
+    },
+    "contrary_relative": {
+     "estimate": -0.27450980392156865,
+     "ci95": [
+      -0.5313020833333333,
+      -0.08509736747205199
+     ]
+    },
+    "pass": true
+   },
+   "B-7_onset_latency": {
+    "median_increase": 0.0,
+    "p90_increase": 0.09999999999999998,
+    "paired_episodes": 1016,
+    "pass": true
+   },
+   "B-7b_offset_latency": {
+    "median_increase": 0.2,
+    "pass": true
+   },
+   "B-9_cost_ms": {
+    "mean": 0.003830810373044931,
+    "p95": 0.0075,
+    "pass": true
+   },
+   "reference_episodes_on_set": 1027,
+   "verdict": "kh\u00f4ng k\u1ebft lu\u1eadn \u0111\u01b0\u1ee3c (l\u1ef1a ch\u1ecdn kh\u00f4ng \u1ed5n \u0111\u1ecbnh tr\u00ean DEV80)",
+   "dev80_stability": "kh\u00f4ng k\u1ebft lu\u1eadn \u0111\u01b0\u1ee3c (unstable)"
+  }
+ },
+ "A": {
+  "CUTTING_IN_FRONT_OF": {
+   "config": null,
+   "verdict": "REJECTED: no feasible configuration"
+  },
+  "CROSSING_PATH": {
+   "config": null,
+   "verdict": "REJECTED: no feasible configuration"
+  },
+  "INTERACTING_WITH": {
+   "config": null,
+   "verdict": "REJECTED: no feasible configuration"
+  }
+ },
+ "F": {
+  "F1": null,
+  "status": "not run: H-F not supported on DEV80 (\u00a75)"
+ },
+ "subgroups_light": {
+  "B|APPROACHING|Normal": {
+   "videos": 231,
+   "baseline_segment_ends": 10039,
+   "flicker_method": 0.18617558022199798,
+   "flicker_baseline": 0.262575953780257,
+   "note": "descriptive; < 30 segments not interpreted"
+  },
+  "B|APPROACHING|Twilight": {
+   "videos": 15,
+   "baseline_segment_ends": 623,
+   "flicker_method": 0.1743295019157088,
+   "flicker_baseline": 0.23274478330658105,
+   "note": "descriptive; < 30 segments not interpreted"
+  },
+  "B|APPROACHING|Dark": {
+   "videos": 9,
+   "baseline_segment_ends": 179,
+   "flicker_method": 0.25316455696202533,
+   "flicker_baseline": 0.2905027932960894,
+   "note": "descriptive; < 30 segments not interpreted"
+  },
+  "B|MOVING_AWAY|Normal": {
+   "videos": 231,
+   "baseline_segment_ends": 4741,
+   "flicker_method": 0.1717557251908397,
+   "flicker_baseline": 0.22822189411516558,
+   "note": "descriptive; < 30 segments not interpreted"
+  },
+  "B|MOVING_AWAY|Twilight": {
+   "videos": 15,
+   "baseline_segment_ends": 275,
+   "flicker_method": 0.18781725888324874,
+   "flicker_baseline": 0.20363636363636364,
+   "note": "descriptive; < 30 segments not interpreted"
+  },
+  "B|MOVING_AWAY|Dark": {
+   "videos": 9,
+   "baseline_segment_ends": 40,
+   "flicker_method": 0.1111111111111111,
+   "flicker_baseline": 0.175,
+   "note": "descriptive; < 30 segments not interpreted"
+  },
+  "B|POTENTIAL_CONFLICT|Normal": {
+   "videos": 231,
+   "baseline_segment_ends": 3430,
+   "flicker_method": 0.167332002661344,
+   "flicker_baseline": 0.21865889212827988,
+   "note": "descriptive; < 30 segments not interpreted"
+  },
+  "B|POTENTIAL_CONFLICT|Twilight": {
+   "videos": 15,
+   "baseline_segment_ends": 217,
+   "flicker_method": 0.19021739130434784,
+   "flicker_baseline": 0.2626728110599078,
+   "note": "descriptive; < 30 segments not interpreted"
+  },
+  "B|POTENTIAL_CONFLICT|Dark": {
+   "videos": 9,
+   "baseline_segment_ends": 58,
+   "flicker_method": 0.15517241379310345,
+   "flicker_baseline": 0.1896551724137931,
+   "note": "descriptive; < 30 segments not interpreted"
+  }
+ },
+ "heldout_or_other_partition_files_opened": 0,
+ "provenance": {
+  "safedrive_v4/evaluation/round2_core.py": "fd5a80c26af7b86ce3d8bd899a4856c594590959370d691d38c5dab43e9cd942",
+  "safedrive_v4/evaluation/round2_select.py": "e46edae092bfbd4d45965a0617f90389e87d12b96a12e8b6a68fbab605cee39a",
+  "safedrive_v4/evaluation/round2_score_lb.py": "61450f5a709386cc1bb668258e533f99460ea1f50ff1b7571cc55c12649b8832",
+  "safedrive_v4/scene_graph/builder.py": "f1142c220b90fca45444fc21f6a5f787eee66d6627ecd15904515e0cfdb1476b",
+  "safedrive_v4/configs/v4_default.json": "0d212830fb355f3d49fb0dc86651a045dc0349a38b77192f0b2fb109fdfd7add",
+  "experiments/v4/ai_core_benchmark/round2_split.json": "a1489e421444f41da08790266ef181303b10325ef5429fb268cd521f763d92c5"
+ },
+ "manifest_sha256_per_video": "ab4c6904abc1b9cfbb154276181b3d19807c29177e3828af3f0efa270c701dad",
+ "seconds": 233.6
+}
