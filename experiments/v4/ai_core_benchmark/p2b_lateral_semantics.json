@@ -1,0 +1,3743 @@
+{
+ "tag": "p2b_lateral_semantics",
+ "created": "2026-12-02T12:32:22",
+ "scope": "verification only (synthetic scenes); no product code changed; the default builder config is used unchanged",
+ "definitions": "AI-core audit P2b (verification only): what is the scene-graph image velocity v = (vx, vy), and which velocity do the lateral\nrelations need?  Synthetic scenes with KNOWN camera and object motion (same geometry as P2); no product code is changed.\n\n    python -m safedrive_v4.evaluation.p2b_lateral_semantics --tag p2b_lateral_semantics\n\nBuilder quantity: the unchanged SceneGraphBuilder (default config, two_point, k = 3) velocity_estimate (image units / s), with\nthe same six camera transforms as P2 (none, rotation_ideal, road_ideal, est_road, est_urban, est_open).\n\nThree ground-truth velocities of the box centre (x = image widths, central difference over +-1 step):\n  v_img      true derivative of the object's image position (what the camera actually sees, ego frame). The right input for\n             POTENTIAL_CONFLICT, which extrapolates the IMAGE position 1.5 s ahead (constant-velocity image prediction).\n  lat_ego    fx * dX_cam/dt / Z: lateral motion relative to the ego camera frame (includes the ego's own yaw: a parked object\n             moves laterally in the ego frame while the ego turns), WITHOUT the looming term (x - 0.5) * g that forward\n             approach adds to image motion. \"Is the object entering the ego's current heading corridor sideways?\"\n  lat_own    fx * (v_obj_world . x_cam) / Z: the object's OWN world lateral velocity seen along the camera x axis (0 for a parked\n             car; ego yaw removed). \"Is the object itself moving sideways (cutting in / crossing)?\"\n             On straight ego paths lat_ego == lat_own; they differ only while the ego turns.\nAnalytic candidate computed outside the builder (not in product code): vx_scale = vx_raw - (cx - 0.5) * g_raw, i.e. raw image\nvelocity minus the looming term predicted from the object's OWN scale growth (image x = 0.5 + fx X / Z gives\ndx/dt = fx Xdot / Z + (x - 0.5) * g_cam).\nExpected relations use the builder's own rules and thresholds with the TRUE velocity substituted:\n  CUTTING_IN_FRONT_OF (vehicle in an adjacent region, lat_in = -sign(x - 0.5) vx > 0.08, gap to corridor < lat_in * 1.5 s)\n  and CROSSING_PATH (pedestrian / bicycle in corridor or adjacent, |vx| > 0.10, in corridor or lat_in > 0) with lat_own\n  (the object's own sideways motion); POTENTIAL_CONFLICT (image position + v * 1.5 s inside the bottom corridor zone, or\n  tau < 2 s in the corridor) with v_img.\n",
+ "scene_graph_config_hash": "8f82a62f706c367f04f020f5025005b8fdb6fd43a52f83cb4822907b7253a377",
+ "summary_by_transform": {
+  "none": {
+   "cases": 13,
+   "relations_match_expected": 11,
+   "mean_abs_vx_minus_v_img_x": 0.020334256921671907,
+   "mean_abs_vy_minus_v_img_y": 0.010228383804046568,
+   "mean_abs_vx_minus_lat_own": 0.07818307130844529,
+   "mean_abs_vx_minus_lat_ego": 0.05510768666229168,
+   "per_relation": {
+    "CUTTING_IN_FRONT_OF": {
+     "expected": 3,
+     "emitted_correctly": 2,
+     "missed": 1,
+     "false": 0
+    },
+    "CROSSING_PATH": {
+     "expected": 2,
+     "emitted_correctly": 1,
+     "missed": 1,
+     "false": 0
+    },
+    "POTENTIAL_CONFLICT": {
+     "expected": 4,
+     "emitted_correctly": 4,
+     "missed": 0,
+     "false": 0
+    }
+   }
+  },
+  "rotation_ideal": {
+   "cases": 13,
+   "relations_match_expected": 11,
+   "mean_abs_vx_minus_v_img_x": 0.04365397174929088,
+   "mean_abs_vy_minus_v_img_y": 0.010321372146438083,
+   "mean_abs_vx_minus_lat_own": 0.055183378859035244,
+   "mean_abs_vx_minus_lat_ego": 0.07663943391489621,
+   "per_relation": {
+    "CUTTING_IN_FRONT_OF": {
+     "expected": 3,
+     "emitted_correctly": 2,
+     "missed": 1,
+     "false": 0
+    },
+    "CROSSING_PATH": {
+     "expected": 2,
+     "emitted_correctly": 1,
+     "missed": 1,
+     "false": 0
+    },
+    "POTENTIAL_CONFLICT": {
+     "expected": 4,
+     "emitted_correctly": 4,
+     "missed": 0,
+     "false": 0
+    }
+   }
+  },
+  "road_ideal": {
+   "cases": 13,
+   "relations_match_expected": 7,
+   "mean_abs_vx_minus_v_img_x": 0.17118813943743946,
+   "mean_abs_vy_minus_v_img_y": 0.1401870812771315,
+   "mean_abs_vx_minus_lat_own": 0.11439301869068631,
+   "mean_abs_vx_minus_lat_ego": 0.13381572981992218,
+   "per_relation": {
+    "CUTTING_IN_FRONT_OF": {
+     "expected": 3,
+     "emitted_correctly": 3,
+     "missed": 0,
+     "false": 2
+    },
+    "CROSSING_PATH": {
+     "expected": 2,
+     "emitted_correctly": 1,
+     "missed": 1,
+     "false": 0
+    },
+    "POTENTIAL_CONFLICT": {
+     "expected": 4,
+     "emitted_correctly": 0,
+     "missed": 4,
+     "false": 0
+    }
+   }
+  },
+  "est_road": {
+   "cases": 13,
+   "relations_match_expected": 11,
+   "mean_abs_vx_minus_v_img_x": 0.020947061919352323,
+   "mean_abs_vy_minus_v_img_y": 0.01062105409596119,
+   "mean_abs_vx_minus_lat_own": 0.07859287790916566,
+   "mean_abs_vx_minus_lat_ego": 0.05551749326301204,
+   "per_relation": {
+    "CUTTING_IN_FRONT_OF": {
+     "expected": 3,
+     "emitted_correctly": 2,
+     "missed": 1,
+     "false": 0
+    },
+    "CROSSING_PATH": {
+     "expected": 2,
+     "emitted_correctly": 1,
+     "missed": 1,
+     "false": 0
+    },
+    "POTENTIAL_CONFLICT": {
+     "expected": 4,
+     "emitted_correctly": 4,
+     "missed": 0,
+     "false": 0
+    }
+   }
+  },
+  "est_urban": {
+   "cases": 13,
+   "relations_match_expected": 7,
+   "mean_abs_vx_minus_v_img_x": 0.08776843103330281,
+   "mean_abs_vy_minus_v_img_y": 0.041551929659365654,
+   "mean_abs_vx_minus_lat_own": 0.05496281061126619,
+   "mean_abs_vx_minus_lat_ego": 0.07391964848699317,
+   "per_relation": {
+    "CUTTING_IN_FRONT_OF": {
+     "expected": 3,
+     "emitted_correctly": 2,
+     "missed": 1,
+     "false": 1
+    },
+    "CROSSING_PATH": {
+     "expected": 2,
+     "emitted_correctly": 1,
+     "missed": 1,
+     "false": 0
+    },
+    "POTENTIAL_CONFLICT": {
+     "expected": 4,
+     "emitted_correctly": 0,
+     "missed": 4,
+     "false": 0
+    }
+   }
+  },
+  "est_open": {
+   "cases": 13,
+   "relations_match_expected": 8,
+   "mean_abs_vx_minus_v_img_x": 0.08597093297815203,
+   "mean_abs_vy_minus_v_img_y": 0.05450125894883063,
+   "mean_abs_vx_minus_lat_own": 0.050091428023341274,
+   "mean_abs_vx_minus_lat_ego": 0.07003841714134275,
+   "per_relation": {
+    "CUTTING_IN_FRONT_OF": {
+     "expected": 3,
+     "emitted_correctly": 2,
+     "missed": 1,
+     "false": 1
+    },
+    "CROSSING_PATH": {
+     "expected": 2,
+     "emitted_correctly": 1,
+     "missed": 1,
+     "false": 0
+    },
+    "POTENTIAL_CONFLICT": {
+     "expected": 4,
+     "emitted_correctly": 1,
+     "missed": 3,
+     "false": 0
+    }
+   }
+  },
+  "candidate_vx_scale_corrected (from none)": {
+   "cases": 13,
+   "mean_abs_minus_lat_own": 0.0527347215637251,
+   "mean_abs_minus_lat_ego": 0.035305133455639445,
+   "mean_abs_minus_lat_own_straight_cases": 0.042226905742587105
+  },
+  "analytic_hybrid (raw v for PC / tau, scale-corrected vx for cut-in / crossing)": {
+   "cases": 13,
+   "relations_match_expected": 10,
+   "per_relation": {
+    "CUTTING_IN_FRONT_OF": {
+     "expected": 3,
+     "emitted_correctly": 3,
+     "missed": 0,
+     "false": 1
+    },
+    "CROSSING_PATH": {
+     "expected": 2,
+     "emitted_correctly": 0,
+     "missed": 2,
+     "false": 0
+    },
+    "POTENTIAL_CONFLICT": {
+     "expected": 4,
+     "emitted_correctly": 4,
+     "missed": 0,
+     "false": 0
+    }
+   },
+   "cases_detail": [
+    {
+     "case": "L01 camera still, car cutting in from the right 2 m/s",
+     "hybrid_relations": [
+      "CUTTING_IN_FRONT_OF"
+     ],
+     "expected_relations": [
+      "CUTTING_IN_FRONT_OF"
+     ],
+     "match": true
+    },
+    {
+     "case": "L02 ego 10 m/s, adjacent car same speed, no lateral motion",
+     "hybrid_relations": [],
+     "expected_relations": [],
+     "match": true
+    },
+    {
+     "case": "L03 ego 10 m/s, adjacent car same speed cutting in 2 m/s",
+     "hybrid_relations": [
+      "CUTTING_IN_FRONT_OF"
+     ],
+     "expected_relations": [
+      "CUTTING_IN_FRONT_OF"
+     ],
+     "match": true
+    },
+    {
+     "case": "L03b ego 10 m/s, slower adjacent car 6 m/s cutting in 2 m/s",
+     "hybrid_relations": [
+      "CUTTING_IN_FRONT_OF"
+     ],
+     "expected_relations": [
+      "CUTTING_IN_FRONT_OF"
+     ],
+     "match": true
+    },
+    {
+     "case": "L04 ego 10 m/s, parked car in the adjacent lane",
+     "hybrid_relations": [
+      "CUTTING_IN_FRONT_OF"
+     ],
+     "expected_relations": [],
+     "match": false
+    },
+    {
+     "case": "L05 ego 10 m/s, slower adjacent car 6 m/s, no lateral motion",
+     "hybrid_relations": [],
+     "expected_relations": [],
+     "match": true
+    },
+    {
+     "case": "L06 camera still, pedestrian crossing 1.5 m/s",
+     "hybrid_relations": [],
+     "expected_relations": [
+      "CROSSING_PATH"
+     ],
+     "match": false
+    },
+    {
+     "case": "L07 ego 10 m/s, pedestrian running across 2 m/s",
+     "hybrid_relations": [
+      "POTENTIAL_CONFLICT"
+     ],
+     "expected_relations": [
+      "CROSSING_PATH",
+      "POTENTIAL_CONFLICT"
+     ],
+     "match": false
+    },
+    {
+     "case": "L08 ego 10 m/s, pedestrian standing at the roadside",
+     "hybrid_relations": [
+      "POTENTIAL_CONFLICT"
+     ],
+     "expected_relations": [
+      "POTENTIAL_CONFLICT"
+     ],
+     "match": true
+    },
+    {
+     "case": "L09 ego 6 m/s, pedestrian walking along the roadside 1.5 m/s",
+     "hybrid_relations": [],
+     "expected_relations": [],
+     "match": true
+    },
+    {
+     "case": "L10 ego 8 m/s turning left 0.2 rad/s, parked car ahead-left",
+     "hybrid_relations": [
+      "POTENTIAL_CONFLICT"
+     ],
+     "expected_relations": [
+      "POTENTIAL_CONFLICT"
+     ],
+     "match": true
+    },
+    {
+     "case": "L11 ego 8 m/s turning 0.2 rad/s, lead on the same arc and speed",
+     "hybrid_relations": [],
+     "expected_relations": [],
+     "match": true
+    },
+    {
+     "case": "L12 ego 8 m/s turning 0.2 rad/s, pedestrian standing ahead-right",
+     "hybrid_relations": [
+      "POTENTIAL_CONFLICT"
+     ],
+     "expected_relations": [
+      "POTENTIAL_CONFLICT"
+     ],
+     "match": true
+    }
+   ]
+  }
+ },
+ "cases": [
+  {
+   "case": "L01 camera still, car cutting in from the right 2 m/s",
+   "variant": "none",
+   "step": 12,
+   "Z_m": 9.0,
+   "v_img": [
+    -0.1122334455667795,
+    0.0
+   ],
+   "lat_ego": -0.11111111111111123,
+   "lat_own": -0.11111111111111123,
+   "g_cam": -0.0,
+   "region": "adjacent",
+   "builder_v": [
+    -0.11223344556677876,
+    3.7007434154171886e-16
+   ],
+   "builder_g": -0.03710690739009833,
+   "builder_vx_minus_v_img_x": 7.355227538141662e-16,
+   "builder_vx_minus_lat_own": -0.001122334455667534,
+   "builder_vy_minus_v_img_y": 3.7007434154171886e-16,
+   "builder_relations": [
+    "CUTTING_IN_FRONT_OF"
+   ],
+   "expected_relations": [
+    "CUTTING_IN_FRONT_OF"
+   ],
+   "expected_relations_if_lateral_means_ego_frame": [
+    "CUTTING_IN_FRONT_OF"
+   ],
+   "match": true,
+   "center": [
+    0.7370931537598205,
+    0.5603566529492456
+   ],
+   "area": 0.04895779930073485,
+   "kind": "car",
+   "trace_last3": [
+    {
+     "center": [
+      0.7595398428731763,
+      0.5603566529492456
+     ],
+     "v": [
+      -0.11223344556677876,
+      3.7007434154171886e-16
+     ],
+     "g": -0.03656417722202525,
+     "area": 0.04969678495055728
+    },
+    {
+     "center": [
+      0.7483164983164985,
+      0.5603566529492456
+     ],
+     "v": [
+      -0.11223344556677876,
+      3.7007434154171886e-16
+     ],
+     "g": -0.03683354311479333,
+     "area": 0.04932729212564607
+    },
+    {
+     "center": [
+      0.7370931537598205,
+      0.5603566529492456
+     ],
+     "v": [
+      -0.11223344556677876,
+      3.7007434154171886e-16
+     ],
+     "g": -0.03710690739009833,
+     "area": 0.04895779930073485
+    }
+   ],
+   "candidate_vx_scale_corrected": -0.10343565186738676
+  },
+  {
+   "case": "L01 camera still, car cutting in from the right 2 m/s",
+   "variant": "rotation_ideal",
+   "step": 12,
+   "Z_m": 9.0,
+   "v_img": [
+    -0.1122334455667795,
+    0.0
+   ],
+   "lat_ego": -0.11111111111111123,
+   "lat_own": -0.11111111111111123,
+   "g_cam": -0.0,
+   "region": "adjacent",
+   "builder_v": [
+    -0.11223344556677876,
+    3.7007434154171886e-16
+   ],
+   "builder_g": -0.03710690739009833,
+   "builder_vx_minus_v_img_x": 7.355227538141662e-16,
+   "builder_vx_minus_lat_own": -0.001122334455667534,
+   "builder_vy_minus_v_img_y": 3.7007434154171886e-16,
+   "builder_relations": [
+    "CUTTING_IN_FRONT_OF"
+   ],
+   "expected_relations": [
+    "CUTTING_IN_FRONT_OF"
+   ],
+   "expected_relations_if_lateral_means_ego_frame": [
+    "CUTTING_IN_FRONT_OF"
+   ],
+   "match": true,
+   "center": [
+    0.7370931537598205,
+    0.5603566529492456
+   ],
+   "area": 0.04895779930073485,
+   "kind": "car",
+   "trace_last3": null,
+   "candidate_vx_scale_corrected": -0.10343565186738676
+  },
+  {
+   "case": "L01 camera still, car cutting in from the right 2 m/s",
+   "variant": "road_ideal",
+   "step": 12,
+   "Z_m": 9.0,
+   "v_img": [
+    -0.1122334455667795,
+    0.0
+   ],
+   "lat_ego": -0.11111111111111123,
+   "lat_own": -0.11111111111111123,
+   "g_cam": -0.0,
+   "region": "adjacent",
+   "builder_v": [
+    -0.11223344556677876,
+    3.7007434154171886e-16
+   ],
+   "builder_g": -0.03710690739009833,
+   "builder_vx_minus_v_img_x": 7.355227538141662e-16,
+   "builder_vx_minus_lat_own": -0.001122334455667534,
+   "builder_vy_minus_v_img_y": 3.7007434154171886e-16,
+   "builder_relations": [
+    "CUTTING_IN_FRONT_OF"
+   ],
+   "expected_relations": [
+    "CUTTING_IN_FRONT_OF"
+   ],
+   "expected_relations_if_lateral_means_ego_frame": [
+    "CUTTING_IN_FRONT_OF"
+   ],
+   "match": true,
+   "center": [
+    0.7370931537598205,
+    0.5603566529492456
+   ],
+   "area": 0.04895779930073485,
+   "kind": "car",
+   "trace_last3": null,
+   "candidate_vx_scale_corrected": -0.10343565186738676
+  },
+  {
+   "case": "L01 camera still, car cutting in from the right 2 m/s",
+   "variant": "est_road",
+   "step": 12,
+   "Z_m": 9.0,
+   "v_img": [
+    -0.1122334455667795,
+    0.0
+   ],
+   "lat_ego": -0.11111111111111123,
+   "lat_own": -0.11111111111111123,
+   "g_cam": -0.0,
+   "region": "adjacent",
+   "builder_v": [
+    -0.10563766335302242,
+    0.0033816830460960587
+   ],
+   "builder_g": 0.03353448895363191,
+   "builder_vx_minus_v_img_x": 0.006595782213757076,
+   "builder_vx_minus_lat_own": 0.005473447758088806,
+   "builder_vy_minus_v_img_y": 0.0033816830460960587,
+   "builder_relations": [
+    "CUTTING_IN_FRONT_OF"
+   ],
+   "expected_relations": [
+    "CUTTING_IN_FRONT_OF"
+   ],
+   "expected_relations_if_lateral_means_ego_frame": [
+    "CUTTING_IN_FRONT_OF"
+   ],
+   "match": true,
+   "center": [
+    0.7370931537598205,
+    0.5603566529492456
+   ],
+   "area": 0.04895779930073485,
+   "kind": "car",
+   "trace_last3": null,
+   "candidate_vx_scale_corrected": -0.10343565186738676
+  },
+  {
+   "case": "L01 camera still, car cutting in from the right 2 m/s",
+   "variant": "est_urban",
+   "step": 12,
+   "Z_m": 9.0,
+   "v_img": [
+    -0.1122334455667795,
+    0.0
+   ],
+   "lat_ego": -0.11111111111111123,
+   "lat_own": -0.11111111111111123,
+   "g_cam": -0.0,
+   "region": "adjacent",
+   "builder_v": [
+    -0.10284090858394102,
+    0.0003820224906384932
+   ],
+   "builder_g": -0.012721513024884779,
+   "builder_vx_minus_v_img_x": 0.009392536982838484,
+   "builder_vx_minus_lat_own": 0.008270202527170215,
+   "builder_vy_minus_v_img_y": 0.0003820224906384932,
+   "builder_relations": [
+    "CUTTING_IN_FRONT_OF"
+   ],
+   "expected_relations": [
+    "CUTTING_IN_FRONT_OF"
+   ],
+   "expected_relations_if_lateral_means_ego_frame": [
+    "CUTTING_IN_FRONT_OF"
+   ],
+   "match": true,
+   "center": [
+    0.7370931537598205,
+    0.5603566529492456
+   ],
+   "area": 0.04895779930073485,
+   "kind": "car",
+   "trace_last3": null,
+   "candidate_vx_scale_corrected": -0.10343565186738676
+  },
+  {
+   "case": "L01 camera still, car cutting in from the right 2 m/s",
+   "variant": "est_open",
+   "step": 12,
+   "Z_m": 9.0,
+   "v_img": [
+    -0.1122334455667795,
+    0.0
+   ],
+   "lat_ego": -0.11111111111111123,
+   "lat_own": -0.11111111111111123,
+   "g_cam": -0.0,
+   "region": "adjacent",
+   "builder_v": [
+    -0.11077726117517228,
+    -0.0018176990917906366
+   ],
+   "builder_g": -0.04624098771615367,
+   "builder_vx_minus_v_img_x": 0.0014561843916072181,
+   "builder_vx_minus_lat_own": 0.0003338499359389485,
+   "builder_vy_minus_v_img_y": -0.0018176990917906366,
+   "builder_relations": [
+    "CUTTING_IN_FRONT_OF"
+   ],
+   "expected_relations": [
+    "CUTTING_IN_FRONT_OF"
+   ],
+   "expected_relations_if_lateral_means_ego_frame": [
+    "CUTTING_IN_FRONT_OF"
+   ],
+   "match": true,
+   "center": [
+    0.7370931537598205,
+    0.5603566529492456
+   ],
+   "area": 0.04895779930073485,
+   "kind": "car",
+   "trace_last3": null,
+   "candidate_vx_scale_corrected": -0.10343565186738676
+  },
+  {
+   "case": "L02 ego 10 m/s, adjacent car same speed, no lateral motion",
+   "variant": "none",
+   "step": 12,
+   "Z_m": 7.999999999999998,
+   "v_img": [
+    0.0,
+    0.0
+   ],
+   "lat_ego": 0.0,
+   "lat_own": 0.0,
+   "g_cam": -0.0,
+   "region": "adjacent",
+   "builder_v": [
+    3.7007434154171886e-16,
+    3.7007434154171886e-16
+   ],
+   "builder_g": 3.700743415417189e-15,
+   "builder_vx_minus_v_img_x": 3.7007434154171886e-16,
+   "builder_vx_minus_lat_own": 3.7007434154171886e-16,
+   "builder_vy_minus_v_img_y": 3.7007434154171886e-16,
+   "builder_relations": [],
+   "expected_relations": [],
+   "expected_relations_if_lateral_means_ego_frame": [],
+   "match": true,
+   "center": [
+    0.7547189819724286,
+    0.5850241545893721
+   ],
+   "area": 0.05931117156162116,
+   "kind": "car",
+   "trace_last3": [
+    {
+     "center": [
+      0.7547189819724285,
+      0.585024154589372
+     ],
+     "v": [
+      0.0,
+      0.0
+     ],
+     "g": 0.0,
+     "area": 0.059311171561621134
+    },
+    {
+     "center": [
+      0.7547189819724285,
+      0.585024154589372
+     ],
+     "v": [
+      0.0,
+      0.0
+     ],
+     "g": 2.960594732333751e-15,
+     "area": 0.059311171561621134
+    },
+    {
+     "center": [
+      0.7547189819724286,
+      0.5850241545893721
+     ],
+     "v": [
+      3.7007434154171886e-16,
+      3.7007434154171886e-16
+     ],
+     "g": 3.700743415417189e-15,
+     "area": 0.05931117156162116
+    }
+   ],
+   "candidate_vx_scale_corrected": -5.725752537745158e-16
+  },
+  {
+   "case": "L02 ego 10 m/s, adjacent car same speed, no lateral motion",
+   "variant": "rotation_ideal",
+   "step": 12,
+   "Z_m": 7.999999999999998,
+   "v_img": [
+    0.0,
+    0.0
+   ],
+   "lat_ego": 0.0,
+   "lat_own": 0.0,
+   "g_cam": -0.0,
+   "region": "adjacent",
+   "builder_v": [
+    3.7007434154171886e-16,
+    3.7007434154171886e-16
+   ],
+   "builder_g": 3.700743415417189e-15,
+   "builder_vx_minus_v_img_x": 3.7007434154171886e-16,
+   "builder_vx_minus_lat_own": 3.7007434154171886e-16,
+   "builder_vy_minus_v_img_y": 3.7007434154171886e-16,
+   "builder_relations": [],
+   "expected_relations": [],
+   "expected_relations_if_lateral_means_ego_frame": [],
+   "match": true,
+   "center": [
+    0.7547189819724286,
+    0.5850241545893721
+   ],
+   "area": 0.05931117156162116,
+   "kind": "car",
+   "trace_last3": null,
+   "candidate_vx_scale_corrected": -5.725752537745158e-16
+  },
+  {
+   "case": "L02 ego 10 m/s, adjacent car same speed, no lateral motion",
+   "variant": "road_ideal",
+   "step": 12,
+   "Z_m": 7.999999999999998,
+   "v_img": [
+    0.0,
+    0.0
+   ],
+   "lat_ego": 0.0,
+   "lat_own": 0.0,
+   "g_cam": -0.0,
+   "region": "adjacent",
+   "builder_v": [
+    -0.4315812753937602,
+    -0.3692218999797418
+   ],
+   "builder_g": -1.3824443239344817,
+   "builder_vx_minus_v_img_x": -0.4315812753937602,
+   "builder_vx_minus_lat_own": -0.4315812753937602,
+   "builder_vy_minus_v_img_y": -0.3692218999797418,
+   "builder_relations": [
+    "CUTTING_IN_FRONT_OF"
+   ],
+   "expected_relations": [],
+   "expected_relations_if_lateral_means_ego_frame": [],
+   "match": false,
+   "center": [
+    0.7547189819724286,
+    0.5850241545893721
+   ],
+   "area": 0.05931117156162116,
+   "kind": "car",
+   "trace_last3": null,
+   "candidate_vx_scale_corrected": -5.725752537745158e-16
+  },
+  {
+   "case": "L02 ego 10 m/s, adjacent car same speed, no lateral motion",
+   "variant": "est_road",
+   "step": 12,
+   "Z_m": 7.999999999999998,
+   "v_img": [
+    0.0,
+    0.0
+   ],
+   "lat_ego": 0.0,
+   "lat_own": 0.0,
+   "g_cam": -0.0,
+   "region": "adjacent",
+   "builder_v": [
+    3.7007434154171886e-16,
+    3.7007434154171886e-16
+   ],
+   "builder_g": 3.700743415417189e-15,
+   "builder_vx_minus_v_img_x": 3.7007434154171886e-16,
+   "builder_vx_minus_lat_own": 3.7007434154171886e-16,
+   "builder_vy_minus_v_img_y": 3.7007434154171886e-16,
+   "builder_relations": [],
+   "expected_relations": [],
+   "expected_relations_if_lateral_means_ego_frame": [],
+   "match": true,
+   "center": [
+    0.7547189819724286,
+    0.5850241545893721
+   ],
+   "area": 0.05931117156162116,
+   "kind": "car",
+   "trace_last3": null,
+   "candidate_vx_scale_corrected": -5.725752537745158e-16
+  },
+  {
+   "case": "L02 ego 10 m/s, adjacent car same speed, no lateral motion",
+   "variant": "est_urban",
+   "step": 12,
+   "Z_m": 7.999999999999998,
+   "v_img": [
+    0.0,
+    0.0
+   ],
+   "lat_ego": 0.0,
+   "lat_own": 0.0,
+   "g_cam": -0.0,
+   "region": "adjacent",
+   "builder_v": [
+    -0.12481844380087408,
+    -0.046522207074319866
+   ],
+   "builder_g": -0.46614759539454265,
+   "builder_vx_minus_v_img_x": -0.12481844380087408,
+   "builder_vx_minus_lat_own": -0.12481844380087408,
+   "builder_vy_minus_v_img_y": -0.046522207074319866,
+   "builder_relations": [
+    "CUTTING_IN_FRONT_OF"
+   ],
+   "expected_relations": [],
+   "expected_relations_if_lateral_means_ego_frame": [],
+   "match": false,
+   "center": [
+    0.7547189819724286,
+    0.5850241545893721
+   ],
+   "area": 0.05931117156162116,
+   "kind": "car",
+   "trace_last3": null,
+   "candidate_vx_scale_corrected": -5.725752537745158e-16
+  },
+  {
+   "case": "L02 ego 10 m/s, adjacent car same speed, no lateral motion",
+   "variant": "est_open",
+   "step": 12,
+   "Z_m": 7.999999999999998,
+   "v_img": [
+    0.0,
+    0.0
+   ],
+   "lat_ego": 0.0,
+   "lat_own": 0.0,
+   "g_cam": -0.0,
+   "region": "adjacent",
+   "builder_v": [
+    -0.18407106768271214,
+    -0.12842229425243307
+   ],
+   "builder_g": -0.7571432837763685,
+   "builder_vx_minus_v_img_x": -0.18407106768271214,
+   "builder_vx_minus_lat_own": -0.18407106768271214,
+   "builder_vy_minus_v_img_y": -0.12842229425243307,
+   "builder_relations": [
+    "CUTTING_IN_FRONT_OF"
+   ],
+   "expected_relations": [],
+   "expected_relations_if_lateral_means_ego_frame": [],
+   "match": false,
+   "center": [
+    0.7547189819724286,
+    0.5850241545893721
+   ],
+   "area": 0.05931117156162116,
+   "kind": "car",
+   "trace_last3": null,
+   "candidate_vx_scale_corrected": -5.725752537745158e-16
+  },
+  {
+   "case": "L03 ego 10 m/s, adjacent car same speed cutting in 2 m/s",
+   "variant": "none",
+   "step": 12,
+   "Z_m": 7.999999999999998,
+   "v_img": [
+    -0.13360074893496776,
+    0.0
+   ],
+   "lat_ego": -0.12500000000000017,
+   "lat_own": -0.12500000000000017,
+   "g_cam": -0.0,
+   "region": "adjacent",
+   "builder_v": [
+    -0.13360074893496704,
+    0.0
+   ],
+   "builder_g": -0.10793398055258771,
+   "builder_vx_minus_v_img_x": 7.216449660063518e-16,
+   "builder_vx_minus_lat_own": -0.008600748934966873,
+   "builder_vy_minus_v_img_y": 0.0,
+   "builder_relations": [
+    "CUTTING_IN_FRONT_OF"
+   ],
+   "expected_relations": [
+    "CUTTING_IN_FRONT_OF"
+   ],
+   "expected_relations_if_lateral_means_ego_frame": [
+    "CUTTING_IN_FRONT_OF"
+   ],
+   "match": true,
+   "center": [
+    0.7629180844350312,
+    0.5870344388515591
+   ],
+   "area": 0.07094673262676003,
+   "kind": "car",
+   "trace_last3": [
+    {
+     "center": [
+      0.7896382342220245,
+      0.5870344388515591
+     ],
+     "v": [
+      -0.13360074893496776,
+      0.0
+     ],
+     "g": -0.10346582983592256,
+     "area": 0.07416522345598182
+    },
+    {
+     "center": [
+      0.7762781593285278,
+      0.5870344388515591
+     ],
+     "v": [
+      -0.1336007489349674,
+      0.0
+     ],
+     "g": -0.10565267328672467,
+     "area": 0.07255597804137093
+    },
+    {
+     "center": [
+      0.7629180844350312,
+      0.5870344388515591
+     ],
+     "v": [
+      -0.13360074893496704,
+      0.0
+     ],
+     "g": -0.10793398055258771,
+     "area": 0.07094673262676003
+    }
+   ],
+   "candidate_vx_scale_corrected": -0.10522295352263278
+  },
+  {
+   "case": "L03 ego 10 m/s, adjacent car same speed cutting in 2 m/s",
+   "variant": "rotation_ideal",
+   "step": 12,
+   "Z_m": 7.999999999999998,
+   "v_img": [
+    -0.13360074893496776,
+    0.0
+   ],
+   "lat_ego": -0.12500000000000017,
+   "lat_own": -0.12500000000000017,
+   "g_cam": -0.0,
+   "region": "adjacent",
+   "builder_v": [
+    -0.13360074893496704,
+    0.0
+   ],
+   "builder_g": -0.10793398055258771,
+   "builder_vx_minus_v_img_x": 7.216449660063518e-16,
+   "builder_vx_minus_lat_own": -0.008600748934966873,
+   "builder_vy_minus_v_img_y": 0.0,
+   "builder_relations": [
+    "CUTTING_IN_FRONT_OF"
+   ],
+   "expected_relations": [
+    "CUTTING_IN_FRONT_OF"
+   ],
+   "expected_relations_if_lateral_means_ego_frame": [
+    "CUTTING_IN_FRONT_OF"
+   ],
+   "match": true,
+   "center": [
+    0.7629180844350312,
+    0.5870344388515591
+   ],
+   "area": 0.07094673262676003,
+   "kind": "car",
+   "trace_last3": null,
+   "candidate_vx_scale_corrected": -0.10522295352263278
+  },
+  {
+   "case": "L03 ego 10 m/s, adjacent car same speed cutting in 2 m/s",
+   "variant": "road_ideal",
+   "step": 12,
+   "Z_m": 7.999999999999998,
+   "v_img": [
+    -0.13360074893496776,
+    0.0
+   ],
+   "lat_ego": -0.12500000000000017,
+   "lat_own": -0.12500000000000017,
+   "g_cam": -0.0,
+   "region": "adjacent",
+   "builder_v": [
+    -0.674120036038877,
+    -0.39701782284187603
+   ],
+   "builder_g": -1.4848735192244555,
+   "builder_vx_minus_v_img_x": -0.5405192871039093,
+   "builder_vx_minus_lat_own": -0.5491200360388768,
+   "builder_vy_minus_v_img_y": -0.39701782284187603,
+   "builder_relations": [
+    "CUTTING_IN_FRONT_OF"
+   ],
+   "expected_relations": [
+    "CUTTING_IN_FRONT_OF"
+   ],
+   "expected_relations_if_lateral_means_ego_frame": [
+    "CUTTING_IN_FRONT_OF"
+   ],
+   "match": true,
+   "center": [
+    0.7629180844350312,
+    0.5870344388515591
+   ],
+   "area": 0.07094673262676003,
+   "kind": "car",
+   "trace_last3": null,
+   "candidate_vx_scale_corrected": -0.10522295352263278
+  },
+  {
+   "case": "L03 ego 10 m/s, adjacent car same speed cutting in 2 m/s",
+   "variant": "est_road",
+   "step": 12,
+   "Z_m": 7.999999999999998,
+   "v_img": [
+    -0.13360074893496776,
+    0.0
+   ],
+   "lat_ego": -0.12500000000000017,
+   "lat_own": -0.12500000000000017,
+   "g_cam": -0.0,
+   "region": "adjacent",
+   "builder_v": [
+    -0.13360074893496704,
+    0.0
+   ],
+   "builder_g": -0.10793398055258771,
+   "builder_vx_minus_v_img_x": 7.216449660063518e-16,
+   "builder_vx_minus_lat_own": -0.008600748934966873,
+   "builder_vy_minus_v_img_y": 0.0,
+   "builder_relations": [
+    "CUTTING_IN_FRONT_OF"
+   ],
+   "expected_relations": [
+    "CUTTING_IN_FRONT_OF"
+   ],
+   "expected_relations_if_lateral_means_ego_frame": [
+    "CUTTING_IN_FRONT_OF"
+   ],
+   "match": true,
+   "center": [
+    0.7629180844350312,
+    0.5870344388515591
+   ],
+   "area": 0.07094673262676003,
+   "kind": "car",
+   "trace_last3": null,
+   "candidate_vx_scale_corrected": -0.10522295352263278
+  },
+  {
+   "case": "L03 ego 10 m/s, adjacent car same speed cutting in 2 m/s",
+   "variant": "est_urban",
+   "step": 12,
+   "Z_m": 7.999999999999998,
+   "v_img": [
+    -0.13360074893496776,
+    0.0
+   ],
+   "lat_ego": -0.12500000000000017,
+   "lat_own": -0.12500000000000017,
+   "g_cam": -0.0,
+   "region": "adjacent",
+   "builder_v": [
+    -0.3001464163615871,
+    -0.07203043140023291
+   ],
+   "builder_g": -0.6325192354161184,
+   "builder_vx_minus_v_img_x": -0.16654566742661936,
+   "builder_vx_minus_lat_own": -0.17514641636158695,
+   "builder_vy_minus_v_img_y": -0.07203043140023291,
+   "builder_relations": [
+    "CUTTING_IN_FRONT_OF"
+   ],
+   "expected_relations": [
+    "CUTTING_IN_FRONT_OF"
+   ],
+   "expected_relations_if_lateral_means_ego_frame": [
+    "CUTTING_IN_FRONT_OF"
+   ],
+   "match": true,
+   "center": [
+    0.7629180844350312,
+    0.5870344388515591
+   ],
+   "area": 0.07094673262676003,
+   "kind": "car",
+   "trace_last3": null,
+   "candidate_vx_scale_corrected": -0.10522295352263278
+  },
+  {
+   "case": "L03 ego 10 m/s, adjacent car same speed cutting in 2 m/s",
+   "variant": "est_open",
+   "step": 12,
+   "Z_m": 7.999999999999998,
+   "v_img": [
+    -0.13360074893496776,
+    0.0
+   ],
+   "lat_ego": -0.12500000000000017,
+   "lat_own": -0.12500000000000017,
+   "g_cam": -0.0,
+   "region": "adjacent",
+   "builder_v": [
+    -0.19731454739902826,
+    -0.05199351405052529
+   ],
+   "builder_g": -0.39828526015967947,
+   "builder_vx_minus_v_img_x": -0.0637137984640605,
+   "builder_vx_minus_lat_own": -0.0723145473990281,
+   "builder_vy_minus_v_img_y": -0.05199351405052529,
+   "builder_relations": [
+    "CUTTING_IN_FRONT_OF"
+   ],
+   "expected_relations": [
+    "CUTTING_IN_FRONT_OF"
+   ],
+   "expected_relations_if_lateral_means_ego_frame": [
+    "CUTTING_IN_FRONT_OF"
+   ],
+   "match": true,
+   "center": [
+    0.7629180844350312,
+    0.5870344388515591
+   ],
+   "area": 0.07094673262676003,
+   "kind": "car",
+   "trace_last3": null,
+   "candidate_vx_scale_corrected": -0.10522295352263278
+  },
+  {
+   "case": "L03b ego 10 m/s, slower adjacent car 6 m/s cutting in 2 m/s",
+   "variant": "none",
+   "step": 12,
+   "Z_m": 8.200000000000001,
+   "v_img": [
+    0.01990145279395783,
+    0.05879899767604002
+   ],
+   "lat_ego": -0.12195121951219524,
+   "lat_own": -0.12195121951219524,
+   "g_cam": 0.48780487804878303,
+   "region": "adjacent",
+   "builder_v": [
+    0.015064884463066308,
+    0.048458404312916224
+   ],
+   "builder_g": 0.6016995980590238,
+   "builder_vx_minus_v_img_x": -0.004836568330891522,
+   "builder_vx_minus_lat_own": 0.13701610397526154,
+   "builder_vy_minus_v_img_y": -0.010340593363123797,
+   "builder_relations": [],
+   "expected_relations": [
+    "CUTTING_IN_FRONT_OF"
+   ],
+   "expected_relations_if_lateral_means_ego_frame": [
+    "CUTTING_IN_FRONT_OF"
+   ],
+   "match": false,
+   "center": [
+    0.75397126974862,
+    0.5845703048864287
+   ],
+   "area": 0.07045925687398016,
+   "kind": "car",
+   "trace_last3": [
+    {
+     "center": [
+      0.750688825081934,
+      0.5742895408698594
+     ],
+     "v": [
+      0.010464373992585818,
+      0.03819092690533821
+     ],
+     "g": 0.5342901935485411,
+     "area": 0.05611881932403959
+    },
+    {
+     "center": [
+      0.752175253676223,
+      0.5790972582319549
+     ],
+     "v": [
+      0.012525662419676417,
+      0.04286616142786952
+     ],
+     "g": 0.5659372681964696,
+     "area": 0.06266764904858638
+    },
+    {
+     "center": [
+      0.75397126974862,
+      0.5845703048864287
+     ],
+     "v": [
+      0.015064884463066308,
+      0.048458404312916224
+     ],
+     "g": 0.6016995980590238,
+     "area": 0.07045925687398016
+    }
+   ],
+   "candidate_vx_scale_corrected": -0.1377495264632183
+  },
+  {
+   "case": "L03b ego 10 m/s, slower adjacent car 6 m/s cutting in 2 m/s",
+   "variant": "rotation_ideal",
+   "step": 12,
+   "Z_m": 8.200000000000001,
+   "v_img": [
+    0.01990145279395783,
+    0.05879899767604002
+   ],
+   "lat_ego": -0.12195121951219524,
+   "lat_own": -0.12195121951219524,
+   "g_cam": 0.48780487804878303,
+   "region": "adjacent",
+   "builder_v": [
+    0.015064884463066308,
+    0.048458404312916224
+   ],
+   "builder_g": 0.6016995980590238,
+   "builder_vx_minus_v_img_x": -0.004836568330891522,
+   "builder_vx_minus_lat_own": 0.13701610397526154,
+   "builder_vy_minus_v_img_y": -0.010340593363123797,
+   "builder_relations": [],
+   "expected_relations": [
+    "CUTTING_IN_FRONT_OF"
+   ],
+   "expected_relations_if_lateral_means_ego_frame": [
+    "CUTTING_IN_FRONT_OF"
+   ],
+   "match": false,
+   "center": [
+    0.75397126974862,
+    0.5845703048864287
+   ],
+   "area": 0.07045925687398016,
+   "kind": "car",
+   "trace_last3": null,
+   "candidate_vx_scale_corrected": -0.1377495264632183
+  },
+  {
+   "case": "L03b ego 10 m/s, slower adjacent car 6 m/s cutting in 2 m/s",
+   "variant": "road_ideal",
+   "step": 12,
+   "Z_m": 8.200000000000001,
+   "v_img": [
+    0.01990145279395783,
+    0.05879899767604002
+   ],
+   "lat_ego": -0.12195121951219524,
+   "lat_own": -0.12195121951219524,
+   "g_cam": 0.48780487804878303,
+   "region": "adjacent",
+   "builder_v": [
+    -0.2724664419121092,
+    -0.16208377451527184
+   ],
+   "builder_g": -0.6885219194199603,
+   "builder_vx_minus_v_img_x": -0.29236789470606706,
+   "builder_vx_minus_lat_own": -0.150515222399914,
+   "builder_vy_minus_v_img_y": -0.22088277219131186,
+   "builder_relations": [
+    "CUTTING_IN_FRONT_OF"
+   ],
+   "expected_relations": [
+    "CUTTING_IN_FRONT_OF"
+   ],
+   "expected_relations_if_lateral_means_ego_frame": [
+    "CUTTING_IN_FRONT_OF"
+   ],
+   "match": true,
+   "center": [
+    0.75397126974862,
+    0.5845703048864287
+   ],
+   "area": 0.07045925687398016,
+   "kind": "car",
+   "trace_last3": null,
+   "candidate_vx_scale_corrected": -0.1377495264632183
+  },
+  {
+   "case": "L03b ego 10 m/s, slower adjacent car 6 m/s cutting in 2 m/s",
+   "variant": "est_road",
+   "step": 12,
+   "Z_m": 8.200000000000001,
+   "v_img": [
+    0.01990145279395783,
+    0.05879899767604002
+   ],
+   "lat_ego": -0.12195121951219524,
+   "lat_own": -0.12195121951219524,
+   "g_cam": 0.48780487804878303,
+   "region": "adjacent",
+   "builder_v": [
+    0.015064884463066308,
+    0.048458404312916224
+   ],
+   "builder_g": 0.6016995980590238,
+   "builder_vx_minus_v_img_x": -0.004836568330891522,
+   "builder_vx_minus_lat_own": 0.13701610397526154,
+   "builder_vy_minus_v_img_y": -0.010340593363123797,
+   "builder_relations": [],
+   "expected_relations": [
+    "CUTTING_IN_FRONT_OF"
+   ],
+   "expected_relations_if_lateral_means_ego_frame": [
+    "CUTTING_IN_FRONT_OF"
+   ],
+   "match": false,
+   "center": [
+    0.75397126974862,
+    0.5845703048864287
+   ],
+   "area": 0.07045925687398016,
+   "kind": "car",
+   "trace_last3": null,
+   "candidate_vx_scale_corrected": -0.1377495264632183
+  },
+  {
+   "case": "L03b ego 10 m/s, slower adjacent car 6 m/s cutting in 2 m/s",
+   "variant": "est_urban",
+   "step": 12,
+   "Z_m": 8.200000000000001,
+   "v_img": [
+    0.01990145279395783,
+    0.05879899767604002
+   ],
+   "lat_ego": -0.12195121951219524,
+   "lat_own": -0.12195121951219524,
+   "g_cam": 0.48780487804878303,
+   "region": "adjacent",
+   "builder_v": [
+    -0.049782127962548404,
+    0.015625090065181462
+   ],
+   "builder_g": 0.29575684472669117,
+   "builder_vx_minus_v_img_x": -0.06968358075650624,
+   "builder_vx_minus_lat_own": 0.07216909154964685,
+   "builder_vy_minus_v_img_y": -0.043173907610858556,
+   "builder_relations": [],
+   "expected_relations": [
+    "CUTTING_IN_FRONT_OF"
+   ],
+   "expected_relations_if_lateral_means_ego_frame": [
+    "CUTTING_IN_FRONT_OF"
+   ],
+   "match": false,
+   "center": [
+    0.75397126974862,
+    0.5845703048864287
+   ],
+   "area": 0.07045925687398016,
+   "kind": "car",
+   "trace_last3": null,
+   "candidate_vx_scale_corrected": -0.1377495264632183
+  },
+  {
+   "case": "L03b ego 10 m/s, slower adjacent car 6 m/s cutting in 2 m/s",
+   "variant": "est_open",
+   "step": 12,
+   "Z_m": 8.200000000000001,
+   "v_img": [
+    0.01990145279395783,
+    0.05879899767604002
+   ],
+   "lat_ego": -0.12195121951219524,
+   "lat_own": -0.12195121951219524,
+   "g_cam": 0.48780487804878303,
+   "region": "adjacent",
+   "builder_v": [
+    -0.06066075676132895,
+    -0.008043457726508349
+   ],
+   "builder_g": 0.11970415935209126,
+   "builder_vx_minus_v_img_x": -0.08056220955528678,
+   "builder_vx_minus_lat_own": 0.0612904627508663,
+   "builder_vy_minus_v_img_y": -0.06684245540254836,
+   "builder_relations": [],
+   "expected_relations": [
+    "CUTTING_IN_FRONT_OF"
+   ],
+   "expected_relations_if_lateral_means_ego_frame": [
+    "CUTTING_IN_FRONT_OF"
+   ],
+   "match": false,
+   "center": [
+    0.75397126974862,
+    0.5845703048864287
+   ],
+   "area": 0.07045925687398016,
+   "kind": "car",
+   "trace_last3": null,
+   "candidate_vx_scale_corrected": -0.1377495264632183
+  },
+  {
+   "case": "L04 ego 10 m/s, parked car in the adjacent lane",
+   "variant": "none",
+   "step": 12,
+   "Z_m": 7.999999999999998,
+   "v_img": [
+    0.4055423844897543,
+    0.15247996534546338
+   ],
+   "lat_ego": 0.0,
+   "lat_own": 0.0,
+   "g_cam": 1.2500000000000024,
+   "region": "adjacent",
+   "builder_v": [
+    0.26649364161519307,
+    0.09717046238785369
+   ],
+   "builder_g": 1.977819707098892,
+   "builder_vx_minus_v_img_x": -0.13904874287456126,
+   "builder_vx_minus_lat_own": 0.26649364161519307,
+   "builder_vy_minus_v_img_y": -0.05530950295760968,
+   "builder_relations": [],
+   "expected_relations": [],
+   "expected_relations_if_lateral_means_ego_frame": [],
+   "match": true,
+   "center": [
+    0.7547189819724286,
+    0.5850241545893721
+   ],
+   "area": 0.05931117156162116,
+   "kind": "car",
+   "trace_last3": [
+    {
+     "center": [
+      0.6949967083607638,
+      0.5630824372759857
+     ],
+     "v": [
+      0.1668272538191425,
+      0.058681337000916864
+     ],
+     "g": 1.4565329536890819,
+     "area": 0.030580390324704276
+    },
+    {
+     "center": [
+      0.7207407407407408,
+      0.5724279835390946
+     ],
+     "v": [
+      0.20768730944169497,
+      0.07428511132214803
+     ],
+     "g": 1.6785492422546227,
+     "area": 0.04155464106081391
+    },
+    {
+     "center": [
+      0.7547189819724286,
+      0.5850241545893721
+     ],
+     "v": [
+      0.26649364161519307,
+      0.09717046238785369
+     ],
+     "g": 1.977819707098892,
+     "area": 0.05931117156162116
+    }
+   ],
+   "candidate_vx_scale_corrected": -0.23729458070204368
+  },
+  {
+   "case": "L04 ego 10 m/s, parked car in the adjacent lane",
+   "variant": "rotation_ideal",
+   "step": 12,
+   "Z_m": 7.999999999999998,
+   "v_img": [
+    0.4055423844897543,
+    0.15247996534546338
+   ],
+   "lat_ego": 0.0,
+   "lat_own": 0.0,
+   "g_cam": 1.2500000000000024,
+   "region": "adjacent",
+   "builder_v": [
+    0.26649364161519307,
+    0.09717046238785369
+   ],
+   "builder_g": 1.977819707098892,
+   "builder_vx_minus_v_img_x": -0.13904874287456126,
+   "builder_vx_minus_lat_own": 0.26649364161519307,
+   "builder_vy_minus_v_img_y": -0.05530950295760968,
+   "builder_relations": [],
+   "expected_relations": [],
+   "expected_relations_if_lateral_means_ego_frame": [],
+   "match": true,
+   "center": [
+    0.7547189819724286,
+    0.5850241545893721
+   ],
+   "area": 0.05931117156162116,
+   "kind": "car",
+   "trace_last3": null,
+   "candidate_vx_scale_corrected": -0.23729458070204368
+  },
+  {
+   "case": "L04 ego 10 m/s, parked car in the adjacent lane",
+   "variant": "road_ideal",
+   "step": 12,
+   "Z_m": 7.999999999999998,
+   "v_img": [
+    0.4055423844897543,
+    0.15247996534546338
+   ],
+   "lat_ego": 0.0,
+   "lat_own": 0.0,
+   "g_cam": 1.2500000000000024,
+   "region": "adjacent",
+   "builder_v": [
+    0.12911360140778835,
+    -0.019364013191734235
+   ],
+   "builder_g": 0.6404448569272833,
+   "builder_vx_minus_v_img_x": -0.27642878308196595,
+   "builder_vx_minus_lat_own": 0.12911360140778835,
+   "builder_vy_minus_v_img_y": -0.1718439785371976,
+   "builder_relations": [],
+   "expected_relations": [],
+   "expected_relations_if_lateral_means_ego_frame": [],
+   "match": true,
+   "center": [
+    0.7547189819724286,
+    0.5850241545893721
+   ],
+   "area": 0.05931117156162116,
+   "kind": "car",
+   "trace_last3": null,
+   "candidate_vx_scale_corrected": -0.23729458070204368
+  },
+  {
+   "case": "L04 ego 10 m/s, parked car in the adjacent lane",
+   "variant": "est_road",
+   "step": 12,
+   "Z_m": 7.999999999999998,
+   "v_img": [
+    0.4055423844897543,
+    0.15247996534546338
+   ],
+   "lat_ego": 0.0,
+   "lat_own": 0.0,
+   "g_cam": 1.2500000000000024,
+   "region": "adjacent",
+   "builder_v": [
+    0.26649364161519307,
+    0.09717046238785369
+   ],
+   "builder_g": 1.977819707098892,
+   "builder_vx_minus_v_img_x": -0.13904874287456126,
+   "builder_vx_minus_lat_own": 0.26649364161519307,
+   "builder_vy_minus_v_img_y": -0.05530950295760968,
+   "builder_relations": [],
+   "expected_relations": [],
+   "expected_relations_if_lateral_means_ego_frame": [],
+   "match": true,
+   "center": [
+    0.7547189819724286,
+    0.5850241545893721
+   ],
+   "area": 0.05931117156162116,
+   "kind": "car",
+   "trace_last3": null,
+   "candidate_vx_scale_corrected": -0.23729458070204368
+  },
+  {
+   "case": "L04 ego 10 m/s, parked car in the adjacent lane",
+   "variant": "est_urban",
+   "step": 12,
+   "Z_m": 7.999999999999998,
+   "v_img": [
+    0.4055423844897543,
+    0.15247996534546338
+   ],
+   "lat_ego": 0.0,
+   "lat_own": 0.0,
+   "g_cam": 1.2500000000000024,
+   "region": "adjacent",
+   "builder_v": [
+    0.18826084660231762,
+    0.06048090589369467
+   ],
+   "builder_g": 1.3084905517159484,
+   "builder_vx_minus_v_img_x": -0.2172815378874367,
+   "builder_vx_minus_lat_own": 0.18826084660231762,
+   "builder_vy_minus_v_img_y": -0.0919990594517687,
+   "builder_relations": [],
+   "expected_relations": [],
+   "expected_relations_if_lateral_means_ego_frame": [],
+   "match": true,
+   "center": [
+    0.7547189819724286,
+    0.5850241545893721
+   ],
+   "area": 0.05931117156162116,
+   "kind": "car",
+   "trace_last3": null,
+   "candidate_vx_scale_corrected": -0.23729458070204368
+  },
+  {
+   "case": "L04 ego 10 m/s, parked car in the adjacent lane",
+   "variant": "est_open",
+   "step": 12,
+   "Z_m": 7.999999999999998,
+   "v_img": [
+    0.4055423844897543,
+    0.15247996534546338
+   ],
+   "lat_ego": 0.0,
+   "lat_own": 0.0,
+   "g_cam": 1.2500000000000024,
+   "region": "adjacent",
+   "builder_v": [
+    0.1828004102889543,
+    0.04679086324881121
+   ],
+   "builder_g": 1.180929667737413,
+   "builder_vx_minus_v_img_x": -0.22274197420080002,
+   "builder_vx_minus_lat_own": 0.1828004102889543,
+   "builder_vy_minus_v_img_y": -0.10568910209665217,
+   "builder_relations": [],
+   "expected_relations": [],
+   "expected_relations_if_lateral_means_ego_frame": [],
+   "match": true,
+   "center": [
+    0.7547189819724286,
+    0.5850241545893721
+   ],
+   "area": 0.05931117156162116,
+   "kind": "car",
+   "trace_last3": null,
+   "candidate_vx_scale_corrected": -0.23729458070204368
+  },
+  {
+   "case": "L05 ego 10 m/s, slower adjacent car 6 m/s, no lateral motion",
+   "variant": "none",
+   "step": 12,
+   "Z_m": 8.200000000000001,
+   "v_img": [
+    0.14869317277772964,
+    0.05548855942556774
+   ],
+   "lat_ego": 0.0,
+   "lat_own": 0.0,
+   "g_cam": 0.48780487804878303,
+   "region": "adjacent",
+   "builder_v": [
+    0.12478253751722661,
+    0.04596710479063404
+   ],
+   "builder_g": 0.7538034782179419,
+   "builder_vx_minus_v_img_x": -0.023910635260503035,
+   "builder_vx_minus_lat_own": 0.12478253751722661,
+   "builder_vy_minus_v_img_y": -0.009521454634933701,
+   "builder_relations": [],
+   "expected_relations": [],
+   "expected_relations_if_lateral_means_ego_frame": [],
+   "match": true,
+   "center": [
+    0.747074906517631,
+    0.5821661998132586
+   ],
+   "area": 0.05497949250063099,
+   "kind": "car",
+   "trace_last3": [
+    {
+     "center": [
+      0.7207407407407408,
+      0.5724279835390946
+     ],
+     "v": [
+      0.10055708508387144,
+      0.036441752724072726
+     ],
+     "g": 0.663767343192215,
+     "area": 0.04155464106081391
+    },
+    {
+     "center": [
+      0.7331361805580754,
+      0.5769903762029747
+     ],
+     "v": [
+      0.11166302535323913,
+      0.04078960328634418
+     ],
+     "g": 0.7059880495384929,
+     "area": 0.047588666605904655
+    },
+    {
+     "center": [
+      0.747074906517631,
+      0.5821661998132586
+     ],
+     "v": [
+      0.12478253751722661,
+      0.04596710479063404
+     ],
+     "g": 0.7538034782179419,
+     "area": 0.05497949250063099
+    }
+   ],
+   "candidate_vx_scale_corrected": -0.06146338639613648
+  },
+  {
+   "case": "L05 ego 10 m/s, slower adjacent car 6 m/s, no lateral motion",
+   "variant": "rotation_ideal",
+   "step": 12,
+   "Z_m": 8.200000000000001,
+   "v_img": [
+    0.14869317277772964,
+    0.05548855942556774
+   ],
+   "lat_ego": 0.0,
+   "lat_own": 0.0,
+   "g_cam": 0.48780487804878303,
+   "region": "adjacent",
+   "builder_v": [
+    0.12478253751722661,
+    0.04596710479063404
+   ],
+   "builder_g": 0.7538034782179419,
+   "builder_vx_minus_v_img_x": -0.023910635260503035,
+   "builder_vx_minus_lat_own": 0.12478253751722661,
+   "builder_vy_minus_v_img_y": -0.009521454634933701,
+   "builder_relations": [],
+   "expected_relations": [],
+   "expected_relations_if_lateral_means_ego_frame": [],
+   "match": true,
+   "center": [
+    0.747074906517631,
+    0.5821661998132586
+   ],
+   "area": 0.05497949250063099,
+   "kind": "car",
+   "trace_last3": null,
+   "candidate_vx_scale_corrected": -0.06146338639613648
+  },
+  {
+   "case": "L05 ego 10 m/s, slower adjacent car 6 m/s, no lateral motion",
+   "variant": "road_ideal",
+   "step": 12,
+   "Z_m": 8.200000000000001,
+   "v_img": [
+    0.14869317277772964,
+    0.05548855942556774
+   ],
+   "lat_ego": 0.0,
+   "lat_own": 0.0,
+   "g_cam": 0.48780487804878303,
+   "region": "adjacent",
+   "builder_v": [
+    -0.10660947826343896,
+    -0.15126394896403883
+   ],
+   "builder_g": -0.5487284083364052,
+   "builder_vx_minus_v_img_x": -0.2553026510411686,
+   "builder_vx_minus_lat_own": -0.10660947826343896,
+   "builder_vy_minus_v_img_y": -0.20675250838960657,
+   "builder_relations": [
+    "CUTTING_IN_FRONT_OF"
+   ],
+   "expected_relations": [],
+   "expected_relations_if_lateral_means_ego_frame": [],
+   "match": false,
+   "center": [
+    0.747074906517631,
+    0.5821661998132586
+   ],
+   "area": 0.05497949250063099,
+   "kind": "car",
+   "trace_last3": null,
+   "candidate_vx_scale_corrected": -0.06146338639613648
+  },
+  {
+   "case": "L05 ego 10 m/s, slower adjacent car 6 m/s, no lateral motion",
+   "variant": "est_road",
+   "step": 12,
+   "Z_m": 8.200000000000001,
+   "v_img": [
+    0.14869317277772964,
+    0.05548855942556774
+   ],
+   "lat_ego": 0.0,
+   "lat_own": 0.0,
+   "g_cam": 0.48780487804878303,
+   "region": "adjacent",
+   "builder_v": [
+    0.12478253751722661,
+    0.04596710479063404
+   ],
+   "builder_g": 0.7538034782179419,
+   "builder_vx_minus_v_img_x": -0.023910635260503035,
+   "builder_vx_minus_lat_own": 0.12478253751722661,
+   "builder_vy_minus_v_img_y": -0.009521454634933701,
+   "builder_relations": [],
+   "expected_relations": [],
+   "expected_relations_if_lateral_means_ego_frame": [],
+   "match": true,
+   "center": [
+    0.747074906517631,
+    0.5821661998132586
+   ],
+   "area": 0.05497949250063099,
+   "kind": "car",
+   "trace_last3": null,
+   "candidate_vx_scale_corrected": -0.06146338639613648
+  },
+  {
+   "case": "L05 ego 10 m/s, slower adjacent car 6 m/s, no lateral motion",
+   "variant": "est_urban",
+   "step": 12,
+   "Z_m": 8.200000000000001,
+   "v_img": [
+    0.14869317277772964,
+    0.05548855942556774
+   ],
+   "lat_ego": 0.0,
+   "lat_own": 0.0,
+   "g_cam": 0.48780487804878303,
+   "region": "adjacent",
+   "builder_v": [
+    0.05206026164788898,
+    0.011545135786646584
+   ],
+   "builder_g": 0.35356552369222083,
+   "builder_vx_minus_v_img_x": -0.09663291112984065,
+   "builder_vx_minus_lat_own": 0.05206026164788898,
+   "builder_vy_minus_v_img_y": -0.043943423638921154,
+   "builder_relations": [],
+   "expected_relations": [],
+   "expected_relations_if_lateral_means_ego_frame": [],
+   "match": true,
+   "center": [
+    0.747074906517631,
+    0.5821661998132586
+   ],
+   "area": 0.05497949250063099,
+   "kind": "car",
+   "trace_last3": null,
+   "candidate_vx_scale_corrected": -0.06146338639613648
+  },
+  {
+   "case": "L05 ego 10 m/s, slower adjacent car 6 m/s, no lateral motion",
+   "variant": "est_open",
+   "step": 12,
+   "Z_m": 8.200000000000001,
+   "v_img": [
+    0.14869317277772964,
+    0.05548855942556774
+   ],
+   "lat_ego": 0.0,
+   "lat_own": 0.0,
+   "g_cam": 0.48780487804878303,
+   "region": "adjacent",
+   "builder_v": [
+    0.03625785381937807,
+    -0.019539835101958968
+   ],
+   "builder_g": 0.1371280665266476,
+   "builder_vx_minus_v_img_x": -0.11243531895835157,
+   "builder_vx_minus_lat_own": 0.03625785381937807,
+   "builder_vy_minus_v_img_y": -0.07502839452752672,
+   "builder_relations": [],
+   "expected_relations": [],
+   "expected_relations_if_lateral_means_ego_frame": [],
+   "match": true,
+   "center": [
+    0.747074906517631,
+    0.5821661998132586
+   ],
+   "area": 0.05497949250063099,
+   "kind": "car",
+   "trace_last3": null,
+   "candidate_vx_scale_corrected": -0.06146338639613648
+  },
+  {
+   "case": "L06 camera still, pedestrian crossing 1.5 m/s",
+   "variant": "none",
+   "step": 12,
+   "Z_m": 7.0,
+   "v_img": [
+    0.10734001226743006,
+    0.0
+   ],
+   "lat_ego": 0.10714285714285725,
+   "lat_own": 0.10714285714285728,
+   "g_cam": -0.0,
+   "region": "corridor",
+   "builder_v": [
+    0.10734001226743026,
+    0.0
+   ],
+   "builder_g": -0.12926705927222265,
+   "builder_vx_minus_v_img_x": 1.942890293094024e-16,
+   "builder_vx_minus_lat_own": 0.00019715512457298134,
+   "builder_vy_minus_v_img_y": 0.0,
+   "builder_relations": [
+    "CROSSING_PATH"
+   ],
+   "expected_relations": [
+    "CROSSING_PATH"
+   ],
+   "expected_relations_if_lateral_means_ego_frame": [
+    "CROSSING_PATH"
+   ],
+   "match": true,
+   "center": [
+    0.4421386219586997,
+    0.5597014925373135
+   ],
+   "area": 0.007562541684001449,
+   "kind": "pedestrian",
+   "trace_last3": [
+    {
+     "center": [
+      0.42067061950521367,
+      0.5597014925373135
+     ],
+     "v": [
+      0.10734001226743026,
+      0.0
+     ],
+     "g": -0.12290944124755954,
+     "area": 0.00797755921544055
+    },
+    {
+     "center": [
+      0.4314046207319566,
+      0.5597014925373135
+     ],
+     "v": [
+      0.10734001226742988,
+      0.0
+     ],
+     "g": -0.12600807902324246,
+     "area": 0.007770050449720999
+    },
+    {
+     "center": [
+      0.4421386219586997,
+      0.5597014925373135
+     ],
+     "v": [
+      0.10734001226743026,
+      0.0
+     ],
+     "g": -0.12926705927222265,
+     "area": 0.007562541684001449
+    }
+   ],
+   "candidate_vx_scale_corrected": 0.09986044208259301
+  },
+  {
+   "case": "L06 camera still, pedestrian crossing 1.5 m/s",
+   "variant": "rotation_ideal",
+   "step": 12,
+   "Z_m": 7.0,
+   "v_img": [
+    0.10734001226743006,
+    0.0
+   ],
+   "lat_ego": 0.10714285714285725,
+   "lat_own": 0.10714285714285728,
+   "g_cam": -0.0,
+   "region": "corridor",
+   "builder_v": [
+    0.10734001226743026,
+    0.0
+   ],
+   "builder_g": -0.12926705927222265,
+   "builder_vx_minus_v_img_x": 1.942890293094024e-16,
+   "builder_vx_minus_lat_own": 0.00019715512457298134,
+   "builder_vy_minus_v_img_y": 0.0,
+   "builder_relations": [
+    "CROSSING_PATH"
+   ],
+   "expected_relations": [
+    "CROSSING_PATH"
+   ],
+   "expected_relations_if_lateral_means_ego_frame": [
+    "CROSSING_PATH"
+   ],
+   "match": true,
+   "center": [
+    0.4421386219586997,
+    0.5597014925373135
+   ],
+   "area": 0.007562541684001449,
+   "kind": "pedestrian",
+   "trace_last3": null,
+   "candidate_vx_scale_corrected": 0.09986044208259301
+  },
+  {
+   "case": "L06 camera still, pedestrian crossing 1.5 m/s",
+   "variant": "road_ideal",
+   "step": 12,
+   "Z_m": 7.0,
+   "v_img": [
+    0.10734001226743006,
+    0.0
+   ],
+   "lat_ego": 0.10714285714285725,
+   "lat_own": 0.10714285714285728,
+   "g_cam": -0.0,
+   "region": "corridor",
+   "builder_v": [
+    0.10734001226743026,
+    0.0
+   ],
+   "builder_g": -0.12926705927222265,
+   "builder_vx_minus_v_img_x": 1.942890293094024e-16,
+   "builder_vx_minus_lat_own": 0.00019715512457298134,
+   "builder_vy_minus_v_img_y": 0.0,
+   "builder_relations": [
+    "CROSSING_PATH"
+   ],
+   "expected_relations": [
+    "CROSSING_PATH"
+   ],
+   "expected_relations_if_lateral_means_ego_frame": [
+    "CROSSING_PATH"
+   ],
+   "match": true,
+   "center": [
+    0.4421386219586997,
+    0.5597014925373135
+   ],
+   "area": 0.007562541684001449,
+   "kind": "pedestrian",
+   "trace_last3": null,
+   "candidate_vx_scale_corrected": 0.09986044208259301
+  },
+  {
+   "case": "L06 camera still, pedestrian crossing 1.5 m/s",
+   "variant": "est_road",
+   "step": 12,
+   "Z_m": 7.0,
+   "v_img": [
+    0.10734001226743006,
+    0.0
+   ],
+   "lat_ego": 0.10714285714285725,
+   "lat_own": 0.10714285714285728,
+   "g_cam": -0.0,
+   "region": "corridor",
+   "builder_v": [
+    0.10596932951134083,
+    -0.0017230307487943928
+   ],
+   "builder_g": -0.10695422591167256,
+   "builder_vx_minus_v_img_x": -0.001370682756089231,
+   "builder_vx_minus_lat_own": -0.001173527631516444,
+   "builder_vy_minus_v_img_y": -0.0017230307487943928,
+   "builder_relations": [
+    "CROSSING_PATH"
+   ],
+   "expected_relations": [
+    "CROSSING_PATH"
+   ],
+   "expected_relations_if_lateral_means_ego_frame": [
+    "CROSSING_PATH"
+   ],
+   "match": true,
+   "center": [
+    0.4421386219586997,
+    0.5597014925373135
+   ],
+   "area": 0.007562541684001449,
+   "kind": "pedestrian",
+   "trace_last3": null,
+   "candidate_vx_scale_corrected": 0.09986044208259301
+  },
+  {
+   "case": "L06 camera still, pedestrian crossing 1.5 m/s",
+   "variant": "est_urban",
+   "step": 12,
+   "Z_m": 7.0,
+   "v_img": [
+    0.10734001226743006,
+    0.0
+   ],
+   "lat_ego": 0.10714285714285725,
+   "lat_own": 0.10714285714285728,
+   "g_cam": -0.0,
+   "region": "corridor",
+   "builder_v": [
+    0.10882063028438176,
+    -0.0007999745779093311
+   ],
+   "builder_g": -0.14284686774074057,
+   "builder_vx_minus_v_img_x": 0.001480618016951693,
+   "builder_vx_minus_lat_own": 0.00167777314152448,
+   "builder_vy_minus_v_img_y": -0.0007999745779093311,
+   "builder_relations": [
+    "CROSSING_PATH"
+   ],
+   "expected_relations": [
+    "CROSSING_PATH"
+   ],
+   "expected_relations_if_lateral_means_ego_frame": [
+    "CROSSING_PATH"
+   ],
+   "match": true,
+   "center": [
+    0.4421386219586997,
+    0.5597014925373135
+   ],
+   "area": 0.007562541684001449,
+   "kind": "pedestrian",
+   "trace_last3": null,
+   "candidate_vx_scale_corrected": 0.09986044208259301
+  },
+  {
+   "case": "L06 camera still, pedestrian crossing 1.5 m/s",
+   "variant": "est_open",
+   "step": 12,
+   "Z_m": 7.0,
+   "v_img": [
+    0.10734001226743006,
+    0.0
+   ],
+   "lat_ego": 0.10714285714285725,
+   "lat_own": 0.10714285714285728,
+   "g_cam": -0.0,
+   "region": "corridor",
+   "builder_v": [
+    0.10597579549380602,
+    -0.00032310142941138764
+   ],
+   "builder_g": -0.13110843220651888,
+   "builder_vx_minus_v_img_x": -0.0013642167736240413,
+   "builder_vx_minus_lat_own": -0.0011670616490512542,
+   "builder_vy_minus_v_img_y": -0.00032310142941138764,
+   "builder_relations": [
+    "CROSSING_PATH"
+   ],
+   "expected_relations": [
+    "CROSSING_PATH"
+   ],
+   "expected_relations_if_lateral_means_ego_frame": [
+    "CROSSING_PATH"
+   ],
+   "match": true,
+   "center": [
+    0.4421386219586997,
+    0.5597014925373135
+   ],
+   "area": 0.007562541684001449,
+   "kind": "pedestrian",
+   "trace_last3": null,
+   "candidate_vx_scale_corrected": 0.09986044208259301
+  },
+  {
+   "case": "L07 ego 10 m/s, pedestrian running across 2 m/s",
+   "variant": "none",
+   "step": 12,
+   "Z_m": 8.999999999999998,
+   "v_img": [
+    0.10903644448835154,
+    0.05355469272995017
+   ],
+   "lat_ego": 0.11111111111111126,
+   "lat_own": 0.11111111111111126,
+   "g_cam": 1.1111111111111134,
+   "region": "corridor",
+   "builder_v": [
+    0.07882081473334654,
+    0.039296591020729174
+   ],
+   "builder_g": 1.0187044213891938,
+   "builder_vx_minus_v_img_x": -0.030215629755004997,
+   "builder_vx_minus_lat_own": -0.03229029637776472,
+   "builder_vy_minus_v_img_y": -0.014258101709220997,
+   "builder_relations": [
+    "POTENTIAL_CONFLICT"
+   ],
+   "expected_relations": [
+    "CROSSING_PATH",
+    "POTENTIAL_CONFLICT"
+   ],
+   "expected_relations_if_lateral_means_ego_frame": [
+    "CROSSING_PATH",
+    "POTENTIAL_CONFLICT"
+   ],
+   "match": false,
+   "center": [
+    0.49425287356321845,
+    0.5459770114942529
+   ],
+   "area": 0.003992894995669478,
+   "kind": "pedestrian",
+   "trace_last3": [
+    {
+     "center": [
+      0.47700769167149115,
+      0.5373831775700935
+     ],
+     "v": [
+      0.05488195047661034,
+      0.02728699092707565
+     ],
+     "g": 0.826788926681444,
+     "area": 0.0027448477635803174
+    },
+    {
+     "center": [
+      0.48468621759583624,
+      0.5412371134020619
+     ],
+     "v": [
+      0.06499218546588323,
+      0.03247016803311964
+     ],
+     "g": 0.8987102811377823,
+     "area": 0.0032588321470996325
+    },
+    {
+     "center": [
+      0.49425287356321845,
+      0.5459770114942529
+     ],
+     "v": [
+      0.07882081473334654,
+      0.039296591020729174
+     ],
+     "g": 1.0187044213891938,
+     "area": 0.003992894995669478
+    }
+   ],
+   "candidate_vx_scale_corrected": 0.08467543784477863
+  },
+  {
+   "case": "L07 ego 10 m/s, pedestrian running across 2 m/s",
+   "variant": "rotation_ideal",
+   "step": 12,
+   "Z_m": 8.999999999999998,
+   "v_img": [
+    0.10903644448835154,
+    0.05355469272995017
+   ],
+   "lat_ego": 0.11111111111111126,
+   "lat_own": 0.11111111111111126,
+   "g_cam": 1.1111111111111134,
+   "region": "corridor",
+   "builder_v": [
+    0.07882081473334654,
+    0.039296591020729174
+   ],
+   "builder_g": 1.0187044213891938,
+   "builder_vx_minus_v_img_x": -0.030215629755004997,
+   "builder_vx_minus_lat_own": -0.03229029637776472,
+   "builder_vy_minus_v_img_y": -0.014258101709220997,
+   "builder_relations": [
+    "POTENTIAL_CONFLICT"
+   ],
+   "expected_relations": [
+    "CROSSING_PATH",
+    "POTENTIAL_CONFLICT"
+   ],
+   "expected_relations_if_lateral_means_ego_frame": [
+    "CROSSING_PATH",
+    "POTENTIAL_CONFLICT"
+   ],
+   "match": false,
+   "center": [
+    0.49425287356321845,
+    0.5459770114942529
+   ],
+   "area": 0.003992894995669478,
+   "kind": "pedestrian",
+   "trace_last3": null,
+   "candidate_vx_scale_corrected": 0.08467543784477863
+  },
+  {
+   "case": "L07 ego 10 m/s, pedestrian running across 2 m/s",
+   "variant": "road_ideal",
+   "step": 12,
+   "Z_m": 8.999999999999998,
+   "v_img": [
+    0.10903644448835154,
+    0.05355469272995017
+   ],
+   "lat_ego": 0.11111111111111126,
+   "lat_own": 0.11111111111111126,
+   "g_cam": 1.1111111111111134,
+   "region": "corridor",
+   "builder_v": [
+    0.09213118355731187,
+    -0.02116891313974671
+   ],
+   "builder_g": 0.3242009368858567,
+   "builder_vx_minus_v_img_x": -0.016905260931039667,
+   "builder_vx_minus_lat_own": -0.01897992755379939,
+   "builder_vy_minus_v_img_y": -0.07472360586969688,
+   "builder_relations": [],
+   "expected_relations": [
+    "CROSSING_PATH",
+    "POTENTIAL_CONFLICT"
+   ],
+   "expected_relations_if_lateral_means_ego_frame": [
+    "CROSSING_PATH",
+    "POTENTIAL_CONFLICT"
+   ],
+   "match": false,
+   "center": [
+    0.49425287356321845,
+    0.5459770114942529
+   ],
+   "area": 0.003992894995669478,
+   "kind": "pedestrian",
+   "trace_last3": null,
+   "candidate_vx_scale_corrected": 0.08467543784477863
+  },
+  {
+   "case": "L07 ego 10 m/s, pedestrian running across 2 m/s",
+   "variant": "est_road",
+   "step": 12,
+   "Z_m": 8.999999999999998,
+   "v_img": [
+    0.10903644448835154,
+    0.05355469272995017
+   ],
+   "lat_ego": 0.11111111111111126,
+   "lat_own": 0.11111111111111126,
+   "g_cam": 1.1111111111111134,
+   "region": "corridor",
+   "builder_v": [
+    0.07882081473334654,
+    0.039296591020729174
+   ],
+   "builder_g": 1.0187044213891938,
+   "builder_vx_minus_v_img_x": -0.030215629755004997,
+   "builder_vx_minus_lat_own": -0.03229029637776472,
+   "builder_vy_minus_v_img_y": -0.014258101709220997,
+   "builder_relations": [
+    "POTENTIAL_CONFLICT"
+   ],
+   "expected_relations": [
+    "CROSSING_PATH",
+    "POTENTIAL_CONFLICT"
+   ],
+   "expected_relations_if_lateral_means_ego_frame": [
+    "CROSSING_PATH",
+    "POTENTIAL_CONFLICT"
+   ],
+   "match": false,
+   "center": [
+    0.49425287356321845,
+    0.5459770114942529
+   ],
+   "area": 0.003992894995669478,
+   "kind": "pedestrian",
+   "trace_last3": null,
+   "candidate_vx_scale_corrected": 0.08467543784477863
+  },
+  {
+   "case": "L07 ego 10 m/s, pedestrian running across 2 m/s",
+   "variant": "est_urban",
+   "step": 12,
+   "Z_m": 8.999999999999998,
+   "v_img": [
+    0.10903644448835154,
+    0.05355469272995017
+   ],
+   "lat_ego": 0.11111111111111126,
+   "lat_own": 0.11111111111111126,
+   "g_cam": 1.1111111111111134,
+   "region": "corridor",
+   "builder_v": [
+    0.09574995123499538,
+    0.01613958881001576
+   ],
+   "builder_g": 0.43467399610815693,
+   "builder_vx_minus_v_img_x": -0.013286493253356152,
+   "builder_vx_minus_lat_own": -0.015361159876115874,
+   "builder_vy_minus_v_img_y": -0.03741510391993441,
+   "builder_relations": [],
+   "expected_relations": [
+    "CROSSING_PATH",
+    "POTENTIAL_CONFLICT"
+   ],
+   "expected_relations_if_lateral_means_ego_frame": [
+    "CROSSING_PATH",
+    "POTENTIAL_CONFLICT"
+   ],
+   "match": false,
+   "center": [
+    0.49425287356321845,
+    0.5459770114942529
+   ],
+   "area": 0.003992894995669478,
+   "kind": "pedestrian",
+   "trace_last3": null,
+   "candidate_vx_scale_corrected": 0.08467543784477863
+  },
+  {
+   "case": "L07 ego 10 m/s, pedestrian running across 2 m/s",
+   "variant": "est_open",
+   "step": 12,
+   "Z_m": 8.999999999999998,
+   "v_img": [
+    0.10903644448835154,
+    0.05355469272995017
+   ],
+   "lat_ego": 0.11111111111111126,
+   "lat_own": 0.11111111111111126,
+   "g_cam": 1.1111111111111134,
+   "region": "corridor",
+   "builder_v": [
+    0.08406387945116353,
+    0.010210921200696221
+   ],
+   "builder_g": 0.5519136958020295,
+   "builder_vx_minus_v_img_x": -0.024972565037188005,
+   "builder_vx_minus_lat_own": -0.027047231659947726,
+   "builder_vy_minus_v_img_y": -0.04334377152925395,
+   "builder_relations": [],
+   "expected_relations": [
+    "CROSSING_PATH",
+    "POTENTIAL_CONFLICT"
+   ],
+   "expected_relations_if_lateral_means_ego_frame": [
+    "CROSSING_PATH",
+    "POTENTIAL_CONFLICT"
+   ],
+   "match": false,
+   "center": [
+    0.49425287356321845,
+    0.5459770114942529
+   ],
+   "area": 0.003992894995669478,
+   "kind": "pedestrian",
+   "trace_last3": null,
+   "candidate_vx_scale_corrected": 0.08467543784477863
+  },
+  {
+   "case": "L08 ego 10 m/s, pedestrian standing at the roadside",
+   "variant": "none",
+   "step": 12,
+   "Z_m": 9.999999999999998,
+   "v_img": [
+    -0.12703052784574564,
+    0.04208754208754162
+   ],
+   "lat_ego": 0.0,
+   "lat_own": 0.0,
+   "g_cam": 1.000000000000002,
+   "region": "corridor",
+   "builder_v": [
+    -0.09665324463118594,
+    0.03188775510204097
+   ],
+   "builder_g": 1.0839697954472625,
+   "builder_vx_minus_v_img_x": 0.030377283214559708,
+   "builder_vx_minus_lat_own": -0.09665324463118594,
+   "builder_vy_minus_v_img_y": -0.010199786985500649,
+   "builder_relations": [
+    "POTENTIAL_CONFLICT"
+   ],
+   "expected_relations": [
+    "POTENTIAL_CONFLICT"
+   ],
+   "expected_relations_if_lateral_means_ego_frame": [
+    "POTENTIAL_CONFLICT"
+   ],
+   "match": true,
+   "center": [
+    0.37464985994397754,
+    0.5408163265306123
+   ],
+   "area": 0.005398984990821726,
+   "kind": "pedestrian",
+   "trace_last3": [
+    {
+     "center": [
+      0.3955959988885801,
+      0.5338983050847458
+     ],
+     "v": [
+      -0.06974164429268903,
+      0.022904260192396036
+     ],
+     "g": 0.8924503142117598,
+     "area": 0.003647173388297332
+    },
+    {
+     "center": [
+      0.3860780423280423,
+      0.5370370370370371
+     ],
+     "v": [
+      -0.08154975208200355,
+      0.026838432635534204
+     ],
+     "g": 0.9789978449227695,
+     "area": 0.00439556252313454
+    },
+    {
+     "center": [
+      0.37464985994397754,
+      0.5408163265306123
+     ],
+     "v": [
+      -0.09665324463118594,
+      0.03188775510204097
+     ],
+     "g": 1.0839697954472625,
+     "area": 0.005398984990821726
+    }
+   ],
+   "candidate_vx_scale_corrected": 0.039222521044626424
+  },
+  {
+   "case": "L08 ego 10 m/s, pedestrian standing at the roadside",
+   "variant": "rotation_ideal",
+   "step": 12,
+   "Z_m": 9.999999999999998,
+   "v_img": [
+    -0.12703052784574564,
+    0.04208754208754162
+   ],
+   "lat_ego": 0.0,
+   "lat_own": 0.0,
+   "g_cam": 1.000000000000002,
+   "region": "corridor",
+   "builder_v": [
+    -0.09665324463118594,
+    0.03188775510204097
+   ],
+   "builder_g": 1.0839697954472625,
+   "builder_vx_minus_v_img_x": 0.030377283214559708,
+   "builder_vx_minus_lat_own": -0.09665324463118594,
+   "builder_vy_minus_v_img_y": -0.010199786985500649,
+   "builder_relations": [
+    "POTENTIAL_CONFLICT"
+   ],
+   "expected_relations": [
+    "POTENTIAL_CONFLICT"
+   ],
+   "expected_relations_if_lateral_means_ego_frame": [
+    "POTENTIAL_CONFLICT"
+   ],
+   "match": true,
+   "center": [
+    0.37464985994397754,
+    0.5408163265306123
+   ],
+   "area": 0.005398984990821726,
+   "kind": "pedestrian",
+   "trace_last3": null,
+   "candidate_vx_scale_corrected": 0.039222521044626424
+  },
+  {
+   "case": "L08 ego 10 m/s, pedestrian standing at the roadside",
+   "variant": "road_ideal",
+   "step": 12,
+   "Z_m": 9.999999999999998,
+   "v_img": [
+    -0.12703052784574564,
+    0.04208754208754162
+   ],
+   "lat_ego": 0.0,
+   "lat_own": 0.0,
+   "g_cam": 1.000000000000002,
+   "region": "corridor",
+   "builder_v": [
+    -0.05829499213736378,
+    -0.017286436248640236
+   ],
+   "builder_g": 0.44924347325376424,
+   "builder_vx_minus_v_img_x": 0.06873553570838187,
+   "builder_vx_minus_lat_own": -0.05829499213736378,
+   "builder_vy_minus_v_img_y": -0.059373978336181854,
+   "builder_relations": [],
+   "expected_relations": [
+    "POTENTIAL_CONFLICT"
+   ],
+   "expected_relations_if_lateral_means_ego_frame": [
+    "POTENTIAL_CONFLICT"
+   ],
+   "match": false,
+   "center": [
+    0.37464985994397754,
+    0.5408163265306123
+   ],
+   "area": 0.005398984990821726,
+   "kind": "pedestrian",
+   "trace_last3": null,
+   "candidate_vx_scale_corrected": 0.039222521044626424
+  },
+  {
+   "case": "L08 ego 10 m/s, pedestrian standing at the roadside",
+   "variant": "est_road",
+   "step": 12,
+   "Z_m": 9.999999999999998,
+   "v_img": [
+    -0.12703052784574564,
+    0.04208754208754162
+   ],
+   "lat_ego": 0.0,
+   "lat_own": 0.0,
+   "g_cam": 1.000000000000002,
+   "region": "corridor",
+   "builder_v": [
+    -0.09665324463118594,
+    0.03188775510204097
+   ],
+   "builder_g": 1.0839697954472625,
+   "builder_vx_minus_v_img_x": 0.030377283214559708,
+   "builder_vx_minus_lat_own": -0.09665324463118594,
+   "builder_vy_minus_v_img_y": -0.010199786985500649,
+   "builder_relations": [
+    "POTENTIAL_CONFLICT"
+   ],
+   "expected_relations": [
+    "POTENTIAL_CONFLICT"
+   ],
+   "expected_relations_if_lateral_means_ego_frame": [
+    "POTENTIAL_CONFLICT"
+   ],
+   "match": true,
+   "center": [
+    0.37464985994397754,
+    0.5408163265306123
+   ],
+   "area": 0.005398984990821726,
+   "kind": "pedestrian",
+   "trace_last3": null,
+   "candidate_vx_scale_corrected": 0.039222521044626424
+  },
+  {
+   "case": "L08 ego 10 m/s, pedestrian standing at the roadside",
+   "variant": "est_urban",
+   "step": 12,
+   "Z_m": 9.999999999999998,
+   "v_img": [
+    -0.12703052784574564,
+    0.04208754208754162
+   ],
+   "lat_ego": 0.0,
+   "lat_own": 0.0,
+   "g_cam": 1.000000000000002,
+   "region": "corridor",
+   "builder_v": [
+    -0.04051376817031845,
+    -0.0014107132407870093
+   ],
+   "builder_g": 0.2919902831012674,
+   "builder_vx_minus_v_img_x": 0.08651675967542719,
+   "builder_vx_minus_lat_own": -0.04051376817031845,
+   "builder_vy_minus_v_img_y": -0.04349825532832863,
+   "builder_relations": [],
+   "expected_relations": [
+    "POTENTIAL_CONFLICT"
+   ],
+   "expected_relations_if_lateral_means_ego_frame": [
+    "POTENTIAL_CONFLICT"
+   ],
+   "match": false,
+   "center": [
+    0.37464985994397754,
+    0.5408163265306123
+   ],
+   "area": 0.005398984990821726,
+   "kind": "pedestrian",
+   "trace_last3": null,
+   "candidate_vx_scale_corrected": 0.039222521044626424
+  },
+  {
+   "case": "L08 ego 10 m/s, pedestrian standing at the roadside",
+   "variant": "est_open",
+   "step": 12,
+   "Z_m": 9.999999999999998,
+   "v_img": [
+    -0.12703052784574564,
+    0.04208754208754162
+   ],
+   "lat_ego": 0.0,
+   "lat_own": 0.0,
+   "g_cam": 1.000000000000002,
+   "region": "corridor",
+   "builder_v": [
+    -0.0586103091621056,
+    0.0011312196046294374
+   ],
+   "builder_g": 0.49642913554726054,
+   "builder_vx_minus_v_img_x": 0.06842021868364004,
+   "builder_vx_minus_lat_own": -0.0586103091621056,
+   "builder_vy_minus_v_img_y": -0.04095632248291218,
+   "builder_relations": [],
+   "expected_relations": [
+    "POTENTIAL_CONFLICT"
+   ],
+   "expected_relations_if_lateral_means_ego_frame": [
+    "POTENTIAL_CONFLICT"
+   ],
+   "match": false,
+   "center": [
+    0.37464985994397754,
+    0.5408163265306123
+   ],
+   "area": 0.005398984990821726,
+   "kind": "pedestrian",
+   "trace_last3": null,
+   "candidate_vx_scale_corrected": 0.039222521044626424
+  },
+  {
+   "case": "L09 ego 6 m/s, pedestrian walking along the roadside 1.5 m/s",
+   "variant": "none",
+   "step": 12,
+   "Z_m": 11.6,
+   "v_img": [
+    -0.04207700638762857,
+    0.013872030518466971
+   ],
+   "lat_ego": 0.0,
+   "lat_own": 0.0,
+   "g_cam": 0.387931034482758,
+   "region": "corridor",
+   "builder_v": [
+    -0.037622074740357545,
+    0.012383900928792565
+   ],
+   "builder_g": 0.4160745541420467,
+   "builder_vx_minus_v_img_x": 0.004454931647271024,
+   "builder_vx_minus_lat_own": -0.037622074740357545,
+   "builder_vy_minus_v_img_y": -0.001488129589674406,
+   "builder_relations": [],
+   "expected_relations": [],
+   "expected_relations_if_lateral_means_ego_frame": [],
+   "match": true,
+   "center": [
+    0.39198632173654474,
+    0.5350877192982456
+   ],
+   "area": 0.0039218209398343,
+   "kind": "pedestrian",
+   "trace_last3": [
+    {
+     "center": [
+      0.3997823442801357,
+      0.532520325203252
+     ],
+     "v": [
+      -0.03263232321501127,
+      0.010720986330742255
+     ],
+     "g": 0.38439121597835174,
+     "area": 0.0033424997630468385
+    },
+    {
+     "center": [
+      0.3960303108585206,
+      0.5337552742616034
+     ],
+     "v": [
+      -0.03499403213529373,
+      0.011507479861910438
+     ],
+     "g": 0.39961035263156974,
+     "area": 0.0036148763718368625
+    },
+    {
+     "center": [
+      0.39198632173654474,
+      0.5350877192982456
+     ],
+     "v": [
+      -0.037622074740357545,
+      0.012383900928792565
+     ],
+     "g": 0.4160745541420467,
+     "area": 0.0039218209398343
+    }
+   ],
+   "candidate_vx_scale_corrected": 0.007319668284352085
+  },
+  {
+   "case": "L09 ego 6 m/s, pedestrian walking along the roadside 1.5 m/s",
+   "variant": "rotation_ideal",
+   "step": 12,
+   "Z_m": 11.6,
+   "v_img": [
+    -0.04207700638762857,
+    0.013872030518466971
+   ],
+   "lat_ego": 0.0,
+   "lat_own": 0.0,
+   "g_cam": 0.387931034482758,
+   "region": "corridor",
+   "builder_v": [
+    -0.037622074740357545,
+    0.012383900928792565
+   ],
+   "builder_g": 0.4160745541420467,
+   "builder_vx_minus_v_img_x": 0.004454931647271024,
+   "builder_vx_minus_lat_own": -0.037622074740357545,
+   "builder_vy_minus_v_img_y": -0.001488129589674406,
+   "builder_relations": [],
+   "expected_relations": [],
+   "expected_relations_if_lateral_means_ego_frame": [],
+   "match": true,
+   "center": [
+    0.39198632173654474,
+    0.5350877192982456
+   ],
+   "area": 0.0039218209398343,
+   "kind": "pedestrian",
+   "trace_last3": null,
+   "candidate_vx_scale_corrected": 0.007319668284352085
+  },
+  {
+   "case": "L09 ego 6 m/s, pedestrian walking along the roadside 1.5 m/s",
+   "variant": "road_ideal",
+   "step": 12,
+   "Z_m": 11.6,
+   "v_img": [
+    -0.04207700638762857,
+    0.013872030518466971
+   ],
+   "lat_ego": 0.0,
+   "lat_own": 0.0,
+   "g_cam": 0.387931034482758,
+   "region": "corridor",
+   "builder_v": [
+    -0.01783284234377458,
+    -0.014381628977826837
+   ],
+   "builder_g": 0.11185869249161466,
+   "builder_vx_minus_v_img_x": 0.02424416404385399,
+   "builder_vx_minus_lat_own": -0.01783284234377458,
+   "builder_vy_minus_v_img_y": -0.02825365949629381,
+   "builder_relations": [],
+   "expected_relations": [],
+   "expected_relations_if_lateral_means_ego_frame": [],
+   "match": true,
+   "center": [
+    0.39198632173654474,
+    0.5350877192982456
+   ],
+   "area": 0.0039218209398343,
+   "kind": "pedestrian",
+   "trace_last3": null,
+   "candidate_vx_scale_corrected": 0.007319668284352085
+  },
+  {
+   "case": "L09 ego 6 m/s, pedestrian walking along the roadside 1.5 m/s",
+   "variant": "est_road",
+   "step": 12,
+   "Z_m": 11.6,
+   "v_img": [
+    -0.04207700638762857,
+    0.013872030518466971
+   ],
+   "lat_ego": 0.0,
+   "lat_own": 0.0,
+   "g_cam": 0.387931034482758,
+   "region": "corridor",
+   "builder_v": [
+    -0.037622074740357545,
+    0.012383900928792565
+   ],
+   "builder_g": 0.4160745541420467,
+   "builder_vx_minus_v_img_x": 0.004454931647271024,
+   "builder_vx_minus_lat_own": -0.037622074740357545,
+   "builder_vy_minus_v_img_y": -0.001488129589674406,
+   "builder_relations": [],
+   "expected_relations": [],
+   "expected_relations_if_lateral_means_ego_frame": [],
+   "match": true,
+   "center": [
+    0.39198632173654474,
+    0.5350877192982456
+   ],
+   "area": 0.0039218209398343,
+   "kind": "pedestrian",
+   "trace_last3": null,
+   "candidate_vx_scale_corrected": 0.007319668284352085
+  },
+  {
+   "case": "L09 ego 6 m/s, pedestrian walking along the roadside 1.5 m/s",
+   "variant": "est_urban",
+   "step": 12,
+   "Z_m": 11.6,
+   "v_img": [
+    -0.04207700638762857,
+    0.013872030518466971
+   ],
+   "lat_ego": 0.0,
+   "lat_own": 0.0,
+   "g_cam": 0.387931034482758,
+   "region": "corridor",
+   "builder_v": [
+    -0.006263378337272307,
+    -0.0026720079053062693
+   ],
+   "builder_g": 0.004457677441043936,
+   "builder_vx_minus_v_img_x": 0.03581362805035626,
+   "builder_vx_minus_lat_own": -0.006263378337272307,
+   "builder_vy_minus_v_img_y": -0.01654403842377324,
+   "builder_relations": [],
+   "expected_relations": [],
+   "expected_relations_if_lateral_means_ego_frame": [],
+   "match": true,
+   "center": [
+    0.39198632173654474,
+    0.5350877192982456
+   ],
+   "area": 0.0039218209398343,
+   "kind": "pedestrian",
+   "trace_last3": null,
+   "candidate_vx_scale_corrected": 0.007319668284352085
+  },
+  {
+   "case": "L09 ego 6 m/s, pedestrian walking along the roadside 1.5 m/s",
+   "variant": "est_open",
+   "step": 12,
+   "Z_m": 11.6,
+   "v_img": [
+    -0.04207700638762857,
+    0.013872030518466971
+   ],
+   "lat_ego": 0.0,
+   "lat_own": 0.0,
+   "g_cam": 0.387931034482758,
+   "region": "corridor",
+   "builder_v": [
+    -0.006961199022465133,
+    -0.004941284180450071
+   ],
+   "builder_g": 0.058580442497109995,
+   "builder_vx_minus_v_img_x": 0.03511580736516343,
+   "builder_vx_minus_lat_own": -0.006961199022465133,
+   "builder_vy_minus_v_img_y": -0.018813314698917043,
+   "builder_relations": [],
+   "expected_relations": [],
+   "expected_relations_if_lateral_means_ego_frame": [],
+   "match": true,
+   "center": [
+    0.39198632173654474,
+    0.5350877192982456
+   ],
+   "area": 0.0039218209398343,
+   "kind": "pedestrian",
+   "trace_last3": null,
+   "candidate_vx_scale_corrected": 0.007319668284352085
+  },
+  {
+   "case": "L10 ego 8 m/s turning left 0.2 rad/s, parked car ahead-left",
+   "variant": "none",
+   "step": 12,
+   "Z_m": 12.574438268940668,
+   "v_img": [
+    0.1220067582280121,
+    0.039477827595517656
+   ],
+   "lat_ego": 0.09999333346666564,
+   "lat_own": 0.0,
+   "g_cam": 0.6547603547424029,
+   "region": "corridor",
+   "builder_v": [
+    0.11018647413737297,
+    0.03129186940661592
+   ],
+   "builder_g": 0.7141544617352991,
+   "builder_vx_minus_v_img_x": -0.011820284090639135,
+   "builder_vx_minus_lat_own": 0.11018647413737297,
+   "builder_vy_minus_v_img_y": -0.008185958188901735,
+   "builder_relations": [
+    "POTENTIAL_CONFLICT"
+   ],
+   "expected_relations": [
+    "POTENTIAL_CONFLICT"
+   ],
+   "expected_relations_if_lateral_means_ego_frame": [
+    "POTENTIAL_CONFLICT"
+   ],
+   "match": true,
+   "center": [
+    0.5386470745658573,
+    0.5480480694784826
+   ],
+   "area": 0.013095680041576381,
+   "kind": "car",
+   "trace_last3": [
+    {
+     "center": [
+      0.5159345216371719,
+      0.541337561166353
+     ],
+     "v": [
+      0.0984096450348676,
+      0.02357682445969974
+     ],
+     "g": 0.6297566709308788,
+     "area": 0.010031658343784666
+    },
+    {
+     "center": [
+      0.5269100804103356,
+      0.5444320361540254
+     ],
+     "v": [
+      0.10377504538949664,
+      0.027030960669541436
+     ],
+     "g": 0.6692657569191307,
+     "area": 0.01141396267531669
+    },
+    {
+     "center": [
+      0.5386470745658573,
+      0.5480480694784826
+     ],
+     "v": [
+      0.11018647413737297,
+      0.03129186940661592
+     ],
+     "g": 0.7141544617352991,
+     "area": 0.013095680041576381
+    }
+   ],
+   "candidate_vx_scale_corrected": 0.08258649340314922
+  },
+  {
+   "case": "L10 ego 8 m/s turning left 0.2 rad/s, parked car ahead-left",
+   "variant": "rotation_ideal",
+   "step": 12,
+   "Z_m": 12.574438268940668,
+   "v_img": [
+    0.1220067582280121,
+    0.039477827595517656
+   ],
+   "lat_ego": 0.09999333346666564,
+   "lat_own": 0.0,
+   "g_cam": 0.6547603547424029,
+   "region": "corridor",
+   "builder_v": [
+    0.009271961631783048,
+    0.030969464422829773
+   ],
+   "builder_g": 0.6990644182049814,
+   "builder_vx_minus_v_img_x": -0.11273479659622905,
+   "builder_vx_minus_lat_own": 0.009271961631783048,
+   "builder_vy_minus_v_img_y": -0.008508363172687883,
+   "builder_relations": [
+    "POTENTIAL_CONFLICT"
+   ],
+   "expected_relations": [
+    "POTENTIAL_CONFLICT"
+   ],
+   "expected_relations_if_lateral_means_ego_frame": [
+    "POTENTIAL_CONFLICT"
+   ],
+   "match": true,
+   "center": [
+    0.5386470745658573,
+    0.5480480694784826
+   ],
+   "area": 0.013095680041576381,
+   "kind": "car",
+   "trace_last3": null,
+   "candidate_vx_scale_corrected": 0.08258649340314922
+  },
+  {
+   "case": "L10 ego 8 m/s turning left 0.2 rad/s, parked car ahead-left",
+   "variant": "road_ideal",
+   "step": 12,
+   "Z_m": 12.574438268940668,
+   "v_img": [
+    0.1220067582280121,
+    0.039477827595517656
+   ],
+   "lat_ego": 0.09999333346666564,
+   "lat_own": 0.0,
+   "g_cam": 0.6547603547424029,
+   "region": "corridor",
+   "builder_v": [
+    0.0020029734863432256,
+    -0.005547988727809076
+   ],
+   "builder_g": 0.1717797274315136,
+   "builder_vx_minus_v_img_x": -0.12000378474166888,
+   "builder_vx_minus_lat_own": 0.0020029734863432256,
+   "builder_vy_minus_v_img_y": -0.04502581632332673,
+   "builder_relations": [],
+   "expected_relations": [
+    "POTENTIAL_CONFLICT"
+   ],
+   "expected_relations_if_lateral_means_ego_frame": [
+    "POTENTIAL_CONFLICT"
+   ],
+   "match": false,
+   "center": [
+    0.5386470745658573,
+    0.5480480694784826
+   ],
+   "area": 0.013095680041576381,
+   "kind": "car",
+   "trace_last3": null,
+   "candidate_vx_scale_corrected": 0.08258649340314922
+  },
+  {
+   "case": "L10 ego 8 m/s turning left 0.2 rad/s, parked car ahead-left",
+   "variant": "est_road",
+   "step": 12,
+   "Z_m": 12.574438268940668,
+   "v_img": [
+    0.1220067582280121,
+    0.039477827595517656
+   ],
+   "lat_ego": 0.09999333346666564,
+   "lat_own": 0.0,
+   "g_cam": 0.6547603547424029,
+   "region": "corridor",
+   "builder_v": [
+    0.11018647413737297,
+    0.03129186940661592
+   ],
+   "builder_g": 0.7141544617352991,
+   "builder_vx_minus_v_img_x": -0.011820284090639135,
+   "builder_vx_minus_lat_own": 0.11018647413737297,
+   "builder_vy_minus_v_img_y": -0.008185958188901735,
+   "builder_relations": [
+    "POTENTIAL_CONFLICT"
+   ],
+   "expected_relations": [
+    "POTENTIAL_CONFLICT"
+   ],
+   "expected_relations_if_lateral_means_ego_frame": [
+    "POTENTIAL_CONFLICT"
+   ],
+   "match": true,
+   "center": [
+    0.5386470745658573,
+    0.5480480694784826
+   ],
+   "area": 0.013095680041576381,
+   "kind": "car",
+   "trace_last3": null,
+   "candidate_vx_scale_corrected": 0.08258649340314922
+  },
+  {
+   "case": "L10 ego 8 m/s turning left 0.2 rad/s, parked car ahead-left",
+   "variant": "est_urban",
+   "step": 12,
+   "Z_m": 12.574438268940668,
+   "v_img": [
+    0.1220067582280121,
+    0.039477827595517656
+   ],
+   "lat_ego": 0.09999333346666564,
+   "lat_own": 0.0,
+   "g_cam": 0.6547603547424029,
+   "region": "corridor",
+   "builder_v": [
+    -0.0032046419239713706,
+    0.0014252417779429354
+   ],
+   "builder_g": 0.18116011501307483,
+   "builder_vx_minus_v_img_x": -0.12521140015198348,
+   "builder_vx_minus_lat_own": -0.0032046419239713706,
+   "builder_vy_minus_v_img_y": -0.03805258581757472,
+   "builder_relations": [],
+   "expected_relations": [
+    "POTENTIAL_CONFLICT"
+   ],
+   "expected_relations_if_lateral_means_ego_frame": [
+    "POTENTIAL_CONFLICT"
+   ],
+   "match": false,
+   "center": [
+    0.5386470745658573,
+    0.5480480694784826
+   ],
+   "area": 0.013095680041576381,
+   "kind": "car",
+   "trace_last3": null,
+   "candidate_vx_scale_corrected": 0.08258649340314922
+  },
+  {
+   "case": "L10 ego 8 m/s turning left 0.2 rad/s, parked car ahead-left",
+   "variant": "est_open",
+   "step": 12,
+   "Z_m": 12.574438268940668,
+   "v_img": [
+    0.1220067582280121,
+    0.039477827595517656
+   ],
+   "lat_ego": 0.09999333346666564,
+   "lat_own": 0.0,
+   "g_cam": 0.6547603547424029,
+   "region": "corridor",
+   "builder_v": [
+    5.452699307443669e-05,
+    -0.00247214590224439
+   ],
+   "builder_g": 0.1892226497091761,
+   "builder_vx_minus_v_img_x": -0.12195223123493766,
+   "builder_vx_minus_lat_own": 5.452699307443669e-05,
+   "builder_vy_minus_v_img_y": -0.04194997349776205,
+   "builder_relations": [],
+   "expected_relations": [
+    "POTENTIAL_CONFLICT"
+   ],
+   "expected_relations_if_lateral_means_ego_frame": [
+    "POTENTIAL_CONFLICT"
+   ],
+   "match": false,
+   "center": [
+    0.5386470745658573,
+    0.5480480694784826
+   ],
+   "area": 0.013095680041576381,
+   "kind": "car",
+   "trace_last3": null,
+   "candidate_vx_scale_corrected": 0.08258649340314922
+  },
+  {
+   "case": "L11 ego 8 m/s turning 0.2 rad/s, lead on the same arc and speed",
+   "variant": "none",
+   "step": 12,
+   "Z_m": 9.508105057085384,
+   "v_img": [
+    0.0,
+    0.0
+   ],
+   "lat_ego": -3.502978831090508e-16,
+   "lat_own": 0.09999333346666528,
+   "g_cam": -0.0,
+   "region": "corridor",
+   "builder_v": [
+    -7.401486830834377e-16,
+    -3.7007434154171886e-16
+   ],
+   "builder_g": -6.661338147750939e-15,
+   "builder_vx_minus_v_img_x": -7.401486830834377e-16,
+   "builder_vx_minus_lat_own": -0.09999333346666602,
+   "builder_vy_minus_v_img_y": -3.7007434154171886e-16,
+   "builder_relations": [],
+   "expected_relations": [],
+   "expected_relations_if_lateral_means_ego_frame": [],
+   "match": true,
+   "center": [
+    0.546943633261062,
+    0.5687736836697894
+   ],
+   "area": 0.024144216312717365,
+   "kind": "car",
+   "trace_last3": [
+    {
+     "center": [
+      0.5469436332610622,
+      0.5687736836697894
+     ],
+     "v": [
+      7.401486830834377e-16,
+      -3.7007434154171886e-16
+     ],
+     "g": 1.4802973661668755e-15,
+     "area": 0.024144216312717365
+    },
+    {
+     "center": [
+      0.5469436332610621,
+      0.5687736836697895
+     ],
+     "v": [
+      3.7007434154171886e-16,
+      0.0
+     ],
+     "g": 1.4802973661668755e-15,
+     "area": 0.02414421631271738
+    },
+    {
+     "center": [
+      0.546943633261062,
+      0.5687736836697894
+     ],
+     "v": [
+      -7.401486830834377e-16,
+      -3.7007434154171886e-16
+     ],
+     "g": -6.661338147750939e-15,
+     "area": 0.024144216312717365
+    }
+   ],
+   "candidate_vx_scale_corrected": -4.2744126804749567e-16
+  },
+  {
+   "case": "L11 ego 8 m/s turning 0.2 rad/s, lead on the same arc and speed",
+   "variant": "rotation_ideal",
+   "step": 12,
+   "Z_m": 9.508105057085384,
+   "v_img": [
+    0.0,
+    0.0
+   ],
+   "lat_ego": -3.502978831090508e-16,
+   "lat_own": 0.09999333346666528,
+   "g_cam": -0.0,
+   "region": "corridor",
+   "builder_v": [
+    0.10207347892502402,
+    0.0008612473093316808
+   ],
+   "builder_g": 0.018972088047601126,
+   "builder_vx_minus_v_img_x": 0.10207347892502402,
+   "builder_vx_minus_lat_own": 0.0020801454583587453,
+   "builder_vy_minus_v_img_y": 0.0008612473093316808,
+   "builder_relations": [],
+   "expected_relations": [],
+   "expected_relations_if_lateral_means_ego_frame": [],
+   "match": true,
+   "center": [
+    0.546943633261062,
+    0.5687736836697894
+   ],
+   "area": 0.024144216312717365,
+   "kind": "car",
+   "trace_last3": null,
+   "candidate_vx_scale_corrected": -4.2744126804749567e-16
+  },
+  {
+   "case": "L11 ego 8 m/s turning 0.2 rad/s, lead on the same arc and speed",
+   "variant": "road_ideal",
+   "step": 12,
+   "Z_m": 9.508105057085384,
+   "v_img": [
+    0.0,
+    0.0
+   ],
+   "lat_ego": -3.502978831090508e-16,
+   "lat_own": 0.09999333346666528,
+   "g_cam": -0.0,
+   "region": "corridor",
+   "builder_v": [
+    0.0787887837940767,
+    -0.13786885247796515
+   ],
+   "builder_g": -0.8062500464114979,
+   "builder_vx_minus_v_img_x": 0.0787887837940767,
+   "builder_vx_minus_lat_own": -0.021204549672588585,
+   "builder_vy_minus_v_img_y": -0.13786885247796515,
+   "builder_relations": [],
+   "expected_relations": [],
+   "expected_relations_if_lateral_means_ego_frame": [],
+   "match": true,
+   "center": [
+    0.546943633261062,
+    0.5687736836697894
+   ],
+   "area": 0.024144216312717365,
+   "kind": "car",
+   "trace_last3": null,
+   "candidate_vx_scale_corrected": -4.2744126804749567e-16
+  },
+  {
+   "case": "L11 ego 8 m/s turning 0.2 rad/s, lead on the same arc and speed",
+   "variant": "est_road",
+   "step": 12,
+   "Z_m": 9.508105057085384,
+   "v_img": [
+    0.0,
+    0.0
+   ],
+   "lat_ego": -3.502978831090508e-16,
+   "lat_own": 0.09999333346666528,
+   "g_cam": -0.0,
+   "region": "corridor",
+   "builder_v": [
+    -7.401486830834377e-16,
+    -3.7007434154171886e-16
+   ],
+   "builder_g": -6.661338147750939e-15,
+   "builder_vx_minus_v_img_x": -7.401486830834377e-16,
+   "builder_vx_minus_lat_own": -0.09999333346666602,
+   "builder_vy_minus_v_img_y": -3.7007434154171886e-16,
+   "builder_relations": [],
+   "expected_relations": [],
+   "expected_relations_if_lateral_means_ego_frame": [],
+   "match": true,
+   "center": [
+    0.546943633261062,
+    0.5687736836697894
+   ],
+   "area": 0.024144216312717365,
+   "kind": "car",
+   "trace_last3": null,
+   "candidate_vx_scale_corrected": -4.2744126804749567e-16
+  },
+  {
+   "case": "L11 ego 8 m/s turning 0.2 rad/s, lead on the same arc and speed",
+   "variant": "est_urban",
+   "step": 12,
+   "Z_m": 9.508105057085384,
+   "v_img": [
+    0.0,
+    0.0
+   ],
+   "lat_ego": -3.502978831090508e-16,
+   "lat_own": 0.09999333346666528,
+   "g_cam": -0.0,
+   "region": "corridor",
+   "builder_v": [
+    0.074752123412735,
+    -0.033486821268436204
+   ],
+   "builder_g": -0.41764536042619393,
+   "builder_vx_minus_v_img_x": 0.074752123412735,
+   "builder_vx_minus_lat_own": -0.025241210053930277,
+   "builder_vy_minus_v_img_y": -0.033486821268436204,
+   "builder_relations": [],
+   "expected_relations": [],
+   "expected_relations_if_lateral_means_ego_frame": [],
+   "match": true,
+   "center": [
+    0.546943633261062,
+    0.5687736836697894
+   ],
+   "area": 0.024144216312717365,
+   "kind": "car",
+   "trace_last3": null,
+   "candidate_vx_scale_corrected": -4.2744126804749567e-16
+  },
+  {
+   "case": "L11 ego 8 m/s turning 0.2 rad/s, lead on the same arc and speed",
+   "variant": "est_open",
+   "step": 12,
+   "Z_m": 9.508105057085384,
+   "v_img": [
+    0.0,
+    0.0
+   ],
+   "lat_ego": -3.502978831090508e-16,
+   "lat_own": 0.09999333346666528,
+   "g_cam": -0.0,
+   "region": "corridor",
+   "builder_v": [
+    0.0847422106730004,
+    -0.06280006602615185
+   ],
+   "builder_g": -0.49439594171603635,
+   "builder_vx_minus_v_img_x": 0.0847422106730004,
+   "builder_vx_minus_lat_own": -0.015251122793664876,
+   "builder_vy_minus_v_img_y": -0.06280006602615185,
+   "builder_relations": [],
+   "expected_relations": [],
+   "expected_relations_if_lateral_means_ego_frame": [],
+   "match": true,
+   "center": [
+    0.546943633261062,
+    0.5687736836697894
+   ],
+   "area": 0.024144216312717365,
+   "kind": "car",
+   "trace_last3": null,
+   "candidate_vx_scale_corrected": -4.2744126804749567e-16
+  },
+  {
+   "case": "L12 ego 8 m/s turning 0.2 rad/s, pedestrian standing ahead-right",
+   "variant": "none",
+   "step": 12,
+   "Z_m": 6.627559106614924,
+   "v_img": [
+    -0.12110324684185408,
+    0.08133874190740575
+   ],
+   "lat_ego": -0.09999333346666577,
+   "lat_own": 0.0,
+   "g_cam": 1.2138928855079794,
+   "region": "corridor",
+   "builder_v": [
+    -0.10142198203355268,
+    0.05767327988376647
+   ],
+   "builder_g": 1.2359757406049554,
+   "builder_vx_minus_v_img_x": 0.019681264808301402,
+   "builder_vx_minus_lat_own": -0.10142198203355268,
+   "builder_vy_minus_v_img_y": -0.023665462023639283,
+   "builder_relations": [
+    "POTENTIAL_CONFLICT"
+   ],
+   "expected_relations": [
+    "POTENTIAL_CONFLICT"
+   ],
+   "expected_relations_if_lateral_means_ego_frame": [
+    "POTENTIAL_CONFLICT"
+   ],
+   "match": true,
+   "center": [
+    0.48323633278540645,
+    0.5628735007807975
+   ],
+   "area": 0.011999445811104612,
+   "kind": "pedestrian",
+   "trace_last3": [
+    {
+     "center": [
+      0.5045162254608747,
+      0.5501545309633628
+     ],
+     "v": [
+      -0.08533810317512733,
+      0.0386142172409069
+     ],
+     "g": 0.9862753415925833,
+     "area": 0.00771120835154263
+    },
+    {
+     "center": [
+      0.4944836739602549,
+      0.5557872279268881
+     ],
+     "v": [
+      -0.09220506694568624,
+      0.046719905161874596
+     ],
+     "g": 1.097482784559558,
+     "area": 0.009500858295257583
+    },
+    {
+     "center": [
+      0.48323633278540645,
+      0.5628735007807975
+     ],
+     "v": [
+      -0.10142198203355268,
+      0.05767327988376647
+     ],
+     "g": 1.2359757406049554,
+     "area": 0.011999445811104612
+    }
+   ],
+   "candidate_vx_scale_corrected": -0.0807024960327404
+  },
+  {
+   "case": "L12 ego 8 m/s turning 0.2 rad/s, pedestrian standing ahead-right",
+   "variant": "rotation_ideal",
+   "step": 12,
+   "Z_m": 6.627559106614924,
+   "v_img": [
+    -0.12110324684185408,
+    0.08133874190740575
+   ],
+   "lat_ego": -0.09999333346666577,
+   "lat_own": 0.0,
+   "g_cam": 1.2138928855079794,
+   "region": "corridor",
+   "builder_v": [
+    -0.0012536807051192571,
+    0.05764808372579422
+   ],
+   "builder_g": 1.2348504278183534,
+   "builder_vx_minus_v_img_x": 0.11984956613673482,
+   "builder_vx_minus_lat_own": -0.0012536807051192571,
+   "builder_vy_minus_v_img_y": -0.023690658181611535,
+   "builder_relations": [
+    "POTENTIAL_CONFLICT"
+   ],
+   "expected_relations": [
+    "POTENTIAL_CONFLICT"
+   ],
+   "expected_relations_if_lateral_means_ego_frame": [
+    "POTENTIAL_CONFLICT"
+   ],
+   "match": true,
+   "center": [
+    0.48323633278540645,
+    0.5628735007807975
+   ],
+   "area": 0.011999445811104612,
+   "kind": "pedestrian",
+   "trace_last3": null,
+   "candidate_vx_scale_corrected": -0.0807024960327404
+  },
+  {
+   "case": "L12 ego 8 m/s turning 0.2 rad/s, pedestrian standing ahead-right",
+   "variant": "road_ideal",
+   "step": 12,
+   "Z_m": 6.627559106614924,
+   "v_img": [
+    -0.12110324684185408,
+    0.08133874190740575
+   ],
+   "lat_ego": -0.09999333346666577,
+   "lat_own": 0.0,
+   "g_cam": 1.2138928855079794,
+   "region": "corridor",
+   "builder_v": [
+    -0.0005348547010336491,
+    -0.030128420252104975
+   ],
+   "builder_g": 0.4488391072564609,
+   "builder_vx_minus_v_img_x": 0.12056839214082044,
+   "builder_vx_minus_lat_own": -0.0005348547010336491,
+   "builder_vy_minus_v_img_y": -0.11146716215951073,
+   "builder_relations": [],
+   "expected_relations": [
+    "POTENTIAL_CONFLICT"
+   ],
+   "expected_relations_if_lateral_means_ego_frame": [
+    "POTENTIAL_CONFLICT"
+   ],
+   "match": false,
+   "center": [
+    0.48323633278540645,
+    0.5628735007807975
+   ],
+   "area": 0.011999445811104612,
+   "kind": "pedestrian",
+   "trace_last3": null,
+   "candidate_vx_scale_corrected": -0.0807024960327404
+  },
+  {
+   "case": "L12 ego 8 m/s turning 0.2 rad/s, pedestrian standing ahead-right",
+   "variant": "est_road",
+   "step": 12,
+   "Z_m": 6.627559106614924,
+   "v_img": [
+    -0.12110324684185408,
+    0.08133874190740575
+   ],
+   "lat_ego": -0.09999333346666577,
+   "lat_own": 0.0,
+   "g_cam": 1.2138928855079794,
+   "region": "corridor",
+   "builder_v": [
+    -0.10142198203355268,
+    0.05767327988376647
+   ],
+   "builder_g": 1.2359757406049554,
+   "builder_vx_minus_v_img_x": 0.019681264808301402,
+   "builder_vx_minus_lat_own": -0.10142198203355268,
+   "builder_vy_minus_v_img_y": -0.023665462023639283,
+   "builder_relations": [
+    "POTENTIAL_CONFLICT"
+   ],
+   "expected_relations": [
+    "POTENTIAL_CONFLICT"
+   ],
+   "expected_relations_if_lateral_means_ego_frame": [
+    "POTENTIAL_CONFLICT"
+   ],
+   "match": true,
+   "center": [
+    0.48323633278540645,
+    0.5628735007807975
+   ],
+   "area": 0.011999445811104612,
+   "kind": "pedestrian",
+   "trace_last3": null,
+   "candidate_vx_scale_corrected": -0.0807024960327404
+  },
+  {
+   "case": "L12 ego 8 m/s turning 0.2 rad/s, pedestrian standing ahead-right",
+   "variant": "est_urban",
+   "step": 12,
+   "Z_m": 6.627559106614924,
+   "v_img": [
+    -0.12110324684185408,
+    0.08133874190740575
+   ],
+   "lat_ego": -0.09999333346666577,
+   "lat_own": 0.0,
+   "g_cam": 1.2138928855079794,
+   "region": "corridor",
+   "builder_v": [
+    -0.0015293439538429285,
+    0.009011487338348445
+   ],
+   "builder_g": 0.4011547916238286,
+   "builder_vx_minus_v_img_x": 0.11957390288801116,
+   "builder_vx_minus_lat_own": -0.0015293439538429285,
+   "builder_vy_minus_v_img_y": -0.07232725456905731,
+   "builder_relations": [],
+   "expected_relations": [
+    "POTENTIAL_CONFLICT"
+   ],
+   "expected_relations_if_lateral_means_ego_frame": [
+    "POTENTIAL_CONFLICT"
+   ],
+   "match": false,
+   "center": [
+    0.48323633278540645,
+    0.5628735007807975
+   ],
+   "area": 0.011999445811104612,
+   "kind": "pedestrian",
+   "trace_last3": null,
+   "candidate_vx_scale_corrected": -0.0807024960327404
+  },
+  {
+   "case": "L12 ego 8 m/s turning 0.2 rad/s, pedestrian standing ahead-right",
+   "variant": "est_open",
+   "step": 12,
+   "Z_m": 6.627559106614924,
+   "v_img": [
+    -0.12110324684185408,
+    0.08133874190740575
+   ],
+   "lat_ego": -0.09999333346666577,
+   "lat_own": 0.0,
+   "g_cam": 1.2138928855079794,
+   "region": "corridor",
+   "builder_v": [
+    -0.005028921146249532,
+    0.010802384658492222
+   ],
+   "builder_g": 0.6531461280095867,
+   "builder_vx_minus_v_img_x": 0.11607432569560455,
+   "builder_vx_minus_lat_own": -0.005028921146249532,
+   "builder_vy_minus_v_img_y": -0.07053635724891354,
+   "builder_relations": [
+    "POTENTIAL_CONFLICT"
+   ],
+   "expected_relations": [
+    "POTENTIAL_CONFLICT"
+   ],
+   "expected_relations_if_lateral_means_ego_frame": [
+    "POTENTIAL_CONFLICT"
+   ],
+   "match": true,
+   "center": [
+    0.48323633278540645,
+    0.5628735007807975
+   ],
+   "area": 0.011999445811104612,
+   "kind": "pedestrian",
+   "trace_last3": null,
+   "candidate_vx_scale_corrected": -0.0807024960327404
+  }
+ ],
+ "provenance": {
+  "code_sha256": {
+   "safedrive_v4/evaluation/p2b_lateral_semantics.py": "86384511bc9f7a37af29d33c11b1744e84ecdb3d1cb1704c0b18acee914974d4",
+   "safedrive_v4/evaluation/p2_motion_semantics.py": "ca3bb7c83007b8ed0898483467315c48bdde7ecda9923d4ab7a5e6b05bff4d64",
+   "safedrive_v4/scene_graph/builder.py": "f1142c220b90fca45444fc21f6a5f787eee66d6627ecd15904515e0cfdb1476b",
+   "safedrive_v4/configs/v4_default.json": "0d212830fb355f3d49fb0dc86651a045dc0349a38b77192f0b2fb109fdfd7add"
+  },
+  "opencv": "5.1.0",
+  "numpy": "2.5.4",
+  "python": "3.12.10"
+ },
+ "seconds": 1.0
+}
