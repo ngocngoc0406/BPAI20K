@@ -1,0 +1,17 @@
+{
+ "prereg_file": "docs/AI_CORE_ROUND2_PREREGISTRATION.md",
+ "prereg_sha256": "dc2ff06272a87f43b42a9e54708af880666a043f71ed45035dcac955ecbc99e0",
+ "locked_at": "2026-12-02T20:22:43",
+ "decision": "locked by Claude under the user's delegated decision ('t\u00f4i cho b\u1ea1n quy\u1ebft \u0111\u1ecbnh')",
+ "split_sha256": "a1489e421444f41da08790266ef181303b10325ef5429fb268cd521f763d92c5",
+ "appendixA_sha256": "8f18e89c67a6c224bd8aff7f86cf2c1b3e12803ff94987e5f7519405dc09a431",
+ "code_sha256_at_lock": {
+  "safedrive_v4/evaluation/round2_core.py": "fd5a80c26af7b86ce3d8bd899a4856c594590959370d691d38c5dab43e9cd942",
+  "safedrive_v4/evaluation/round2_select.py": "e46edae092bfbd4d45965a0617f90389e87d12b96a12e8b6a68fbab605cee39a",
+  "safedrive_v4/evaluation/round2_split.py": "4bd398192cd037abb837e456dea8c55cc8dd4b879876ff52fb014beca7c98dcb",
+  "safedrive_v4/evaluation/round2_appendixA.py": "643fd75eefa7f5065682b3c2dcb4e6439162e0e1ab8df6b723eb8034f3f10f19",
+  "safedrive_v4/scene_graph/builder.py": "f1142c220b90fca45444fc21f6a5f787eee66d6627ecd15904515e0cfdb1476b",
+  "safedrive_v4/configs/v4_default.json": "0d212830fb355f3d49fb0dc86651a045dc0349a38b77192f0b2fb109fdfd7add",
+  "data/processed/splits_full.json": "49654f7d93aeba25bbd0c24ed06ecbf432f203f4419ad373cb86547c699e9c09"
+ }
+}
