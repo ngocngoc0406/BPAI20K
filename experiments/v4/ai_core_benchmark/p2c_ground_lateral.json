@@ -1,0 +1,1341 @@
+{
+ "tag": "p2c_ground_lateral",
+ "created": "2026-12-02T15:24:38",
+ "definitions": "AI-core P2c (diagnostic only): lateral motion on the road plane from the bounding-box ground-contact point.\nPre-registered in docs/AI_CORE_P1_P2C_P3_PREREGISTRATION.md (its SHA-256 is stored in the output).\n\n    python -m safedrive_v4.evaluation.p2c_ground_lateral --tag p2c_ground_lateral [--workers 10]\n\nCompared quantities (no product code is changed):\n  R0  builder vx, no camera transform, with the builder's own CUTTING_IN_FRONT_OF / CROSSING_PATH rules\n  R1  builder vx with the current full compensation (v3 estimator emulated: est_urban, est_open), builder rules\n  G1  X/h = (x_c - 0.5) * (16/9) / (y_b - y_h) of the bottom-centre contact point (square pixels: the focal length cancels;\n      assumed horizon y_h = 0.5, camera height h = 1.3 m); lateral speed = causal least-squares slope over the past 0.5 s\n      (>= 4 points), ego frame\n  G2  G1 minus the ego-yaw part: horizontal shift of (0.5, y_h) under each step-to-step homography, converted to the object's\n      depth (primary H: est_urban; est_open reported)\n  G3  contact point at s-3 warped by the accumulated EXISTING homography; (X/h now - X/h warped) * h / 0.3 s\n  Contact point invalid: bottom truncated (y_b > 0.995), y_b - y_h < 0.02, or occluded by a box with a lower bottom (IoU >= 0.2).\nPhysical rules (G* and ground truth; persistence: hit now and >= 2 of the last 3 steps): ego lane |X| < 1.8 m, adjacent\n1.8 <= |X| < 5.4 m, Z <= 30 m; CUTTING_IN: vehicle in the adjacent lane, inward lateral speed >= 0.5 m/s and\n(|X| - 1.8) / speed <= 1.5 s; CROSSING_PATH: pedestrian, |X| < 5.4 m, |lateral speed| >= 0.5 m/s, and (|X| < 1.8 or inward).\nTruth uses the object's true ego-frame position and its OWN lateral velocity (lat_own, P2b).\nSynthetic scenes: P2 geometry (camera 1.3 m, 90 deg, 10 Hz), 20 seeds per scene, lateral motion starts at t = 1.0 s (0.5 s\nramp); box noise level 1 = M3 dev (sigma log w = log h = 0.012, sigma centre = 0.008 sqrt(area)), level 2 = double;\nsensitivity: horizon assumption +-1 deg (y_h +- 0.0155), bottom 25 % occluded, est_open homography.\nDev (1,276 videos, no ground truth): contact-distance vs height-distance consistency for cars (car height 1.5 m assumed),\ninvalid contact share, negative-video onsets per minute and flicker of G2 relations vs the current builder relations.\n",
+ "preregistration": {
+  "file": "docs/AI_CORE_P1_P2C_P3_PREREGISTRATION.md",
+  "sha256": "e0bbce89d8730412005f222135b78882d31cd79b233e634926e56ea04f586a7a"
+ },
+ "synthetic": {
+  "runs": 1020,
+  "scenes": 51,
+  "seeds": 20,
+  "main_noise1": {
+   "R0": {
+    "velocity": {
+     "lateral_speed_mae_mps": 1.655821369919464,
+     "n_steps": 22360,
+     "sign_accuracy_abs_v_ge_0.5": 0.746900269541779,
+     "sign_n": 7420,
+     "lateral_position_mae_m": null
+    },
+    "velocity_Z_le_15m": {
+     "lateral_speed_mae_mps": 1.2566407990664499,
+     "n_steps": 10280,
+     "sign_accuracy_abs_v_ge_0.5": 0.7215789473684211,
+     "sign_n": 3800,
+     "lateral_position_mae_m": null
+    },
+    "CUTTING_IN_FRONT_OF": {
+     "tp": 155,
+     "fp": 40,
+     "fn": 2165,
+     "precision": 0.7948717948717948,
+     "recall": 0.0668103448275862,
+     "f1": 0.12326043737574552,
+     "median_latency_s": 0.0,
+     "events": 240,
+     "missed_events": 180,
+     "predicted_segments": 61,
+     "true_segments": 240,
+     "segments_ratio": 0.25416666666666665,
+     "runs_with_false_segments": 0
+    },
+    "CROSSING_PATH": {
+     "tp": 2,
+     "fp": 140,
+     "fn": 1898,
+     "precision": 0.014084507042253521,
+     "recall": 0.0010526315789473684,
+     "f1": 0.0019588638589618022,
+     "median_latency_s": 0.8,
+     "events": 120,
+     "missed_events": 118,
+     "predicted_segments": 62,
+     "true_segments": 120,
+     "segments_ratio": 0.5166666666666667,
+     "runs_with_false_segments": 60
+    }
+   },
+   "R1u": {
+    "velocity": {
+     "lateral_speed_mae_mps": 0.7641267317817857,
+     "n_steps": 22360,
+     "sign_accuracy_abs_v_ge_0.5": 0.9018867924528302,
+     "sign_n": 7420,
+     "lateral_position_mae_m": null
+    },
+    "velocity_Z_le_15m": {
+     "lateral_speed_mae_mps": 0.9644844451119731,
+     "n_steps": 10280,
+     "sign_accuracy_abs_v_ge_0.5": 0.8702631578947368,
+     "sign_n": 3800,
+     "lateral_position_mae_m": null
+    },
+    "CUTTING_IN_FRONT_OF": {
+     "tp": 187,
+     "fp": 242,
+     "fn": 2133,
+     "precision": 0.4358974358974359,
+     "recall": 0.08060344827586206,
+     "f1": 0.13604947253546743,
+     "median_latency_s": 0.0,
+     "events": 240,
+     "missed_events": 178,
+     "predicted_segments": 139,
+     "true_segments": 240,
+     "segments_ratio": 0.5791666666666667,
+     "runs_with_false_segments": 19
+    },
+    "CROSSING_PATH": {
+     "tp": 0,
+     "fp": 3,
+     "fn": 1900,
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "median_latency_s": null,
+     "events": 120,
+     "missed_events": 120,
+     "predicted_segments": 3,
+     "true_segments": 120,
+     "segments_ratio": 0.025,
+     "runs_with_false_segments": 3
+    }
+   },
+   "R1o": {
+    "velocity": {
+     "lateral_speed_mae_mps": 0.7326762066870829,
+     "n_steps": 22360,
+     "sign_accuracy_abs_v_ge_0.5": 0.8661725067385445,
+     "sign_n": 7420,
+     "lateral_position_mae_m": null
+    },
+    "velocity_Z_le_15m": {
+     "lateral_speed_mae_mps": 0.9827372938416604,
+     "n_steps": 10280,
+     "sign_accuracy_abs_v_ge_0.5": 0.8255263157894737,
+     "sign_n": 3800,
+     "lateral_position_mae_m": null
+    },
+    "CUTTING_IN_FRONT_OF": {
+     "tp": 201,
+     "fp": 529,
+     "fn": 2119,
+     "precision": 0.27534246575342464,
+     "recall": 0.08663793103448277,
+     "f1": 0.1318032786885246,
+     "median_latency_s": 0.0,
+     "events": 240,
+     "missed_events": 180,
+     "predicted_segments": 132,
+     "true_segments": 240,
+     "segments_ratio": 0.55,
+     "runs_with_false_segments": 20
+    },
+    "CROSSING_PATH": {
+     "tp": 0,
+     "fp": 32,
+     "fn": 1900,
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "median_latency_s": null,
+     "events": 120,
+     "missed_events": 120,
+     "predicted_segments": 25,
+     "true_segments": 120,
+     "segments_ratio": 0.20833333333333334,
+     "runs_with_false_segments": 25
+    }
+   },
+   "G1": {
+    "velocity": {
+     "lateral_speed_mae_mps": 0.7393917528547364,
+     "n_steps": 22360,
+     "sign_accuracy_abs_v_ge_0.5": 0.895822102425876,
+     "sign_n": 7420,
+     "lateral_position_mae_m": 0.2125528226464489
+    },
+    "velocity_Z_le_15m": {
+     "lateral_speed_mae_mps": 0.3713003117097614,
+     "n_steps": 10280,
+     "sign_accuracy_abs_v_ge_0.5": 0.9265789473684211,
+     "sign_n": 3800,
+     "lateral_position_mae_m": 0.2678574942985142
+    },
+    "CUTTING_IN_FRONT_OF": {
+     "tp": 1715,
+     "fp": 14,
+     "fn": 605,
+     "precision": 0.9919028340080972,
+     "recall": 0.7392241379310345,
+     "f1": 0.8471227463571253,
+     "median_latency_s": 0.2,
+     "events": 240,
+     "missed_events": 0,
+     "predicted_segments": 241,
+     "true_segments": 240,
+     "segments_ratio": 1.0041666666666667,
+     "runs_with_false_segments": 0
+    },
+    "CROSSING_PATH": {
+     "tp": 1672,
+     "fp": 0,
+     "fn": 228,
+     "precision": 1.0,
+     "recall": 0.88,
+     "f1": 0.9361702127659575,
+     "median_latency_s": 0.2,
+     "events": 120,
+     "missed_events": 0,
+     "predicted_segments": 120,
+     "true_segments": 120,
+     "segments_ratio": 1.0,
+     "runs_with_false_segments": 0
+    }
+   },
+   "G2": {
+    "velocity": {
+     "lateral_speed_mae_mps": 0.2337492736396596,
+     "n_steps": 22360,
+     "sign_accuracy_abs_v_ge_0.5": 0.9731805929919137,
+     "sign_n": 7420,
+     "lateral_position_mae_m": 0.2125528226464489
+    },
+    "velocity_Z_le_15m": {
+     "lateral_speed_mae_mps": 0.20583959925163495,
+     "n_steps": 10280,
+     "sign_accuracy_abs_v_ge_0.5": 0.9855263157894737,
+     "sign_n": 3800,
+     "lateral_position_mae_m": 0.2678574942985142
+    },
+    "CUTTING_IN_FRONT_OF": {
+     "tp": 1742,
+     "fp": 15,
+     "fn": 578,
+     "precision": 0.9914627205463858,
+     "recall": 0.7508620689655172,
+     "f1": 0.8545499141525632,
+     "median_latency_s": 0.1,
+     "events": 240,
+     "missed_events": 0,
+     "predicted_segments": 241,
+     "true_segments": 240,
+     "segments_ratio": 1.0041666666666667,
+     "runs_with_false_segments": 0
+    },
+    "CROSSING_PATH": {
+     "tp": 1673,
+     "fp": 5,
+     "fn": 227,
+     "precision": 0.9970202622169249,
+     "recall": 0.8805263157894737,
+     "f1": 0.9351593068753494,
+     "median_latency_s": 0.2,
+     "events": 120,
+     "missed_events": 0,
+     "predicted_segments": 124,
+     "true_segments": 120,
+     "segments_ratio": 1.0333333333333334,
+     "runs_with_false_segments": 3
+    }
+   },
+   "G3": {
+    "velocity": {
+     "lateral_speed_mae_mps": 0.36396201896520974,
+     "n_steps": 22360,
+     "sign_accuracy_abs_v_ge_0.5": 0.934366576819407,
+     "sign_n": 7420,
+     "lateral_position_mae_m": 0.2125528226464489
+    },
+    "velocity_Z_le_15m": {
+     "lateral_speed_mae_mps": 0.2929206748228677,
+     "n_steps": 10280,
+     "sign_accuracy_abs_v_ge_0.5": 0.9671052631578947,
+     "sign_n": 3800,
+     "lateral_position_mae_m": 0.2678574942985142
+    },
+    "CUTTING_IN_FRONT_OF": {
+     "tp": 1725,
+     "fp": 26,
+     "fn": 595,
+     "precision": 0.9851513420902341,
+     "recall": 0.7435344827586207,
+     "f1": 0.847457627118644,
+     "median_latency_s": 0.1,
+     "events": 240,
+     "missed_events": 0,
+     "predicted_segments": 267,
+     "true_segments": 240,
+     "segments_ratio": 1.1125,
+     "runs_with_false_segments": 1
+    },
+    "CROSSING_PATH": {
+     "tp": 1706,
+     "fp": 2,
+     "fn": 194,
+     "precision": 0.9988290398126464,
+     "recall": 0.8978947368421053,
+     "f1": 0.9456762749445676,
+     "median_latency_s": 0.15000000000000002,
+     "events": 120,
+     "missed_events": 0,
+     "predicted_segments": 129,
+     "true_segments": 120,
+     "segments_ratio": 1.075,
+     "runs_with_false_segments": 2
+    }
+   }
+  },
+  "sensitivity": {
+   "main|noise2": {
+    "G1": {
+     "velocity_Z_le_15m": {
+      "lateral_speed_mae_mps": 0.4111545730247949,
+      "n_steps": 10278,
+      "sign_accuracy_abs_v_ge_0.5": 0.9220642443391258,
+      "sign_n": 3798,
+      "lateral_position_mae_m": 0.2712741720414364
+     },
+     "CUTTING_IN_FRONT_OF": {
+      "tp": 1734,
+      "fp": 15,
+      "fn": 586,
+      "precision": 0.9914236706689536,
+      "recall": 0.7474137931034482,
+      "f1": 0.8522978618825263
+     },
+     "CROSSING_PATH": {
+      "tp": 1652,
+      "fp": 5,
+      "fn": 248,
+      "precision": 0.9969824984912492,
+      "recall": 0.8694736842105263,
+      "f1": 0.9288726454877706
+     }
+    },
+    "G2": {
+     "velocity_Z_le_15m": {
+      "lateral_speed_mae_mps": 0.24961677997734052,
+      "n_steps": 10278,
+      "sign_accuracy_abs_v_ge_0.5": 0.9741969457609269,
+      "sign_n": 3798,
+      "lateral_position_mae_m": 0.2712741720414364
+     },
+     "CUTTING_IN_FRONT_OF": {
+      "tp": 1734,
+      "fp": 17,
+      "fn": 586,
+      "precision": 0.9902912621359223,
+      "recall": 0.7474137931034482,
+      "f1": 0.8518791451731761
+     },
+     "CROSSING_PATH": {
+      "tp": 1654,
+      "fp": 15,
+      "fn": 246,
+      "precision": 0.9910125823846615,
+      "recall": 0.8705263157894737,
+      "f1": 0.9268702717848137
+     }
+    },
+    "G3": {
+     "velocity_Z_le_15m": {
+      "lateral_speed_mae_mps": 0.38796061473034066,
+      "n_steps": 10278,
+      "sign_accuracy_abs_v_ge_0.5": 0.9370721432332807,
+      "sign_n": 3798,
+      "lateral_position_mae_m": 0.2712741720414364
+     },
+     "CUTTING_IN_FRONT_OF": {
+      "tp": 1565,
+      "fp": 35,
+      "fn": 755,
+      "precision": 0.978125,
+      "recall": 0.6745689655172413,
+      "f1": 0.7984693877551019
+     },
+     "CROSSING_PATH": {
+      "tp": 1669,
+      "fp": 30,
+      "fn": 231,
+      "precision": 0.9823425544437905,
+      "recall": 0.878421052631579,
+      "f1": 0.9274798555154209
+     }
+    },
+    "R0": {
+     "velocity_Z_le_15m": {
+      "lateral_speed_mae_mps": 1.3063152301107597,
+      "n_steps": 10280,
+      "sign_accuracy_abs_v_ge_0.5": 0.7271052631578947,
+      "sign_n": 3800,
+      "lateral_position_mae_m": null
+     },
+     "CUTTING_IN_FRONT_OF": {
+      "tp": 142,
+      "fp": 40,
+      "fn": 2178,
+      "precision": 0.7802197802197802,
+      "recall": 0.061206896551724135,
+      "f1": 0.11350919264588329
+     },
+     "CROSSING_PATH": {
+      "tp": 14,
+      "fp": 126,
+      "fn": 1886,
+      "precision": 0.1,
+      "recall": 0.007368421052631579,
+      "f1": 0.013725490196078431
+     }
+    },
+    "R1u": {
+     "velocity_Z_le_15m": {
+      "lateral_speed_mae_mps": 0.9928086991561437,
+      "n_steps": 10280,
+      "sign_accuracy_abs_v_ge_0.5": 0.8707894736842106,
+      "sign_n": 3800,
+      "lateral_position_mae_m": null
+     },
+     "CUTTING_IN_FRONT_OF": {
+      "tp": 181,
+      "fp": 250,
+      "fn": 2139,
+      "precision": 0.419953596287703,
+      "recall": 0.07801724137931035,
+      "f1": 0.13158851326790258
+     },
+     "CROSSING_PATH": {
+      "tp": 12,
+      "fp": 3,
+      "fn": 1888,
+      "precision": 0.8,
+      "recall": 0.00631578947368421,
+      "f1": 0.012532637075718016
+     }
+    },
+    "R1o": {
+     "velocity_Z_le_15m": {
+      "lateral_speed_mae_mps": 1.0154598657902907,
+      "n_steps": 10280,
+      "sign_accuracy_abs_v_ge_0.5": 0.8226315789473684,
+      "sign_n": 3800,
+      "lateral_position_mae_m": null
+     },
+     "CUTTING_IN_FRONT_OF": {
+      "tp": 196,
+      "fp": 530,
+      "fn": 2124,
+      "precision": 0.2699724517906336,
+      "recall": 0.08448275862068966,
+      "f1": 0.12869336835193698
+     },
+     "CROSSING_PATH": {
+      "tp": 12,
+      "fp": 31,
+      "fn": 1888,
+      "precision": 0.27906976744186046,
+      "recall": 0.00631578947368421,
+      "f1": 0.012352032938754502
+     }
+    }
+   },
+   "horizon_+1deg|noise1": {
+    "G1": {
+     "velocity_Z_le_15m": {
+      "lateral_speed_mae_mps": 0.38937374128403035,
+      "n_steps": 10280,
+      "sign_accuracy_abs_v_ge_0.5": 0.9626315789473684,
+      "sign_n": 3800,
+      "lateral_position_mae_m": 0.3250149985673866
+     },
+     "CUTTING_IN_FRONT_OF": {
+      "tp": 1216,
+      "fp": 258,
+      "fn": 1104,
+      "precision": 0.824966078697422,
+      "recall": 0.5241379310344828,
+      "f1": 0.6410121244069584
+     },
+     "CROSSING_PATH": {
+      "tp": 1269,
+      "fp": 601,
+      "fn": 631,
+      "precision": 0.6786096256684492,
+      "recall": 0.6678947368421052,
+      "f1": 0.673209549071618
+     }
+    },
+    "G2": {
+     "velocity_Z_le_15m": {
+      "lateral_speed_mae_mps": 0.31815001388927433,
+      "n_steps": 10280,
+      "sign_accuracy_abs_v_ge_0.5": 0.9547368421052631,
+      "sign_n": 3800,
+      "lateral_position_mae_m": 0.3250149985673866
+     },
+     "CUTTING_IN_FRONT_OF": {
+      "tp": 1233,
+      "fp": 279,
+      "fn": 1087,
+      "precision": 0.8154761904761905,
+      "recall": 0.5314655172413794,
+      "f1": 0.6435281837160752
+     },
+     "CROSSING_PATH": {
+      "tp": 1269,
+      "fp": 581,
+      "fn": 631,
+      "precision": 0.6859459459459459,
+      "recall": 0.6678947368421052,
+      "f1": 0.6768
+     }
+    },
+    "G3": {
+     "velocity_Z_le_15m": {
+      "lateral_speed_mae_mps": 0.3751520705811899,
+      "n_steps": 10280,
+      "sign_accuracy_abs_v_ge_0.5": 0.9455263157894737,
+      "sign_n": 3800,
+      "lateral_position_mae_m": 0.3250149985673866
+     },
+     "CUTTING_IN_FRONT_OF": {
+      "tp": 1069,
+      "fp": 195,
+      "fn": 1251,
+      "precision": 0.8457278481012658,
+      "recall": 0.46077586206896554,
+      "f1": 0.5965401785714286
+     },
+     "CROSSING_PATH": {
+      "tp": 1249,
+      "fp": 14,
+      "fn": 651,
+      "precision": 0.9889152810768013,
+      "recall": 0.6573684210526316,
+      "f1": 0.7897565602276321
+     }
+    }
+   },
+   "horizon_-1deg|noise1": {
+    "G1": {
+     "velocity_Z_le_15m": {
+      "lateral_speed_mae_mps": 0.43378143198582264,
+      "n_steps": 10280,
+      "sign_accuracy_abs_v_ge_0.5": 0.9192105263157895,
+      "sign_n": 3800,
+      "lateral_position_mae_m": 0.5781803029694763
+     },
+     "CUTTING_IN_FRONT_OF": {
+      "tp": 1228,
+      "fp": 23,
+      "fn": 1092,
+      "precision": 0.9816147082334132,
+      "recall": 0.5293103448275862,
+      "f1": 0.6877625315037804
+     },
+     "CROSSING_PATH": {
+      "tp": 1524,
+      "fp": 0,
+      "fn": 376,
+      "precision": 1.0,
+      "recall": 0.8021052631578948,
+      "f1": 0.8901869158878506
+     }
+    },
+    "G2": {
+     "velocity_Z_le_15m": {
+      "lateral_speed_mae_mps": 0.2755151999180596,
+      "n_steps": 10280,
+      "sign_accuracy_abs_v_ge_0.5": 0.9602631578947368,
+      "sign_n": 3800,
+      "lateral_position_mae_m": 0.5781803029694763
+     },
+     "CUTTING_IN_FRONT_OF": {
+      "tp": 1252,
+      "fp": 27,
+      "fn": 1068,
+      "precision": 0.9788897576231431,
+      "recall": 0.5396551724137931,
+      "f1": 0.6957488191164213
+     },
+     "CROSSING_PATH": {
+      "tp": 1522,
+      "fp": 1,
+      "fn": 378,
+      "precision": 0.9993434011818779,
+      "recall": 0.8010526315789473,
+      "f1": 0.8892784107508034
+     }
+    },
+    "G3": {
+     "velocity_Z_le_15m": {
+      "lateral_speed_mae_mps": 0.28404366523063546,
+      "n_steps": 10280,
+      "sign_accuracy_abs_v_ge_0.5": 0.9752631578947368,
+      "sign_n": 3800,
+      "lateral_position_mae_m": 0.5781803029694763
+     },
+     "CUTTING_IN_FRONT_OF": {
+      "tp": 1364,
+      "fp": 151,
+      "fn": 956,
+      "precision": 0.9003300330033003,
+      "recall": 0.5879310344827586,
+      "f1": 0.7113428943937418
+     },
+     "CROSSING_PATH": {
+      "tp": 1671,
+      "fp": 23,
+      "fn": 229,
+      "precision": 0.98642266824085,
+      "recall": 0.8794736842105263,
+      "f1": 0.9298831385642737
+     }
+    }
+   },
+   "bottom_occluded_25pct|noise1": {
+    "G1": {
+     "velocity_Z_le_15m": {
+      "lateral_speed_mae_mps": 0.4894624518073445,
+      "n_steps": 10280,
+      "sign_accuracy_abs_v_ge_0.5": 0.9255263157894736,
+      "sign_n": 3800,
+      "lateral_position_mae_m": 0.9198523724716119
+     },
+     "CUTTING_IN_FRONT_OF": {
+      "tp": 1130,
+      "fp": 556,
+      "fn": 1190,
+      "precision": 0.6702253855278766,
+      "recall": 0.4870689655172414,
+      "f1": 0.564153769345981
+     },
+     "CROSSING_PATH": {
+      "tp": 1129,
+      "fp": 0,
+      "fn": 771,
+      "precision": 1.0,
+      "recall": 0.5942105263157895,
+      "f1": 0.7454605480356554
+     }
+    },
+    "G2": {
+     "velocity_Z_le_15m": {
+      "lateral_speed_mae_mps": 0.2651191997836462,
+      "n_steps": 10280,
+      "sign_accuracy_abs_v_ge_0.5": 0.9842105263157894,
+      "sign_n": 3800,
+      "lateral_position_mae_m": 0.9198523724716119
+     },
+     "CUTTING_IN_FRONT_OF": {
+      "tp": 1161,
+      "fp": 550,
+      "fn": 1159,
+      "precision": 0.6785505552308592,
+      "recall": 0.5004310344827586,
+      "f1": 0.5760357231456215
+     },
+     "CROSSING_PATH": {
+      "tp": 1129,
+      "fp": 3,
+      "fn": 771,
+      "precision": 0.9973498233215548,
+      "recall": 0.5942105263157895,
+      "f1": 0.7447229551451188
+     }
+    },
+    "G3": {
+     "velocity_Z_le_15m": {
+      "lateral_speed_mae_mps": 0.38924454345329274,
+      "n_steps": 10280,
+      "sign_accuracy_abs_v_ge_0.5": 0.96,
+      "sign_n": 3800,
+      "lateral_position_mae_m": 0.9198523724716119
+     },
+     "CUTTING_IN_FRONT_OF": {
+      "tp": 1116,
+      "fp": 539,
+      "fn": 1204,
+      "precision": 0.6743202416918429,
+      "recall": 0.4810344827586207,
+      "f1": 0.5615094339622642
+     },
+     "CROSSING_PATH": {
+      "tp": 1121,
+      "fp": 4,
+      "fn": 779,
+      "precision": 0.9964444444444445,
+      "recall": 0.59,
+      "f1": 0.7411570247933884
+     }
+    }
+   },
+   "est_open_homography|noise1": {
+    "G1": {
+     "velocity_Z_le_15m": {
+      "lateral_speed_mae_mps": 0.3713003117097614,
+      "n_steps": 10280,
+      "sign_accuracy_abs_v_ge_0.5": 0.9265789473684211,
+      "sign_n": 3800,
+      "lateral_position_mae_m": 0.2678574942985142
+     },
+     "CUTTING_IN_FRONT_OF": {
+      "tp": 1715,
+      "fp": 14,
+      "fn": 605,
+      "precision": 0.9919028340080972,
+      "recall": 0.7392241379310345,
+      "f1": 0.8471227463571253
+     },
+     "CROSSING_PATH": {
+      "tp": 1672,
+      "fp": 0,
+      "fn": 228,
+      "precision": 1.0,
+      "recall": 0.88,
+      "f1": 0.9361702127659575
+     }
+    },
+    "G2": {
+     "velocity_Z_le_15m": {
+      "lateral_speed_mae_mps": 0.21242111825360588,
+      "n_steps": 10280,
+      "sign_accuracy_abs_v_ge_0.5": 0.9823684210526316,
+      "sign_n": 3800,
+      "lateral_position_mae_m": 0.2678574942985142
+     },
+     "CUTTING_IN_FRONT_OF": {
+      "tp": 1701,
+      "fp": 15,
+      "fn": 619,
+      "precision": 0.9912587412587412,
+      "recall": 0.7331896551724137,
+      "f1": 0.8429137760158573
+     },
+     "CROSSING_PATH": {
+      "tp": 1667,
+      "fp": 0,
+      "fn": 233,
+      "precision": 1.0,
+      "recall": 0.8773684210526316,
+      "f1": 0.9346790019624334
+     }
+    },
+    "G3": {
+     "velocity_Z_le_15m": {
+      "lateral_speed_mae_mps": 0.4294098528661578,
+      "n_steps": 10280,
+      "sign_accuracy_abs_v_ge_0.5": 0.9286842105263158,
+      "sign_n": 3800,
+      "lateral_position_mae_m": 0.2678574942985142
+     },
+     "CUTTING_IN_FRONT_OF": {
+      "tp": 1118,
+      "fp": 15,
+      "fn": 1202,
+      "precision": 0.9867608120035305,
+      "recall": 0.4818965517241379,
+      "f1": 0.6475528525919491
+     },
+     "CROSSING_PATH": {
+      "tp": 1574,
+      "fp": 0,
+      "fn": 326,
+      "precision": 1.0,
+      "recall": 0.828421052631579,
+      "f1": 0.9061600460564191
+     }
+    }
+   }
+  },
+  "by_distance_and_ego": {
+   "D=8": {
+    "R0": {
+     "velocity": {
+      "lateral_speed_mae_mps": 1.4637458846342841,
+      "n_steps": 6500,
+      "sign_accuracy_abs_v_ge_0.5": 0.64,
+      "sign_n": 2100,
+      "lateral_position_mae_m": null
+     },
+     "CUTTING_IN_FRONT_OF": {
+      "tp": 155,
+      "fp": 40,
+      "fn": 565,
+      "precision": 0.7948717948717948,
+      "recall": 0.2152777777777778,
+      "f1": 0.33879781420765026
+     },
+     "CROSSING_PATH": {
+      "tp": 2,
+      "fp": 87,
+      "fn": 598,
+      "precision": 0.02247191011235955,
+      "recall": 0.0033333333333333335,
+      "f1": 0.005805515239477504
+     }
+    },
+    "R1u": {
+     "velocity": {
+      "lateral_speed_mae_mps": 0.8387799210690928,
+      "n_steps": 6500,
+      "sign_accuracy_abs_v_ge_0.5": 0.7947619047619048,
+      "sign_n": 2100,
+      "lateral_position_mae_m": null
+     },
+     "CUTTING_IN_FRONT_OF": {
+      "tp": 187,
+      "fp": 242,
+      "fn": 533,
+      "precision": 0.4358974358974359,
+      "recall": 0.25972222222222224,
+      "f1": 0.3255004351610096
+     },
+     "CROSSING_PATH": {
+      "tp": 0,
+      "fp": 3,
+      "fn": 600,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+     }
+    },
+    "G2": {
+     "velocity": {
+      "lateral_speed_mae_mps": 0.2235405016345242,
+      "n_steps": 6500,
+      "sign_accuracy_abs_v_ge_0.5": 0.9852380952380952,
+      "sign_n": 2100,
+      "lateral_position_mae_m": 0.2575392243281869
+     },
+     "CUTTING_IN_FRONT_OF": {
+      "tp": 525,
+      "fp": 15,
+      "fn": 195,
+      "precision": 0.9722222222222222,
+      "recall": 0.7291666666666666,
+      "f1": 0.8333333333333333
+     },
+     "CROSSING_PATH": {
+      "tp": 515,
+      "fp": 0,
+      "fn": 85,
+      "precision": 1.0,
+      "recall": 0.8583333333333333,
+      "f1": 0.9237668161434976
+     }
+    }
+   },
+   "D=15": {
+    "R0": {
+     "velocity": {
+      "lateral_speed_mae_mps": 1.5769930059153947,
+      "n_steps": 7760,
+      "sign_accuracy_abs_v_ge_0.5": 0.741015625,
+      "sign_n": 2560,
+      "lateral_position_mae_m": null
+     },
+     "CUTTING_IN_FRONT_OF": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 800,
+      "precision": null,
+      "recall": 0.0,
+      "f1": 0.0
+     },
+     "CROSSING_PATH": {
+      "tp": 0,
+      "fp": 53,
+      "fn": 680,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+     }
+    },
+    "R1u": {
+     "velocity": {
+      "lateral_speed_mae_mps": 0.7987779012439056,
+      "n_steps": 7760,
+      "sign_accuracy_abs_v_ge_0.5": 0.95703125,
+      "sign_n": 2560,
+      "lateral_position_mae_m": null
+     },
+     "CUTTING_IN_FRONT_OF": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 800,
+      "precision": null,
+      "recall": 0.0,
+      "f1": 0.0
+     },
+     "CROSSING_PATH": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 680,
+      "precision": null,
+      "recall": 0.0,
+      "f1": 0.0
+     }
+    },
+    "G2": {
+     "velocity": {
+      "lateral_speed_mae_mps": 0.2175607429843287,
+      "n_steps": 7760,
+      "sign_accuracy_abs_v_ge_0.5": 0.973046875,
+      "sign_n": 2560,
+      "lateral_position_mae_m": 0.20943150840154431
+     },
+     "CUTTING_IN_FRONT_OF": {
+      "tp": 594,
+      "fp": 0,
+      "fn": 206,
+      "precision": 1.0,
+      "recall": 0.7425,
+      "f1": 0.8522238163558106
+     },
+     "CROSSING_PATH": {
+      "tp": 592,
+      "fp": 0,
+      "fn": 88,
+      "precision": 1.0,
+      "recall": 0.8705882352941177,
+      "f1": 0.9308176100628931
+     }
+    }
+   },
+   "D=25": {
+    "R0": {
+     "velocity": {
+      "lateral_speed_mae_mps": 1.8854755377003587,
+      "n_steps": 8100,
+      "sign_accuracy_abs_v_ge_0.5": 0.8336956521739131,
+      "sign_n": 2760,
+      "lateral_position_mae_m": null
+     },
+     "CUTTING_IN_FRONT_OF": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 800,
+      "precision": null,
+      "recall": 0.0,
+      "f1": 0.0
+     },
+     "CROSSING_PATH": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 620,
+      "precision": null,
+      "recall": 0.0,
+      "f1": 0.0
+     }
+    },
+    "R1u": {
+     "velocity": {
+      "lateral_speed_mae_mps": 0.6710231755603601,
+      "n_steps": 8100,
+      "sign_accuracy_abs_v_ge_0.5": 0.9322463768115942,
+      "sign_n": 2760,
+      "lateral_position_mae_m": null
+     },
+     "CUTTING_IN_FRONT_OF": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 800,
+      "precision": null,
+      "recall": 0.0,
+      "f1": 0.0
+     },
+     "CROSSING_PATH": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 620,
+      "precision": null,
+      "recall": 0.0,
+      "f1": 0.0
+     }
+    },
+    "G2": {
+     "velocity": {
+      "lateral_speed_mae_mps": 0.2574505101728382,
+      "n_steps": 8100,
+      "sign_accuracy_abs_v_ge_0.5": 0.9641304347826087,
+      "sign_n": 2760,
+      "lateral_position_mae_m": 0.1794429198821479
+     },
+     "CUTTING_IN_FRONT_OF": {
+      "tp": 623,
+      "fp": 0,
+      "fn": 177,
+      "precision": 1.0,
+      "recall": 0.77875,
+      "f1": 0.8756148981026002
+     },
+     "CROSSING_PATH": {
+      "tp": 566,
+      "fp": 5,
+      "fn": 54,
+      "precision": 0.9912434325744308,
+      "recall": 0.9129032258064517,
+      "f1": 0.9504617968094038
+     }
+    }
+   },
+   "ego=still": {
+    "R0": {
+     "velocity": {
+      "lateral_speed_mae_mps": 0.2066591226683889,
+      "n_steps": 6920,
+      "sign_accuracy_abs_v_ge_0.5": 1.0,
+      "sign_n": 2080,
+      "lateral_position_mae_m": null
+     },
+     "CUTTING_IN_FRONT_OF": {
+      "tp": 60,
+      "fp": 20,
+      "fn": 500,
+      "precision": 0.75,
+      "recall": 0.10714285714285714,
+      "f1": 0.1875
+     },
+     "CROSSING_PATH": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1020,
+      "precision": null,
+      "recall": 0.0,
+      "f1": 0.0
+     }
+    },
+    "R1u": {
+     "velocity": {
+      "lateral_speed_mae_mps": 0.21165420316765574,
+      "n_steps": 6920,
+      "sign_accuracy_abs_v_ge_0.5": 1.0,
+      "sign_n": 2080,
+      "lateral_position_mae_m": null
+     },
+     "CUTTING_IN_FRONT_OF": {
+      "tp": 60,
+      "fp": 20,
+      "fn": 500,
+      "precision": 0.75,
+      "recall": 0.10714285714285714,
+      "f1": 0.1875
+     },
+     "CROSSING_PATH": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1020,
+      "precision": null,
+      "recall": 0.0,
+      "f1": 0.0
+     }
+    },
+    "G2": {
+     "velocity": {
+      "lateral_speed_mae_mps": 0.14017135378247744,
+      "n_steps": 6920,
+      "sign_accuracy_abs_v_ge_0.5": 0.989423076923077,
+      "sign_n": 2080,
+      "lateral_position_mae_m": 0.14214840712648197
+     },
+     "CUTTING_IN_FRONT_OF": {
+      "tp": 419,
+      "fp": 14,
+      "fn": 141,
+      "precision": 0.9676674364896074,
+      "recall": 0.7482142857142857,
+      "f1": 0.8439073514602216
+     },
+     "CROSSING_PATH": {
+      "tp": 883,
+      "fp": 0,
+      "fn": 137,
+      "precision": 1.0,
+      "recall": 0.865686274509804,
+      "f1": 0.928008407777194
+     }
+    }
+   },
+   "ego=straight": {
+    "R0": {
+     "velocity": {
+      "lateral_speed_mae_mps": 0.9069737047682336,
+      "n_steps": 10860,
+      "sign_accuracy_abs_v_ge_0.5": 0.7202898550724638,
+      "sign_n": 4140,
+      "lateral_position_mae_m": null
+     },
+     "CUTTING_IN_FRONT_OF": {
+      "tp": 95,
+      "fp": 20,
+      "fn": 1665,
+      "precision": 0.8260869565217391,
+      "recall": 0.05397727272727273,
+      "f1": 0.10133333333333333
+     },
+     "CROSSING_PATH": {
+      "tp": 2,
+      "fp": 104,
+      "fn": 878,
+      "precision": 0.018867924528301886,
+      "recall": 0.0022727272727272726,
+      "f1": 0.004056795131845842
+     }
+    },
+    "R1u": {
+     "velocity": {
+      "lateral_speed_mae_mps": 1.1252754986267388,
+      "n_steps": 10860,
+      "sign_accuracy_abs_v_ge_0.5": 0.9277777777777778,
+      "sign_n": 4140,
+      "lateral_position_mae_m": null
+     },
+     "CUTTING_IN_FRONT_OF": {
+      "tp": 127,
+      "fp": 222,
+      "fn": 1633,
+      "precision": 0.3638968481375358,
+      "recall": 0.07215909090909091,
+      "f1": 0.1204362256993836
+     },
+     "CROSSING_PATH": {
+      "tp": 0,
+      "fp": 3,
+      "fn": 880,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+     }
+    },
+    "G2": {
+     "velocity": {
+      "lateral_speed_mae_mps": 0.22030866037965108,
+      "n_steps": 10860,
+      "sign_accuracy_abs_v_ge_0.5": 0.9879227053140096,
+      "sign_n": 4140,
+      "lateral_position_mae_m": 0.18599939400605248
+     },
+     "CUTTING_IN_FRONT_OF": {
+      "tp": 1323,
+      "fp": 1,
+      "fn": 437,
+      "precision": 0.9992447129909365,
+      "recall": 0.7517045454545455,
+      "f1": 0.857976653696498
+     },
+     "CROSSING_PATH": {
+      "tp": 790,
+      "fp": 5,
+      "fn": 90,
+      "precision": 0.9937106918238994,
+      "recall": 0.8977272727272727,
+      "f1": 0.9432835820895522
+     }
+    }
+   },
+   "ego=turning": {
+    "R0": {
+     "velocity": {
+      "lateral_speed_mae_mps": 5.621037176583176,
+      "n_steps": 4580,
+      "sign_accuracy_abs_v_ge_0.5": 0.4,
+      "sign_n": 1200,
+      "lateral_position_mae_m": null
+     },
+     "CUTTING_IN_FRONT_OF": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": 0.0
+     },
+     "CROSSING_PATH": {
+      "tp": 0,
+      "fp": 36,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": null,
+      "f1": 0.0
+     }
+    },
+    "R1u": {
+     "velocity": {
+      "lateral_speed_mae_mps": 0.7425184981733991,
+      "n_steps": 4580,
+      "sign_accuracy_abs_v_ge_0.5": 0.6425,
+      "sign_n": 1200,
+      "lateral_position_mae_m": null
+     },
+     "CUTTING_IN_FRONT_OF": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": 0.0
+     },
+     "CROSSING_PATH": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": 0.0
+     }
+    },
+    "G2": {
+     "velocity": {
+      "lateral_speed_mae_mps": 0.40700784687446157,
+      "n_steps": 4580,
+      "sign_accuracy_abs_v_ge_0.5": 0.8941666666666667,
+      "sign_n": 1200,
+      "lateral_position_mae_m": 0.3818909864964218
+     },
+     "CUTTING_IN_FRONT_OF": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": 0.0
+     },
+     "CROSSING_PATH": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": 0.0
+     }
+    }
+   }
+  },
+  "criteria_G2": {
+   "P2c-a_mae_le_0.30_Z_le_15": true,
+   "P2c-b_sign_ge_0.90": true,
+   "P2c-c_CUTTING_IN_FRONT_OF_prec_ge_0.85_rec_ge_0.80_f1_gt_R0_R1": false,
+   "P2c-d_CROSSING_PATH_prec_ge_0.85_rec_ge_0.80_f1_gt_R0_R1": true,
+   "P2c-e_median_latency_le_0.6s": true,
+   "P2c-f_segments_ratio_le_1.5": true
+  },
+  "verdict_G2_synthetic": "FAIL"
+ },
+ "dev": {
+  "videos": 1276,
+  "negative_videos": 638,
+  "contact_point_invalid_share": {
+   "invalid_occluded": 0.037512460826436805,
+   "invalid_above_or_near_horizon": 0.1257647928176513,
+   "invalid_truncated_bottom": 0.001131282695809819
+  },
+  "object_steps": 1465593,
+  "car_contact_vs_height_distance_ratio_in_0.8_1.25": {
+   "estimate": 0.22447063254573224,
+   "ci95": [
+    0.2092642309829098,
+    0.239151101078285
+   ],
+   "num": 259849.0,
+   "den": 1157608.0
+  },
+  "car_contact_vs_height_distance_ratio_quantiles_p10_p50_p90 (every 10th car step)": [
+   0.2608806225013819,
+   0.6401990103378608,
+   1.423043156905038
+  ],
+  "CUTTING_IN_FRONT_OF": {
+   "negative_onsets_per_min_G2": {
+    "estimate": 7.585086676955607,
+    "ci95": [
+     6.758221382918451,
+     8.4541321924711
+    ],
+    "num": 2973.0,
+    "den": 391.95333245595293
+   },
+   "negative_onsets_per_min_builder": {
+    "estimate": 5.508308824603819,
+    "ci95": [
+     4.867325444850745,
+     6.139902571197442
+    ],
+    "num": 2159.0,
+    "den": 391.95333245595293
+   },
+   "flicker_share_G2": {
+    "estimate": 0.07167759029424069,
+    "ci95": [
+     0.0646794370652272,
+     0.0788589642721318
+    ],
+    "num": 514.0,
+    "den": 7171.0
+   },
+   "flicker_share_builder": {
+    "estimate": 0.15914910380145755,
+    "ci95": [
+     0.14653228501067056,
+     0.17249800668019155
+    ],
+    "num": 808.0,
+    "den": 5077.0
+   }
+  },
+  "CROSSING_PATH": {
+   "negative_onsets_per_min_G2": {
+    "estimate": 0.6735495737357148,
+    "ci95": [
+     0.3891092441046844,
+     1.0432986829036326
+    ],
+    "num": 264.0,
+    "den": 391.95333245595293
+   },
+   "negative_onsets_per_min_builder": {
+    "estimate": 0.41076318701306846,
+    "ci95": [
+     0.2128226871404384,
+     0.6685413885703357
+    ],
+    "num": 161.0,
+    "den": 391.95333245595293
+   },
+   "flicker_share_G2": {
+    "estimate": 0.16760404949381327,
+    "ci95": [
+     0.1293968845826577,
+     0.2015877510550309
+    ],
+    "num": 149.0,
+    "den": 889.0
+   },
+   "flicker_share_builder": {
+    "estimate": 0.3366093366093366,
+    "ci95": [
+     0.2777777777777778,
+     0.38532404769856393
+    ],
+    "num": 137.0,
+    "den": 407.0
+   }
+  },
+  "conclusion_rule": "no lateral ground truth on dev: accuracy on real data is UNVERIFIED regardless of these plausibility numbers"
+ },
+ "provenance": {
+  "code_sha256": {
+   "safedrive_v4/evaluation/p2c_ground_lateral.py": "0ff386389b6972bb6c467d4c4c3d464fa238124fc803a63d92945175d96fe38f",
+   "safedrive_v4/evaluation/p2_motion_semantics.py": "ca3bb7c83007b8ed0898483467315c48bdde7ecda9923d4ab7a5e6b05bff4d64",
+   "safedrive_v4/scene_graph/builder.py": "f1142c220b90fca45444fc21f6a5f787eee66d6627ecd15904515e0cfdb1476b",
+   "safedrive_v4/configs/v4_default.json": "0d212830fb355f3d49fb0dc86651a045dc0349a38b77192f0b2fb109fdfd7add",
+   "data/processed/splits_full.json": "49654f7d93aeba25bbd0c24ed06ecbf432f203f4419ad373cb86547c699e9c09"
+  },
+  "videos_digest": "1f0b5acb74699b6c19dd6c19b029d53ae9b2e72a190654f9a3e93b150e00bfe7",
+  "python": "3.12.10"
+ },
+ "heldout_files_opened": 0,
+ "seconds": 136.3
+}
