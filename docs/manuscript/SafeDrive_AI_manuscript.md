@@ -1,7 +1,8 @@
 # SafeDrive AI: An Empirical Study of Explainable, Uncertainty-Aware Early Collision Anticipation from Dashcam Video on Commodity Hardware
 
 *Draft manuscript (IEEE conference structure). All numbers come from `experiments/latest/`:
-v1 run 20261119_020750 and v2 run light_cv_20261119_095514. Section IX reports the lightweight optimisation and Section X the early-warning optimisation (run ew_full_20261120_004859).*
+v1 run 20261119_020750 and v2 run light_cv_20261119_095514. Section IX reports the lightweight optimisation and Section X the early-warning optimisation (run ew_full_20261120_004859).
+Section XI (v4) uses `experiments/v4/` and `experiments/v4/ai_core_benchmark/` (round 2 lockbox: `round2_lockbox.json`).*
 
 ---
 
@@ -35,6 +36,19 @@ the event) together with streaming alarm metrics. Our findings:
   recall on 1,276 development videos (+2.5 and +2.3 points, bootstrap-significant). Ego-motion compensation added robustness to camera
   shake (+0.1–0.2 mAP). Held-out confirmation (224 videos) is directionally consistent but not significant, and recall at 5–20 false
   alarms per hour stays at 0.1–0.25.
+
+- **Explainable scene-graph layer (v4) and its validation.** A dynamic traffic scene graph and an uncertainty-aware knowledge
+  graph explain the frozen v3 predictor; no v4 predictor variant beat v3 (held-out mAP 0.597 vs 0.620), so v4 only explains.
+  - **Audit.** An audit of the explanation layer found that relation flicker is driven mainly by the two-point scale-growth signal
+    oscillating around its threshold, and that the builder's camera compensation measures motion relative to the scene, not to the
+    ego vehicle.
+  - **Pre-registered evaluation with a lockbox.** Eight pre-registered stabilisation methods were tested on development videos, with
+    the final decision taken once on a 256-video lockbox. Only one passed every criterion: APPROACHING computed from raw
+    (camera-relative) scale growth with a 5-step causal median. It reduced flicker by 7.5 points (and by 7.0 points against a fixed
+    threshold at the same false-positive budget), raised surrogate recall by 3.4 points and halved contrary onsets during normal
+    driving, without delaying evidence before events.
+  - **Negative results, reported as such.** Track bridging by prediction, ground-plane lateral motion and noise-adaptive thresholds
+    all failed.
 
 We report these mixed results to calibrate expectations for laptop-scale, explainable collision anticipation.
 
@@ -270,13 +284,82 @@ robustness to camera shake. Absolute early-warning recall at practical false-ala
 same development data (ΔS −0.003 [−0.053, +0.044]). The held-out difference to the earlier v2 model reflects the larger training set.
 The deployed code realises 11.6 % recall [6.9, 18.9] at 8.5 false alarms per hour [4.1, 15.6].
 
-## XI. Conclusion
+## XI. Explainable Scene-Graph Layer (v4) and AI-Core Validation
+**Architecture.** v4 adds an explanation layer on top of the frozen v3 predictor (configuration A3).
+- **Scene graph.** An incremental dynamic traffic scene graph is built from the v3 tracks and per-step camera homographies.
+  - Nodes: road users and image regions.
+  - Edges: APPROACHING, MOVING_AWAY, CUTTING_IN_FRONT_OF, CROSSING_PATH, POTENTIAL_CONFLICT, FOLLOWING, INTERACTING_WITH, and others.
+  - An edge is only emitted when its condition held in 2 of the last 3 steps.
+- **Knowledge graph.** Rules R01–R10 run over subjective-logic opinions [28] and produce explanation chains and event types.
+- **Prediction stays with v3.** Research variants that fed scene-graph features to the predictor did not beat v3 (held-out mAP 0.597
+  vs 0.620; paired Δ −0.023 [−0.050, 0.003]). The product therefore uses v3 for prediction and warnings, and v4 only for explanation.
+- **No ground truth for relations.** Nexar provides clip-level labels only. All relation-level evaluations below use the development
+  split (1,276 videos) and surrogates: a non-causal reference signal, injected faults with known answers, or synthetic scenes.
+  Held-out data was never read during this work.
+
+**Audit and diagnostics.**
+- **Uncertainty gating.**
+  - A subjective-logic perception-reliability gate had no error-detection ability (AUROC 0.52), so it was removed from the warning
+    path.
+  - A Mahalanobis OOD score did not detect model errors on development data (AUROC 0.53, against 0.71 for ensemble entropy) and was
+    not wired into decisions.
+- **What causes flicker.** Flicker was decomposed per relation episode.
+  - Kinematic flicker is driven by the scale-growth signal oscillating around its 0.15 /s threshold: 59–64 % of APPROACHING and
+    MOVING_AWAY flicker, with a median dip of only 0.055 /s.
+  - Track gaps explain 16 % of flicker (about 30 % including the k = 3 look-back), and identity switches 7 %.
+  - A diagnostic re-run of the detector and tracker attributed track gaps mainly to the detector: 38 % missed detections, 31 %
+    low-score detections removed by the 0.25 confidence filter, and 15 % association failures.
+- **Motion semantics.** Synthetic scenes with known motion showed that the builder's full homography compensation turns scale growth
+  into a scene-relative quantity.
+  - With it, obj→ego relations are correct in 7–9 of 14 cases; raw or rotation-only growth gets 14 of 14.
+  - On real development data the homography applies a mean zoom of 0.21 /s while the ego vehicle moves.
+  - Lateral relations need yet another quantity: no single compensation is right for every relation.
+
+**Methodology.**
+- **Pre-registration.** Every comparative experiment was pre-registered [29] and locked by SHA-256 before running.
+- **Data split.** Development videos were split by video into DEV80 (selection, 4-fold cross-fitted stability) and a 20 % lockbox,
+  scored exactly once with a frozen configuration.
+- **Selection rules.** Parameters were chosen by constrained optimisation (lowest flicker subject to false-positive, recall and
+  latency constraints). Configurations equivalent to the baseline were excluded, and "infeasible" was a valid outcome.
+  - A synthetic appendix verified that the rules do not collapse to the current configuration, a failure observed in an earlier round.
+- **Comparison and reproducibility.** Every method was also compared with a fixed threshold at the same false-positive budget.
+  Re-runs reproduced every result exactly.
+
+**Results (lockbox, 256 videos).**
+| Relation | Selected method | Outcome |
+|---|---|---|
+| APPROACHING | raw two-point growth, causal median of 5 | **Pass, all 10 criteria.** Flicker −7.45 points [−8.40, −6.47]; −7.02 vs a fixed threshold at equal FP; FP −0.58 points; surrogate recall +3.37 points; contrary onsets in normal driving −51 %; onset latency +0.0 s (p90 +0.1 s); early evidence 94.5 % vs 95.3 % (within the pre-registered margin) |
+| MOVING_AWAY | same | Rejected: offset latency +0.6 s exceeds 0.3 s, although every other criterion passed |
+| POTENTIAL_CONFLICT | Kalman-filtered boxes | Inconclusive: the selection sat at the grid boundary in all folds |
+| CUTTING_IN, CROSSING, INTERACTING | relation-level hold | Rejected: injection precision 0.77–0.93 < 0.95 |
+| FOLLOWING | lead hysteresis | Not run: the hypothesis was not supported (24 % < 50 %) |
+
+**Earlier negative round.** A first pre-registered round also failed:
+- predictive track bridging created "phantom" relations (35 % of bridged steps);
+- ground-plane lateral motion worked on synthetic scenes but its calibration assumptions did not hold on real dashcams;
+- noise-adaptive thresholds did no better than a fixed threshold at equal false-positive budget.
+
+**Deployed configuration.** The product uses the stabilised APPROACHING edges for explanations only. v3 predictions, thresholds and
+warnings are unchanged.
+
+## XII. Conclusion
 SafeDrive AI shows that an explainable, uncertainty-aware collision-anticipation system can run in real time on a laptop, with
-every claim traceable to experiment files. After optimisation it no longer needs a GPU. Its window-level accuracy is moderate and
-statistically tied across model families. Streaming early warning remains the open problem. Two common uncertainty techniques
-(temperature scaling on a small validation set, and MI-based abstention) did not behave as hoped, while Platt calibration chosen by
-cross-validation did. We hope these calibrated, partly negative findings, together with the open pipeline, serve as a reproducible
-baseline for future work: full-dataset training, ego-motion-aware cues and stronger video encoders.
+every claim traceable to experiment files.
+- **Efficiency.** After optimisation it no longer needs a GPU.
+- **Accuracy.** Window-level accuracy is moderate and statistically tied across model families. Streaming early warning remains the
+  open problem.
+- **Uncertainty.** Two common uncertainty techniques (temperature scaling on a small validation set, and MI-based abstention) did not
+  behave as hoped, while Platt calibration chosen by cross-validation did.
+- **Explanation layer.** The v4 explanation layer adds structured, auditable reasons on top of the unchanged predictor.
+  - Its validation shows that explanation stability can be improved under pre-registered, lockbox-checked criteria: one relation
+    passed, and the others were honestly rejected.
+  - Without relation-level ground truth, these are surrogate-based results.
+
+We hope these calibrated, partly negative findings, together with the open pipeline, serve as a reproducible baseline for future
+work:
+- full-dataset training, ego-motion-aware cues and stronger video encoders;
+- a human-labelled relation set;
+- the single pre-registered held-out evaluation (E10), which has been prepared but not run.
 
 ## References
 [1] F.-H. Chan, Y.-T. Chen, Y. Xiang, M. Sun, "Anticipating Accidents in Dashcam Videos," ACCV, 2016.
@@ -306,3 +389,5 @@ baseline for future work: full-dataset training, ego-motion-aware cues and stron
 [25] G. Ke et al., "LightGBM: A Highly Efficient Gradient Boosting Decision Tree," NeurIPS, 2017.
 [26] L. Prokhorenkova et al., "CatBoost: unbiased boosting with categorical features," NeurIPS, 2018.
 [27] J. Platt, "Probabilistic Outputs for Support Vector Machines and Comparisons to Regularized Likelihood Methods," Advances in Large Margin Classifiers, 1999.
+[28] A. Jøsang, *Subjective Logic: A Formalism for Reasoning Under Uncertainty*, Springer, 2016.
+[29] B. A. Nosek, C. R. Ebersole, A. C. DeHaven, D. T. Mellor, "The preregistration revolution," PNAS, 115(11):2600–2606, 2018.

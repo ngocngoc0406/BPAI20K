@@ -1,3 +1,20 @@
+# SafeDrive AI v4.0-final: Nhật ký thay đổi (2026-12-02)
+
+**Hoàn tất lõi AI** (chi tiết: `docs/SAFEDRIVE_V4_AI_CORE_FINAL.md`).
+- **Không đổi:** V3 đóng băng (dự đoán, cảnh báo, ngưỡng), builder mặc định, khoá E10 v7 (READY_TO_RUN, chưa chạy).
+- **Sửa:** C1, bỏ cổng độ tin cậy SL khỏi chính sách cảnh báo (`warning/policy.py`).
+- **Mới:** `scene_graph/approaching_stabilizer.py`. Cạnh APPROACHING được ổn định: g thô, trung vị 5 bước. Phương án đạt mọi tiêu chí ở
+  vòng 2 đăng ký trước, trên hộp khoá 256 video.
+  - Bật trong `V4Pipeline` khi dùng model v3 đóng băng; tắt được bằng `stabilize_approaching=False`; bị từ chối với ResearchModel.
+  - Trang xem lại scene graph dùng cùng bộ ổn định.
+- **Mới:** chốt chặn trong `V4Pipeline`: ResearchModel bị từ chối khi cấu hình v4 khác với cấu hình nó được huấn luyện.
+- **Tuỳ chọn thử nghiệm:** `scene_graph.kinematics = "causal_lsq"` (C2, kết quả âm tính; không dùng).
+- **Đánh giá:** các script `evaluation/` cho M3, P6, P2, vòng 2, cùng benchmark hồi quy. Kết quả trong `experiments/v4/ai_core_benchmark/`.
+- **Đã xoá:** các script thí nghiệm âm tính đã xong (P1, P2b, P2c, P3); kết quả và báo cáo của chúng vẫn giữ.
+- **Test:** toàn bộ suite đạt (xem commit chốt).
+
+---
+
 # SafeDrive AI v4.0.0-research: Nhật ký thay đổi (2026-11-23)
 
 **Hệ thống v3 giữ nguyên:**

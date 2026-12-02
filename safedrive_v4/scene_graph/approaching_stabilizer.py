@@ -1,7 +1,8 @@
-"""Opt-in APPROACHING stabiliser validated by the pre-registered round 2 (docs/AI_CORE_ROUND2_RESULTS.md).
+"""APPROACHING stabiliser validated by the pre-registered round 2 (docs/AI_CORE_ROUND2_RESULTS.md).
 
-NOT wired into the pipeline or the builder, and OFF by default: the product keeps the builder's APPROACHING edges until the
-semantic change it implies (raw, camera-relative scale growth instead of the builder's compensated one; audit P2) is approved.
+Used by V4Pipeline (on by default with the frozen-v3 model, refused for a research bundle trained on builder edges) and by the
+app's graph replay, through ApproachingEdgeReplacer. The builder itself is unchanged. APPROACHING then uses the raw,
+camera-relative scale growth (the obj -> ego semantics established by audit P2) instead of the builder's compensated one.
 
 Rule (identical to round 2 configuration B2_m5, which passed every lockbox criterion B-1..B-9):
   raw two-point g_t = (sqrt(A_t / A_{t-3}) - 1) / 0.3 of the object's own boxes (no camera transform), defined iff a box exists
@@ -69,3 +70,64 @@ class ApproachingStabilizer:
             for old in [x for x in h if x < s - 2]:
                 del h[old]
         return out
+
+
+class ApproachingEdgeReplacer(ApproachingStabilizer):
+    """Replaces the builder's APPROACHING edges of a snapshot by the stabilised ones (same rule as update()).
+    Edge fields mirror the builder: confidence = node reliability x (support / 3) x clip(g / (2 thr), 0, 1); the subjective-logic
+    opinion is built from the last <= 10 evaluated (hit, reliability) observations (base rate 0.1, decay 0.9); the evidence holds
+    the stabilised raw scale growth and its image TTC (tau = 1 / g, capped). Other relations are untouched."""
+
+    def __init__(self, cfg: dict, window: int = 5, fps: float = 10.0):
+        super().__init__(cfg, window, fps)
+        c = cfg["scene_graph"] if "scene_graph" in cfg else cfg
+        self.tau_cap = float(c["tau_cap_s"])
+        self.evid: dict[int, deque] = {}
+        self.valid_since: dict[int, float] = {}
+        self.last_seen_step: dict[int, int] = {}
+        self.base_rate = float(c.get("relation_base_rate", 0.1))
+        self.decay = float(c.get("evidence_decay", 0.9))
+        self.win = int(c.get("opinion_window", 10))
+
+    def apply(self, snap) -> list[str]:
+        from safedrive_v4.scene_graph.schema import EGO_ID, Edge
+        from safedrive_v4.uncertainty.subjective_logic import weighted_observations
+        s, t = snap.step, snap.timestamp
+        gmed = {}
+        for n in snap.nodes.values():
+            if n.object_id is not None and n.object_id in self.buf and self.buf[n.object_id]:
+                gmed[n.object_id] = float(np.median(self.buf[n.object_id]))
+        valid_ids = set(self.update(snap))
+        for n in snap.nodes.values():
+            tid = n.object_id
+            if tid is None or s not in self.hits.get(tid, {}):
+                continue
+            base = float(n.attrs.get("reliability", 1.0))
+            self.evid.setdefault(tid, deque(maxlen=self.win)).append((bool(self.hits[tid][s]), base))
+            self.last_seen_step[tid] = s
+        for tid in [x for x, ls in self.last_seen_step.items() if s - ls > 3]:
+            self.evid.pop(tid, None)
+            self.valid_since.pop(tid, None)
+            self.last_seen_step.pop(tid, None)
+        new_edges = [e for e in snap.edges if not (e.relation_type == "APPROACHING" and e.target_node == EGO_ID)]
+        for n in snap.nodes.values():
+            tid = n.object_id
+            if tid is None:
+                continue
+            if n.node_id not in valid_ids:
+                self.valid_since.pop(tid, None)
+                continue
+            g = float(np.median(self.buf[tid]))
+            h = self.hits[tid]
+            support = float(h.get(s, False) + h.get(s - 1, False) + h.get(s - 2, False))
+            base = float(n.attrs.get("reliability", 1.0))
+            conf = float(np.clip(base * (support / 3.0) * np.clip(g / (2 * self.thr), 0.0, 1.0), 0.0, 1.0))
+            self.valid_since.setdefault(tid, t)
+            op = weighted_observations(list(self.evid.get(tid, [])), a=self.base_rate, decay=self.decay)
+            tau = float(min(1.0 / g, self.tau_cap)) if g > self.thr else self.tau_cap
+            new_edges.append(Edge(f"APPROACHING:{n.node_id}->{EGO_ID}@{s}", n.node_id, EGO_ID, "APPROACHING", conf, t,
+                                  {"scale_growth": g, "tau_s": tau, "stabilized_median_steps": float(self.window)},
+                                  {"first_seen": self.valid_since[tid], "last_seen": t, "support": support, "window_n": 3.0,
+                                   "valid_since": self.valid_since[tid]}, float(op.u), op.to_dict()))
+        snap.edges[:] = new_edges
+        return sorted(valid_ids)

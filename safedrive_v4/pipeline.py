@@ -24,6 +24,7 @@ from safedrive_v4.event_memory.trace import EvidenceTrace, new_event_id, unknown
 from safedrive_v4.explainability import graph_explain, shap_tree
 from safedrive_v4.features.graph_features import KG_FEATURES, SG_FEATURES, kg_vector, sg_vector, slog
 from safedrive_v4.reasoning.uncertain_engine import UncertainReasoningEngine
+from safedrive_v4.scene_graph.approaching_stabilizer import ApproachingEdgeReplacer
 from safedrive_v4.scene_graph.builder import SceneGraphBuilder, video_steps
 from safedrive_v4.uncertainty.reliability import perception_reliability
 from safedrive_v4.warning.policy import WarningPolicy
@@ -71,10 +72,19 @@ class V3ReadOnlyModel(ResearchModel):
 
 
 class V4Pipeline:
-    def __init__(self, model: ResearchModel | None = None, cfg: dict | None = None, buffer_steps: int = 30):
+    def __init__(self, model: ResearchModel | None = None, cfg: dict | None = None, buffer_steps: int = 30,
+                 stabilize_approaching: bool | None = None):
         self.cfg = cfg or load_config()
         self.model = model or ResearchModel()
         trained_cfg = (getattr(self.model, "meta", None) or {}).get("v4_config_hash")
+        # Round 2 (pre-registered, lockbox-validated): stabilised APPROACHING edges (raw two-point g, median of 5). Explanations
+        # only: the frozen-v3 prediction never reads scene-graph edges. On by default for a model without trained v4 features;
+        # refused for a research bundle trained on the builder's own edges (its inputs would change silently).
+        if stabilize_approaching is None:
+            stabilize_approaching = not trained_cfg
+        if stabilize_approaching and trained_cfg:
+            raise ValueError("stabilize_approaching changes scene-graph inputs of a model trained on builder edges")
+        self.stabilize_approaching = bool(stabilize_approaching)
         if trained_cfg and trained_cfg != config_hash(self.cfg):
             # the research bundle uses scene-graph / KG features: a different v4 config (e.g. scene_graph.kinematics) would
             # silently change its inputs; fail closed instead (the frozen-v3 model has no such hash and is unaffected)
@@ -88,6 +98,7 @@ class V4Pipeline:
 
     def reset(self) -> None:
         self.builder = SceneGraphBuilder(self.cfg)
+        self.stab = ApproachingEdgeReplacer(self.cfg) if self.stabilize_approaching else None
         self.engine = UncertainReasoningEngine(self.cfg)
         self.policy.reset()
         self.buf: deque = deque(maxlen=self.buffer_steps)
@@ -127,6 +138,8 @@ class V4Pipeline:
         mode where the v3 engine already predicted). Returns (row, trace | None, snapshot, uncertain result)."""
         t0 = time.perf_counter()
         snap = self.builder.update(s, t, dets, M, scene)
+        if self.stab is not None:
+            self.stab.apply(snap)
         t1 = time.perf_counter()
         ures = self.engine.evaluate(snap)
         res = ures.base

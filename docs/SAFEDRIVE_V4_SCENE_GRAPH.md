@@ -47,7 +47,7 @@ Mỗi cạnh có:
 
 | Quan hệ | Điều kiện (dựa trên ảnh) | Bằng chứng |
 |---|---|---|
-| APPROACHING (obj→ego) | Trong hành lang / vùng kề, g > 0.15 /s | scale_growth, tau_s |
+| APPROACHING (obj→ego) | Trong hành lang / vùng kề, g > 0.15 /s. **Sản phẩm (từ v4.0-final):** g thô (so với camera) lấy trung vị 5 bước, thay cạnh của builder qua `V4Pipeline` (vòng 2, `docs/AI_CORE_ROUND2_RESULTS.md`) | scale_growth, tau_s |
 | MOVING_AWAY (obj→ego) | Trong hành lang / vùng kề, g < −0.15 /s | scale_growth |
 | CUTTING_IN_FRONT_OF (obj→ego) | Ô tô hoặc xe máy ở vùng kề, di chuyển vào trong > 0.08 khung/s, tới hành lang trong vòng 1.5 s | lateral_in, gap, time_to_corridor |
 | CROSSING_PATH (obj→ego) | Người đi bộ hoặc xe đạp trong vùng đường đi, tốc độ ngang > 0.10 khung/s | Tốc độ ngang |

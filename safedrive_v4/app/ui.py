@@ -122,7 +122,9 @@ def replay_graph(trip_id: str, step: int, _ts_key: str = ""):
     ev, ts = stores()
     meta = ts.meta(trip_id)
     cfg = load_config()
+    from safedrive_v4.scene_graph.approaching_stabilizer import ApproachingEdgeReplacer
     b, e = SceneGraphBuilder(cfg), UncertainReasoningEngine(cfg)
+    stab = ApproachingEdgeReplacer(cfg)          # same stabilised APPROACHING edges as the analysis pipeline (V3ReadOnlyModel)
     feat = ts.features(trip_id)
     if feat is not None:
         gen = video_steps(feat)        # identical to the analysis
@@ -138,6 +140,7 @@ def replay_graph(trip_id: str, step: int, _ts_key: str = ""):
     snap = res = None
     for s, t, d, M, sc in gen:
         snap = b.update(s, t, d, M, sc)
+        stab.apply(snap)
         res = e.evaluate(snap)
         if s >= step:
             break

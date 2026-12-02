@@ -18,7 +18,15 @@ Hệ thống chạy được trên laptop có GPU 4 GB hoặc chỉ CPU.
 
 > Đây là nguyên mẫu nghiên cứu cho chương trình AI ứng dụng của Vingroup. Không phải hệ thống an toàn đã được chứng nhận.
 
-## SafeDrive AI V4: trợ lý an toàn lái xe (nhánh `v4-ai-core`)
+## Bản cuối: `v4.0-final` (2026-12-02)
+- **Dự đoán và cảnh báo:** v3 đóng băng (không đổi).
+- **Giải thích:** scene graph và knowledge graph v4. Cạnh APPROACHING đã được ổn định theo phương án đạt mọi tiêu chí ở vòng 2 đăng
+  ký trước (hộp khoá 256 video).
+- **Tổng kết lõi AI:** [docs/SAFEDRIVE_V4_AI_CORE_FINAL.md](docs/SAFEDRIVE_V4_AI_CORE_FINAL.md).
+- **Bài báo:** [docs/manuscript/SafeDrive_AI_manuscript.md](docs/manuscript/SafeDrive_AI_manuscript.md), mục XI.
+- **E10** (đánh giá chính thức trên held-out) đã chuẩn bị (khoá v7) nhưng chưa chạy.
+
+## SafeDrive AI V4: trợ lý an toàn lái xe
 - **App:** một app duy nhất `safedrive_v4/app` gồm trang Home và 8 trang:
   1. Trợ lý lái xe trực tiếp
   2. Phân tích video

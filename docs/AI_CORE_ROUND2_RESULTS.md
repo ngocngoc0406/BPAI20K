@@ -64,8 +64,12 @@
 6. **M8 / B-9** đo thời gian của phần ổn định tín hiệu, cài từng bước một trong cùng tiến trình chạy song song 10 worker, nên tuyệt đối có thể khác khi chạy một mình. Biên độ an toàn so với ngưỡng là hơn 10 lần.
 
 ## 4. Áp dụng vào sản phẩm
-- Phương án đạt được đóng gói tại `safedrive_v4/scene_graph/approaching_stabilizer.py`: một module **tuỳ chọn, mặc định TẮT**, **không nối** vào builder hay pipeline.
-  - Test `tests/test_v4_approaching_stabilizer.py`: khớp từng bước với B2_m5 trên dữ liệu tổng hợp; nhân quả; xác nhận chưa được nối.
+- Phương án đạt nằm tại `safedrive_v4/scene_graph/approaching_stabilizer.py` (`ApproachingStabilizer`, `ApproachingEdgeReplacer`).
+  - Trên dữ liệu tổng hợp: khớp từng bước với B2_m5.
   - Trên 20 video DEV80 thật: 3.657 bước-quan hệ, sai khác 0.
-- **Bật nó trong sản phẩm cần một quyết định của người dùng**, vì nó đổi ngữ nghĩa g của APPROACHING sang g thô (P2). Trước đó người dùng đã yêu cầu giữ cách cũ cho tới khi chốt ngữ nghĩa.
+- **Đã bật trong sản phẩm** (bản `v4.0-final`, người dùng yêu cầu hoàn tất).
+  - `V4Pipeline` tự bật khi dùng model v3 đóng băng, và từ chối bật với ResearchModel (vốn được huấn luyện trên cạnh builder cũ).
+  - Trang xem lại scene graph trong app dùng cùng bộ ổn định.
+  - Builder không đổi. Tắt được bằng `V4Pipeline(..., stabilize_approaching=False)`.
+  - Từ bản này, APPROACHING dùng g thô (ngữ nghĩa obj→ego theo P2); R02 / R03 đọc tau từ cạnh đã ổn định.
 - V3, cảnh báo và ngưỡng không bị ảnh hưởng: scene graph chỉ phục vụ giải thích.
