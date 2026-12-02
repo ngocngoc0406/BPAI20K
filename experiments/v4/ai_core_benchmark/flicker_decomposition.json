@@ -1,0 +1,586 @@
+{
+ "tag": "flicker_decomposition",
+ "created": "2026-12-02T15:47:08",
+ "scope": "descriptive decomposition on dev only (not pre-registered); default builder unchanged; no tuning",
+ "definitions": "AI-core round 2, step 0 (descriptive, dev only, no pre-registration needed): decompose scene-graph relation flicker.\n\n    python experiments/v4/ai_core_benchmark/flicker_decomposition.py --tag flicker_decomposition [--workers 10]\n\nThe UNCHANGED default builder (configs/v4_default.json, two_point) is run on the cached dev tracks (1,276 videos; held-out caches\nare never opened). Nothing in detector, tracker, builder, pipeline, policy or V3 is changed.\n\nFlicker event (same definition as audits A2 / C2 / M3): a relation key (source, target, relation) is valid at step e-1, not valid\nat e, and valid again at e' with e' - e <= 3 steps.  Identity-change events are added: the key of object A turns off at e and is\nNOT re-validated within 3 steps, but the SAME relation with the same partner turns on for another object B within W_ID = 10\nsteps (1 s; 3 steps also reported), where B is the same physical object by box continuity: B's first box observed at or after\nA's last observed box has IoU >= 0.3 with it, or centre distance <= 0.5 sqrt(area_A) and sqrt-area ratio in [0.67, 1.5].\nEach event gets exactly one class:\n  (a) track gap        object A has no detection at >= 1 step of the off interval [e, e'-1]\n  (b) ID change        identity-change event (above)\n  (c) signal crossing  A is detected at every step of the off interval and at e-3 (velocity defined), every gate holds (velocity,\n                       conf >= 0.3, area >= 0.002, region / lead requirement), and the relation's kinematic condition is what\n                       failed. For APPROACHING / MOVING_AWAY this is g crossing +-0.15; for the other relations it is their own\n                       kinematic signal (CUTTING_IN: lateral speed / time to corridor; POTENTIAL_CONFLICT: predicted position /\n                       tau; SAME_DIRECTION: |g| < 0.05; INTERACTING_WITH: closing speed / time to meet; ...).\n  (d) other            a gate failed with a continuous track (conf, area, region exit, lead change, pair not in the top 6), or\n                       the velocity was unavailable because of a gap in the k = 3 look-back (detected during the off interval\n                       but not at e-3), or anything not covered above.\nFor (c) on APPROACHING / MOVING_AWAY:\n  amplitude    max(g) - min(g) of the builder g over [e-3, e'] of that object, and the depth of the dip below the threshold\n               (APPROACHING: 0.15 - min g over the off interval; MOVING_AWAY: max g - (-0.15))\n  jitter link  g recomputed with the builder's formula and camera compensation from (i) the raw cached boxes (must reproduce the\n               builder) and (ii) boxes from a causal constant-velocity Kalman filter per track on (cx, cy, log w, log h)\n               (measurement noise from M3: sigma log w = log h = 0.012, sigma centre = 0.007 sqrt(area); process noise:\n               acceleration sd 0.3 / s^2 for log size, 0.05 / s^2 for the centre; sensitivity: process noise x4). An event is\n               \"jitter-associated\" if the Kalman g stays on the valid side of the threshold at every step of the off interval\n               (the relation would not have turned off on the g condition).\nConfidence intervals: cluster bootstrap over videos (2,000 resamples, 95 %).\n",
+ "videos": 1276,
+ "minutes": 800.1716645876567,
+ "g_formula_reproduces_builder_share": 1.0,
+ "g_formula_checked_node_steps": 1193377,
+ "results": {
+  "ALL": {
+   "events": 37569,
+   "share": {
+    "a": {
+     "estimate": 0.16077084830578403,
+     "ci95": [
+      0.15506573892989192,
+      0.16642823103083665
+     ],
+     "num": 6040.0,
+     "den": 37569.0
+    },
+    "b": {
+     "estimate": 0.06968511272591764,
+     "ci95": [
+      0.06601075742167223,
+      0.07367468053483799
+     ],
+     "num": 2618.0,
+     "den": 37569.0
+    },
+    "c": {
+     "estimate": 0.4636535441454391,
+     "ci95": [
+      0.4518380426935171,
+      0.4751544657042355
+     ],
+     "num": 17419.0,
+     "den": 37569.0
+    },
+    "d": {
+     "estimate": 0.3058904948228593,
+     "ci95": [
+      0.2977522984645767,
+      0.3142212150511272
+     ],
+     "num": 11492.0,
+     "den": 37569.0
+    }
+   },
+   "subclass_counts": {
+    "c:g_crossing": 12603,
+    "a:": 6040,
+    "d:velocity_unavailable_lookback_gap": 5110,
+    "c:kinematic_signal": 4816,
+    "d:conf_gate": 3233,
+    "d:lead_change": 2463,
+    "b:id_change_4_to_10": 1584,
+    "b:id_change_within_3": 1034,
+    "d:area_gate": 649,
+    "d:region_exit": 37
+   },
+   "c_g_crossing": {
+    "events": 12603,
+    "amplitude_g_per_s_quantiles_p25_p50_p75_p90": [
+     0.18066140320811735,
+     0.30147991798077256,
+     0.5083028309954745,
+     0.8009504853950098
+    ],
+    "dip_below_threshold_quantiles_p25_p50_p75_p90": [
+     0.022445023996485777,
+     0.05466223487477406,
+     0.11561161270553921,
+     0.2212008151789614
+    ],
+    "dip_le_0.05_share": 0.4725858922478775,
+    "dip_le_0.10_share": 0.7069745298738396,
+    "jitter_associated_share": {
+     "estimate": 0.49361263191303656,
+     "ci95": [
+      0.48406337403360056,
+      0.5024728735410393
+     ],
+     "num": 6221.0,
+     "den": 12603.0
+    },
+    "jitter_associated_share_kalman_q4": {
+     "estimate": 0.3634055383638816,
+     "ci95": [
+      0.355099527852744,
+      0.3717472912621695
+     ],
+     "num": 4580.0,
+     "den": 12603.0
+    }
+   }
+  },
+  "APPROACHING": {
+   "events": 9040,
+   "share": {
+    "a": {
+     "estimate": 0.12577433628318585,
+     "ci95": [
+      0.11779619672214629,
+      0.13378421061274087
+     ],
+     "num": 1137.0,
+     "den": 9040.0
+    },
+    "b": {
+     "estimate": 0.09347345132743363,
+     "ci95": [
+      0.08632996830820236,
+      0.1003811596999949
+     ],
+     "num": 845.0,
+     "den": 9040.0
+    },
+    "c": {
+     "estimate": 0.6350663716814159,
+     "ci95": [
+      0.6202192438708679,
+      0.6501294609994008
+     ],
+     "num": 5741.0,
+     "den": 9040.0
+    },
+    "d": {
+     "estimate": 0.14568584070796461,
+     "ci95": [
+      0.13686511316023567,
+      0.15439830501569438
+     ],
+     "num": 1317.0,
+     "den": 9040.0
+    }
+   },
+   "subclass_counts": {
+    "c:g_crossing": 5741,
+    "a:": 1137,
+    "d:velocity_unavailable_lookback_gap": 1005,
+    "b:id_change_4_to_10": 542,
+    "b:id_change_within_3": 303,
+    "d:conf_gate": 275,
+    "d:region_exit": 24,
+    "d:area_gate": 13
+   },
+   "c_g_crossing": {
+    "events": 5741,
+    "amplitude_g_per_s_quantiles_p25_p50_p75_p90": [
+     0.19311234957997878,
+     0.3247956542201832,
+     0.5501719714091147,
+     0.8846579902814046
+    ],
+    "dip_below_threshold_quantiles_p25_p50_p75_p90": [
+     0.02455227147128114,
+     0.05888286964984876,
+     0.12148161401572843,
+     0.22936386881681042
+    ],
+    "dip_le_0.05_share": 0.4460895314405156,
+    "dip_le_0.10_share": 0.6932590141090402,
+    "jitter_associated_share": {
+     "estimate": 0.5103640480752483,
+     "ci95": [
+      0.49755261071320467,
+      0.5229263592488392
+     ],
+     "num": 2930.0,
+     "den": 5741.0
+    },
+    "jitter_associated_share_kalman_q4": {
+     "estimate": 0.3762410729838007,
+     "ci95": [
+      0.3640545367175785,
+      0.3886384032634032
+     ],
+     "num": 2160.0,
+     "den": 5741.0
+    }
+   }
+  },
+  "MOVING_AWAY": {
+   "events": 11705,
+   "share": {
+    "a": {
+     "estimate": 0.1410508329773601,
+     "ci95": [
+      0.13333904208633973,
+      0.14879674958084246
+     ],
+     "num": 1651.0,
+     "den": 11705.0
+    },
+    "b": {
+     "estimate": 0.07082443400256301,
+     "ci95": [
+      0.06563636891684828,
+      0.07654102532683021
+     ],
+     "num": 829.0,
+     "den": 11705.0
+    },
+    "c": {
+     "estimate": 0.586245194361384,
+     "ci95": [
+      0.5702242218988753,
+      0.6020583305360158
+     ],
+     "num": 6862.0,
+     "den": 11705.0
+    },
+    "d": {
+     "estimate": 0.20187953865869288,
+     "ci95": [
+      0.1922147100941324,
+      0.21157684068438873
+     ],
+     "num": 2363.0,
+     "den": 11705.0
+    }
+   },
+   "subclass_counts": {
+    "c:g_crossing": 6862,
+    "a:": 1651,
+    "d:velocity_unavailable_lookback_gap": 1295,
+    "d:conf_gate": 899,
+    "b:id_change_4_to_10": 490,
+    "b:id_change_within_3": 339,
+    "d:area_gate": 159,
+    "d:region_exit": 10
+   },
+   "c_g_crossing": {
+    "events": 6862,
+    "amplitude_g_per_s_quantiles_p25_p50_p75_p90": [
+     0.17027848882212798,
+     0.28465574839037333,
+     0.4720747470885153,
+     0.745219063618477
+    ],
+    "dip_below_threshold_quantiles_p25_p50_p75_p90": [
+     0.02104473534768045,
+     0.050927386848204304,
+     0.11183603710281315,
+     0.2127161738049668
+    ],
+    "dip_le_0.05_share": 0.49475371611774993,
+    "dip_le_0.10_share": 0.7184494316525795,
+    "jitter_associated_share": {
+     "estimate": 0.4795977849023608,
+     "ci95": [
+      0.46668571469128967,
+      0.4914128498584375
+     ],
+     "num": 3291.0,
+     "den": 6862.0
+    },
+    "jitter_associated_share_kalman_q4": {
+     "estimate": 0.3526668609734771,
+     "ci95": [
+      0.34180774266005765,
+      0.3639609898416445
+     ],
+     "num": 2420.0,
+     "den": 6862.0
+    }
+   }
+  },
+  "CUTTING_IN_FRONT_OF": {
+   "events": 890,
+   "share": {
+    "a": {
+     "estimate": 0.250561797752809,
+     "ci95": [
+      0.22317147941559123,
+      0.27951186859398575
+     ],
+     "num": 223.0,
+     "den": 890.0
+    },
+    "b": {
+     "estimate": 0.09213483146067415,
+     "ci95": [
+      0.07263524908206943,
+      0.11137007974831722
+     ],
+     "num": 82.0,
+     "den": 890.0
+    },
+    "c": {
+     "estimate": 0.43258426966292135,
+     "ci95": [
+      0.3907614169263211,
+      0.4749790876696478
+     ],
+     "num": 385.0,
+     "den": 890.0
+    },
+    "d": {
+     "estimate": 0.2247191011235955,
+     "ci95": [
+      0.1985352905186163,
+      0.2518892368438968
+     ],
+     "num": 200.0,
+     "den": 890.0
+    }
+   },
+   "subclass_counts": {
+    "c:kinematic_signal": 385,
+    "a:": 223,
+    "d:velocity_unavailable_lookback_gap": 153,
+    "d:conf_gate": 44,
+    "b:id_change_within_3": 43,
+    "b:id_change_4_to_10": 39,
+    "d:region_exit": 2,
+    "d:area_gate": 1
+   }
+  },
+  "CROSSING_PATH": {
+   "events": 147,
+   "share": {
+    "a": {
+     "estimate": 0.25170068027210885,
+     "ci95": [
+      0.1889689496360125,
+      0.33019483182936826
+     ],
+     "num": 37.0,
+     "den": 147.0
+    },
+    "b": {
+     "estimate": 0.06802721088435375,
+     "ci95": [
+      0.02366747425802544,
+      0.11888528138528136
+     ],
+     "num": 10.0,
+     "den": 147.0
+    },
+    "c": {
+     "estimate": 0.42857142857142855,
+     "ci95": [
+      0.2957666453265045,
+      0.5728155339805825
+     ],
+     "num": 63.0,
+     "den": 147.0
+    },
+    "d": {
+     "estimate": 0.25170068027210885,
+     "ci95": [
+      0.13042594556380346,
+      0.39447916666666644
+     ],
+     "num": 37.0,
+     "den": 147.0
+    }
+   },
+   "subclass_counts": {
+    "c:kinematic_signal": 63,
+    "a:": 37,
+    "d:velocity_unavailable_lookback_gap": 21,
+    "d:conf_gate": 16,
+    "b:id_change_4_to_10": 6,
+    "b:id_change_within_3": 4
+   }
+  },
+  "POTENTIAL_CONFLICT": {
+   "events": 2362,
+   "share": {
+    "a": {
+     "estimate": 0.1392887383573243,
+     "ci95": [
+      0.12068132662853287,
+      0.15611564669317282
+     ],
+     "num": 329.0,
+     "den": 2362.0
+    },
+    "b": {
+     "estimate": 0.07408975444538526,
+     "ci95": [
+      0.06187576126128067,
+      0.08719410757060232
+     ],
+     "num": 175.0,
+     "den": 2362.0
+    },
+    "c": {
+     "estimate": 0.5364098221845893,
+     "ci95": [
+      0.4989530553698675,
+      0.5743722063293402
+     ],
+     "num": 1267.0,
+     "den": 2362.0
+    },
+    "d": {
+     "estimate": 0.2502116850127011,
+     "ci95": [
+      0.2233618467211899,
+      0.2775934288515758
+     ],
+     "num": 591.0,
+     "den": 2362.0
+    }
+   },
+   "subclass_counts": {
+    "c:kinematic_signal": 1267,
+    "a:": 329,
+    "d:conf_gate": 285,
+    "d:velocity_unavailable_lookback_gap": 269,
+    "b:id_change_4_to_10": 126,
+    "b:id_change_within_3": 49,
+    "d:area_gate": 36,
+    "d:region_exit": 1
+   }
+  },
+  "INTERACTING_WITH": {
+   "events": 3231,
+   "share": {
+    "a": {
+     "estimate": 0.2568864128752708,
+     "ci95": [
+      0.23554828950295936,
+      0.2795156788310943
+     ],
+     "num": 830.0,
+     "den": 3231.0
+    },
+    "b": {
+     "estimate": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "num": 0.0,
+     "den": 3231.0
+    },
+    "c": {
+     "estimate": 0.3212627669452182,
+     "ci95": [
+      0.28738795153815455,
+      0.35476503026539796
+     ],
+     "num": 1038.0,
+     "den": 3231.0
+    },
+    "d": {
+     "estimate": 0.421850820179511,
+     "ci95": [
+      0.39821808566022393,
+      0.4471518541423662
+     ],
+     "num": 1363.0,
+     "den": 3231.0
+    }
+   },
+   "subclass_counts": {
+    "c:kinematic_signal": 1038,
+    "a:": 830,
+    "d:velocity_unavailable_lookback_gap": 588,
+    "d:conf_gate": 449,
+    "d:area_gate": 326
+   }
+  },
+  "SAME_DIRECTION": {
+   "events": 1671,
+   "share": {
+    "a": {
+     "estimate": 0.020945541591861162,
+     "ci95": [
+      0.01360523195681239,
+      0.0287391822934883
+     ],
+     "num": 35.0,
+     "den": 1671.0
+    },
+    "b": {
+     "estimate": 0.014961101137043686,
+     "ci95": [
+      0.009107329964454349,
+      0.02162187218120469
+     ],
+     "num": 25.0,
+     "den": 1671.0
+    },
+    "c": {
+     "estimate": 0.8725314183123878,
+     "ci95": [
+      0.8500651767901166,
+      0.8940440910838936
+     ],
+     "num": 1458.0,
+     "den": 1671.0
+    },
+    "d": {
+     "estimate": 0.09156193895870736,
+     "ci95": [
+      0.07488200426123416,
+      0.10952113183036177
+     ],
+     "num": 153.0,
+     "den": 1671.0
+    }
+   },
+   "subclass_counts": {
+    "c:kinematic_signal": 1458,
+    "d:lead_change": 63,
+    "d:velocity_unavailable_lookback_gap": 45,
+    "d:conf_gate": 41,
+    "a:": 35,
+    "b:id_change_4_to_10": 15,
+    "b:id_change_within_3": 10,
+    "d:area_gate": 4
+   }
+  },
+  "FOLLOWING": {
+   "events": 8523,
+   "share": {
+    "a": {
+     "estimate": 0.21095858265868825,
+     "ci95": [
+      0.20204090732497235,
+      0.21971148439478397
+     ],
+     "num": 1798.0,
+     "den": 8523.0
+    },
+    "b": {
+     "estimate": 0.07649888536900153,
+     "ci95": [
+      0.0702711700326207,
+      0.08318402907910268
+     ],
+     "num": 652.0,
+     "den": 8523.0
+    },
+    "c": {
+     "estimate": 0.07098439516602136,
+     "ci95": [
+      0.0617309225839433,
+      0.08070498777587827
+     ],
+     "num": 605.0,
+     "den": 8523.0
+    },
+    "d": {
+     "estimate": 0.6415581368062888,
+     "ci95": [
+      0.6303989653357874,
+      0.6530862771717781
+     ],
+     "num": 5468.0,
+     "den": 8523.0
+    }
+   },
+   "subclass_counts": {
+    "d:lead_change": 2400,
+    "a:": 1798,
+    "d:velocity_unavailable_lookback_gap": 1734,
+    "d:conf_gate": 1224,
+    "c:kinematic_signal": 605,
+    "b:id_change_4_to_10": 366,
+    "b:id_change_within_3": 286,
+    "d:area_gate": 110
+   }
+  }
+ },
+ "provenance": {
+  "code_sha256": {
+   "experiments/v4/ai_core_benchmark/flicker_decomposition.py": "db6e140ea2e9e0e87fc345d0f70fb25a37094e3253a155112b72898a26a80f51",
+   "safedrive_v4/scene_graph/builder.py": "f1142c220b90fca45444fc21f6a5f787eee66d6627ecd15904515e0cfdb1476b",
+   "safedrive_v4/configs/v4_default.json": "0d212830fb355f3d49fb0dc86651a045dc0349a38b77192f0b2fb109fdfd7add",
+   "safedrive_v4/evaluation/tracker_audit_m3.py": "1efc402384eee218d117300588aa1d870c46b8a256ed2b9e59dcb2b494ca7c9e",
+   "data/processed/splits_full.json": "49654f7d93aeba25bbd0c24ed06ecbf432f203f4419ad373cb86547c699e9c09"
+  },
+  "videos_digest": "1f0b5acb74699b6c19dd6c19b029d53ae9b2e72a190654f9a3e93b150e00bfe7",
+  "python": "3.12.10"
+ },
+ "heldout_files_opened": 0,
+ "seconds": 150.7
+}
