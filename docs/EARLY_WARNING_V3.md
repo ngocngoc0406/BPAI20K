@@ -137,6 +137,7 @@ Interaction cues cost about 0.3 ms per frame. Ego-motion costs about 4 ms per fr
 - Demos:
   - `reports/demo_annotated_00288_v3.mp4`: one valid alarm 3.7 s before the collision;
   - `reports/demo_annotated_00901_v3.mp4`: collision missed, kept to show the limitation.
+  - Both clips were deleted locally on 2026-12-03; the per-frame outputs remain in `reports/demo_*/`.
 
 ## 9. Bottom line
 On 1,276 dev videos, two changes improved streaming early warning with statistical support:

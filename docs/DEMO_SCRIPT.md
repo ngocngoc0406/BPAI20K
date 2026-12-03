@@ -20,7 +20,7 @@ Suggested clips: pick from *Video Analysis → Dataset test sample*. The list sh
 | 6:00–6:30 | Reports | Download the PDF and the annotated video | "Each analysis exports to CSV, JSON, PDF and an annotated video." |
 | 6:30–7:00 | (wrap-up) | Back to Overview | Limitations: Nexar subset, image-plane motion, research prototype. Next steps: full dataset, depth, on-vehicle testing. |
 
-**Fallback.** If the GPU is busy, set `SAFEDRIVE_DEVICE=cpu`: a 40 s clip then takes about 2–3 min. You can also play `reports/demo_annotated.mp4`.
+**Fallback.** If the GPU is busy, set `SAFEDRIVE_DEVICE=cpu`: a 40 s clip then takes about 2–3 min. The pre-rendered clips were deleted on 2026-12-03; render a new one with the pipeline if needed.
 
 ## v3 notes
 - The default model is v3. Use test clip **00288**: one WARNING at 15.2 s, 3.7 s before the collision at 18.92 s; the rest of the clip stays NORMAL.
