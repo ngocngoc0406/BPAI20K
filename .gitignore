@@ -38,3 +38,6 @@ src/data/*
 !src/data/__init__.py
 !src/data/annotation_parser.py
 !src/data/dataset_loader.py
+
+# Per-video dump of round 2 (1.76 GB, kept locally only; exceeds the GitHub limit)
+experiments/v4/ai_core_benchmark/round2_dev80_per_video.json

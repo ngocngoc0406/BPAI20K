@@ -5,7 +5,7 @@
 | Ngày | 2026-12-02 |
 | Đăng ký trước | `docs/AI_CORE_ROUND2_PREREGISTRATION.md`, SHA-256 `dc2ff06272a87f43b42a9e54708af880666a043f71ed45035dcac955ecbc99e0`. Khoá lúc 20:22 (commit `03a05dc`), trước mọi phép đo trên video thật ngoài phép kiểm tra tái tạo trên 15 video DEV80 |
 | Cấu hình đóng băng | `experiments/v4/ai_core_benchmark/round2_frozen_config.json`, SHA-256 `e507154e959632a5beaec0eeac02f13d264a1a679ea022a88045b258458340ff`. Ghi lại trước khi chấm LB |
-| Kết quả | `round2_dev80.json` (chọn, cross-fit), `round2_dev80_per_video.json`, `round2_lockbox.json` (chấm LB), `round2_lb_run_log.txt` (một lần chấm: START 21:07:56, METRICS_WRITTEN 21:11:49) |
+| Kết quả | `round2_dev80.json` (chọn, cross-fit), `round2_dev80_per_video.json` (1,76 GB, chỉ có trên máy, không vào git), `round2_lockbox.json` (chấm LB), `round2_lb_run_log.txt` (một lần chấm: START 21:07:56, METRICS_WRITTEN 21:11:49) |
 | Dữ liệu | DEV80: 1.020 video dev. LB: 256 video dev (128 âm tính). **0 tệp held-out và 0 tệp của phần kia được mở** (hook kiểm tra). Tái tạo cạnh builder: **100 %** trên toàn DEV80 và toàn LB (APPROACHING, MOVING_AWAY, POTENTIAL_CONFLICT, CUTTING_IN, CROSSING, INTERACTING, FOLLOWING) |
 | Không đổi | Detector, tracker, builder, pipeline, policy, V3, ngưỡng mặc định. E10 không chạy |
 
