@@ -42,6 +42,9 @@ class V4LiveController:
         self._th: threading.Thread | None = None
         self.timeline: list[dict] = []
         self.events: list[V4Event] = []
+        self._cap = None                 # capture thread of the running session (display only reads its newest frame)
+        self._overlay = None             # (rows, v3 level, risk score, p, t, width) of the last processed step
+        self._srv = None
 
     @property
     def running(self) -> bool:
@@ -80,6 +83,7 @@ class V4LiveController:
             from src.live.capture import CaptureThread
             cap = CaptureThread(source)   # v3 capture thread: newest frame only, reconnect / end-of-video handling
             cap.start()
+            self._cap = cap
             ts = TripStore(self.store)
             trip_id = ts.new_id(trip_name)
             cols = {n: MOTION_FEATURES.index(n) for n in ("flow_mag_mean", "flow_dx_median", "brightness", "mean_det_conf")}
@@ -158,6 +162,7 @@ class V4LiveController:
                 t_prev = now
                 with self.lock:
                     self.frame = res.frame
+                    self._overlay = (rows, eng.last["level"], eng.last["risk_score"], eng.last["p"], res.t, eng.width)
                     self.state = {"status": "running", "t": res.t, "level": row["level"], "cautious": row["cautious"], "p": row["p"],
                                   "reliability": row["reliability"], "kg_evidence": row["kg_risk_expectation"],
                                   "input_reasons": q.reasons, "input_degraded": q.degraded, "fps": 1.0 / max(np.median(fps_hist), 1e-6),
@@ -172,6 +177,7 @@ class V4LiveController:
                 rec.flush()
                 self._attach_clips(rec)
             cap.stop()
+            self._cap = None
             meta = {"name": trip_name, "source": f"live:{getattr(source, 'key', 'source')}", "data_kind": data_kind,
                     "created": time.strftime("%Y-%m-%dT%H:%M:%S"), "duration_s": self.timeline[-1]["t"] if self.timeline else 0.0,
                     "model": pipe.model.meta.get("version"), "steps": len(self.timeline), "n_events": len(self.events),
@@ -189,6 +195,57 @@ class V4LiveController:
                 cap.stop()
             except Exception:  # noqa: BLE001
                 pass
+
+    # ------------------------------------------------------------------ smooth display (does not touch the analysis)
+    def display_frame(self) -> np.ndarray | None:
+        """Newest SOURCE frame (native rate, e.g. 30 fps) with the boxes / level of the last 10 Hz step drawn on it.
+        Display only: the warning path and the stored results are unchanged."""
+        cap, ov = self._cap, self._overlay
+        item = cap.latest() if cap is not None else None
+        if item is None or ov is None:
+            with self.lock:
+                return None if self.frame is None else self.frame.copy()
+        from src.preprocessing.frame_extractor import resize_width
+        from src.visualization.overlay import draw_frame
+        rows, level, risk, p, t, width = ov
+        return draw_frame(resize_width(item[2], width), rows, level, risk, p, t)
+
+    def stream_url(self, port: int = 8503) -> str:
+        """Start (once) a localhost-only MJPEG server for the live view and return its URL. Streamlit re-drawing one image per
+        rerun is jerky; a multipart JPEG stream is decoded continuously by the browser."""
+        if self._srv is None:
+            import cv2
+            from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+            ctl = self
+
+            class H(BaseHTTPRequestHandler):
+                def log_message(self, *a):          # quiet
+                    pass
+
+                def do_GET(self):
+                    if not self.path.startswith("/stream"):
+                        self.send_error(404)
+                        return
+                    self.send_response(200)
+                    self.send_header("Content-Type", "multipart/x-mixed-replace; boundary=frame")
+                    self.send_header("Cache-Control", "no-cache")
+                    self.end_headers()
+                    blank = np.zeros((360, 640, 3), np.uint8)
+                    try:
+                        while True:
+                            fr = ctl.display_frame()
+                            ok, jpg = cv2.imencode(".jpg", blank if fr is None else fr, [cv2.IMWRITE_JPEG_QUALITY, 80])
+                            if ok:
+                                head = b"--frame\r\nContent-Type: image/jpeg\r\nContent-Length: %d\r\n\r\n" % len(jpg)
+                                self.wfile.write(head + jpg.tobytes() + b"\r\n")
+                            time.sleep(1 / 30)
+                    except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, OSError):
+                        return
+
+            self._srv = ThreadingHTTPServer(("127.0.0.1", port), H)
+            self._srv.daemon_threads = True
+            threading.Thread(target=self._srv.serve_forever, daemon=True, name="v4-live-mjpeg").start()
+        return f"http://127.0.0.1:{self._srv.server_address[1]}/stream"
 
     def _close(self, ev: V4Event) -> None:
         rec_ev = getattr(ev, "_rec", None)

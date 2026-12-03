@@ -54,19 +54,17 @@ else:
         st.rerun()
 
 
-VIEW_W = 960     # display width: smaller JPEG frames reach the browser faster (analysis runs on the full frame)
-
-
-@st.fragment(run_every=0.1)      # 10 Hz = the pipeline step rate (was 0.5 s, i.e. only ~2 frames/s on screen)
 def live_image():
-    s, fr = ctl.snapshot()
-    if fr is not None:
-        if fr.shape[1] > VIEW_W:
-            fr = cv2.resize(fr, (VIEW_W, int(round(fr.shape[0] * VIEW_W / fr.shape[1]))), interpolation=cv2.INTER_AREA)
-        st.image(cv2.cvtColor(fr, cv2.COLOR_BGR2RGB), caption=f"t = {s.get('t', 0):.1f} s · boxes and track ids",
-                 use_container_width=True, output_format="JPEG")
+    """Smooth view: a localhost-only MJPEG stream of the source frames (native fps) with the last step's boxes drawn on them."""
+    import streamlit.components.v1 as components
+    if ctl.running:
+        components.html(f'<img src="{ctl.stream_url()}" style="width:100%;border-radius:6px" alt="live view">', height=420)
     else:
-        st.info(f"Status: {s.get('status')}" + (f" · {s.get('error')}" if s.get("error") else ""))
+        s, fr = ctl.snapshot()
+        if fr is not None:
+            st.image(cv2.cvtColor(fr, cv2.COLOR_BGR2RGB), caption=f"last frame · t = {s.get('t', 0):.1f} s", use_container_width=True)
+        else:
+            st.info(f"Status: {s.get('status')}" + (f" · {s.get('error')}" if s.get("error") else ""))
 
 
 @st.fragment(run_every=0.5)      # text panel: 2 Hz is enough and keeps the page light
