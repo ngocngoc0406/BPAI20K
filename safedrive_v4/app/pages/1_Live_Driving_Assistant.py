@@ -54,14 +54,25 @@ else:
         st.rerun()
 
 
-@st.fragment(run_every=0.5)
-def live_view():
+VIEW_W = 960     # display width: smaller JPEG frames reach the browser faster (analysis runs on the full frame)
+
+
+@st.fragment(run_every=0.1)      # 10 Hz = the pipeline step rate (was 0.5 s, i.e. only ~2 frames/s on screen)
+def live_image():
     s, fr = ctl.snapshot()
-    a, b = st.columns([3, 2])
     if fr is not None:
-        a.image(cv2.cvtColor(fr, cv2.COLOR_BGR2RGB), caption=f"t = {s.get('t', 0):.1f} s · boxes and track ids", use_container_width=True)
+        if fr.shape[1] > VIEW_W:
+            fr = cv2.resize(fr, (VIEW_W, int(round(fr.shape[0] * VIEW_W / fr.shape[1]))), interpolation=cv2.INTER_AREA)
+        st.image(cv2.cvtColor(fr, cv2.COLOR_BGR2RGB), caption=f"t = {s.get('t', 0):.1f} s · boxes and track ids",
+                 use_container_width=True, output_format="JPEG")
     else:
-        a.info(f"Status: {s.get('status')}" + (f" · {s.get('error')}" if s.get("error") else ""))
+        st.info(f"Status: {s.get('status')}" + (f" · {s.get('error')}" if s.get("error") else ""))
+
+
+@st.fragment(run_every=0.5)      # text panel: 2 Hz is enough and keeps the page light
+def live_panel():
+    s, _ = ctl.snapshot()
+    b = st.container()
     b.markdown("### " + level_badge(s.get("level", "LOW"), s.get("cautious", False)))
     if s.get("status") == "running":
         b.metric("Risk probability (v3 model)", f"{s.get('p', 0):.2f}")
@@ -82,4 +93,8 @@ def live_view():
         b.success(f"Session saved as trip {s['trip_id']}: see Near-Miss Memory and Trip Report.")
 
 
-live_view()
+col_img, col_panel = st.columns([3, 2])
+with col_img:
+    live_image()
+with col_panel:
+    live_panel()
