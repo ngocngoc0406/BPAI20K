@@ -29,7 +29,7 @@ LEVEL_COL = {"LOW": (80, 190, 80), "MODERATE": (0, 150, 255), "HIGH": (40, 40, 2
 LEVEL_TXT = {"LOW": "RỦI RO THẤP", "MODERATE": "RỦI RO VỪA", "HIGH": "RỦI RO CAO",
              "INSUFFICIENT_EVIDENCE": "THIẾU BẰNG CHỨNG", "DEGRADED_INPUT": "ĐẦU VÀO KÉM"}
 W, TOP, BOT = 960, 64, 70
-FPS = 5          # pipeline runs at 10 Hz: 5 fps output = slow motion 0.5x (easier to follow)
+FPS = 15         # all 30 fps source frames written at 15 fps = smooth slow motion 0.5x
 F = cv2.FONT_HERSHEY_SIMPLEX
 
 
@@ -76,11 +76,22 @@ def render(st, pipe, v, t0, t1, sinks, note):
     ta, tb = sel[0]["t"], sel[-1]["t"]
     xof = lambda t: int(10 + (W - 20) * (t - ta) / max(tb - ta, 1e-6))
     first_alarm = next((r["t"] for r in rows if r["level"] in ("MODERATE", "HIGH")), None)
-    for r in sel:
-        cap.set(cv2.CAP_PROP_POS_FRAMES, source_frame_index(r["step"], sfps, feat.fps, start))
+    by_step = {r["step"]: r for r in rows}
+    i0 = source_frame_index(sel[0]["step"], sfps, feat.fps, start)
+    i1 = source_frame_index(sel[-1]["step"], sfps, feat.fps, start)
+    cap.set(cv2.CAP_PROP_POS_FRAMES, i0)
+    for i in range(i0, i1 + 1):                      # every source frame (30 fps), not only the 10 Hz pipeline steps
         ok, fr = cap.read()
         if not ok:
             break
+        tf = i / sfps
+        k = max(sel[0]["step"], min(sel[-1]["step"], int(np.floor((tf - start) * feat.fps + 1e-6))))
+        r, rn = by_step[k], by_step.get(k + 1)
+        al = min(max((tf - start) * feat.fps - k, 0.0), 1.0)
+        nxt = {bx[0]: bx[3] for bx in rn["boxes"]} if rn else {}
+        # display-only interpolation of the boxes between two pipeline steps (the analysis itself is unchanged)
+        r = {**r, "boxes": [(nid, nt, oid, tuple((1 - al) * x + al * y for x, y in zip(bb, nxt[nid])) if nid in nxt else bb, vis, tau)
+                            for nid, nt, oid, bb, vis, tau in r["boxes"]]}
         fr = cv2.resize(fr, (W, H))
         cv2.rectangle(fr, (int(0.3 * W), int(0.35 * H)), (int(0.7 * W), H - 1), (255, 160, 80), 1)   # driving corridor
         rk = sorted((bx for bx in r["boxes"] if bx[0] in r["risk"]),
@@ -123,7 +134,7 @@ def render(st, pipe, v, t0, t1, sinks, note):
         if rec.time_of_event and ta <= rec.time_of_event <= tb:
             xe = xof(rec.time_of_event)
             cv2.line(canvas, (xe, y0 + 4), (xe, y0 + 64), (255, 255, 255), 2)
-        xc = xof(r["t"])
+        xc = xof(tf)
         cv2.line(canvas, (xc, y0 + 2), (xc, y0 + 66), (0, 220, 255), 1)
         canvas = pil_text(canvas, txt)
         for k in sinks:
