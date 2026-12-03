@@ -80,7 +80,8 @@ Video dashcam (30 fps)
 **Quy tắc cảnh báo** (`warning/policy.py`):
 - **MODERATE:** p vượt ngưỡng ứng với 20 FA/h trong 3 bước liên tiếp.
 - **HIGH:** p vượt ngưỡng ứng với 10 FA/h trong 3 bước liên tiếp.
-- **INSUFFICIENT_EVIDENCE:** khi quan sát không đủ tin cậy.
+- **INSUFFICIENT_EVIDENCE:** khi mô hình quá bất định. Trạng thái này có trong code nhưng **đang tắt** trong sản phẩm, vì
+  chưa có tín hiệu bất định nào được kiểm chứng (xem `docs/THIET_KE_LUONG.md` §3).
 - **DEGRADED_INPUT:** khi video xấu (tối, đứng hình, …).
 
 ---

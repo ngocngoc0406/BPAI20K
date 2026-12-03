@@ -7,7 +7,7 @@ SafeDrive AI phân tích video camera hành trình (dashcam) và ước lượng
 nó xảy ra**.
 
 > **Người mới?** Đọc [docs/HUONG_DAN_TIEP_NHAN_DU_AN.md](docs/HUONG_DAN_TIEP_NHAN_DU_AN.md) trước: tóm tắt, luồng dữ liệu, bản đồ
-> thư mục, cách chạy và lộ trình đọc.
+> thư mục, cách chạy và lộ trình đọc. Sơ đồ các luồng: [docs/THIET_KE_LUONG.md](docs/THIET_KE_LUONG.md).
 
 Quy trình:
 1. Phát hiện đối tượng bằng YOLOv8.
