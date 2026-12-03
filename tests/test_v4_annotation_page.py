@@ -48,7 +48,7 @@ def test_annotator_view(env):
     at.text_input(key="ann_who").set_value("ANN-A").run()
     assert not at.exception, [e.value for e in at.exception]
     labels = [t.label for t in at.tabs]
-    assert "Agreement" not in labels and "Export" not in labels and "Active queue" in labels
+    assert "Đồng thuận" not in labels and "Xuất dữ liệu" not in labels and "Hàng đợi chủ động" in labels
     text = " ".join(str(m.value) for m in at.markdown) + " ".join(str(c.value) for c in at.caption)
     assert "risk_event" not in text                     # never shows the other annotator's label
     at.button(key="p_tl").click().run()                 # +0.1 s step works (callback)
@@ -58,18 +58,18 @@ def test_annotator_view(env):
 def test_coordinator_view(env):
     at = _app()
     at.run()
-    at.radio[0].set_value("Coordinator")
+    at.radio[0].set_value("Điều phối viên")
     at.text_input(key="ann_who").set_value("COORD-01").run()
     assert not at.exception, [e.value for e in at.exception]
-    assert {"Agreement", "Dataset quality", "Adjudication", "Export"} <= {t.label for t in at.tabs}
+    assert {"Đồng thuận", "Chất lượng dữ liệu", "Phân xử", "Xuất dữ liệu"} <= {t.label for t in at.tabs}
 
 
 def test_non_coordinator_cannot_take_role(env):
     at = _app()
     at.run()
-    at.radio[0].set_value("Coordinator")
+    at.radio[0].set_value("Điều phối viên")
     at.text_input(key="ann_who").set_value("ANN-A").run()
-    assert any("coordinator list" in str(e.value) for e in at.error)
+    assert any("danh sách điều phối viên" in str(e.value) for e in at.error)
 
 
 def test_refuses_without_encrypted_volume(tmp_path, monkeypatch):
@@ -77,4 +77,4 @@ def test_refuses_without_encrypted_volume(tmp_path, monkeypatch):
     monkeypatch.setattr(E, "default_root", lambda: (tmp_path, False))
     at = _app()
     at.run()
-    assert any("never written unencrypted" in str(e.value) for e in at.error)
+    assert any("không bao giờ được ghi khi chưa mã hoá" in str(e.value) for e in at.error)

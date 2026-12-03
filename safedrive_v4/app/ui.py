@@ -7,19 +7,66 @@ import cv2
 import numpy as np
 import streamlit as st
 
-from safedrive_v4.app.core import DISCLAIMER, TripStore
+from safedrive_v4.app.core import TripStore
 from safedrive_v4.event_memory.store import EventStore
 
-LEVEL_STYLE = {"LOW": ("🟢", "Low risk"), "MODERATE": ("🟠", "Moderate risk"), "HIGH": ("🔴", "High risk"),
-               "INSUFFICIENT_EVIDENCE": ("⚪", "Insufficient evidence"), "DEGRADED_INPUT": ("⚫", "Degraded input")}
-CATEGORY_TEXT = {"potential_near_miss": "Potential near-miss (needs review)", "risk_event": "Risk event", "uncertain": "Uncertain",
-                 "near_miss": "Near-miss (confirmed)", "collision": "Collision (confirmed with evidence)", "normal": "Normal (false alarm)"}
+# Vietnamese UI. Stored data, PDF / JSON exports and internal values stay in English (stable keys; the PDF font has no
+# Vietnamese glyphs).
+LEVEL_STYLE = {"LOW": ("🟢", "Rủi ro thấp"), "MODERATE": ("🟠", "Rủi ro vừa"), "HIGH": ("🔴", "Rủi ro cao"),
+               "INSUFFICIENT_EVIDENCE": ("⚪", "Thiếu bằng chứng"), "DEGRADED_INPUT": ("⚫", "Đầu vào kém")}
+LEVEL_COLOR = {"LOW": "#22c55e", "MODERATE": "#f59e0b", "HIGH": "#ef4444", "INSUFFICIENT_EVIDENCE": "#94a3b8",
+               "DEGRADED_INPUT": "#475569"}
+CATEGORY_TEXT = {"potential_near_miss": "Có thể suýt va chạm (cần xem lại)", "risk_event": "Sự kiện rủi ro", "uncertain": "Không chắc chắn",
+                 "near_miss": "Suýt va chạm (đã xác nhận)", "collision": "Va chạm (đã xác nhận có bằng chứng)",
+                 "normal": "Bình thường (báo động giả)"}
+STATUS_TEXT = {"unreviewed": "chưa xem", "confirmed": "đã xác nhận", "rejected": "đã bác bỏ", "relabelled": "đã gán lại nhãn"}
+KIND_TEXT = {"demo_video": "video demo", "controlled_test": "thử nghiệm có kiểm soát", "real_driving": "lái xe thực tế",
+             "live_camera_test": "thử camera trực tiếp"}
+DISCLAIMER_VI = ("SafeDrive AI là nguyên mẫu nghiên cứu giúp người lái nhận biết và xem lại rủi ro. Hệ thống không phanh, không đánh "
+                 "lái, không điều khiển xe, không phải ADAS được chứng nhận và không thể ngăn tai nạn. Sự kiện là đầu ra của mô hình "
+                 "trên tín hiệu ảnh, chưa phải sự cố đã kiểm chứng nếu chưa có người xác nhận. Khoảng cách, tốc độ và TTC là ước "
+                 "lượng trên ảnh, không phải đo vật lý.")
+DEMO_CLIP = "00071"      # DEV video (held-out clips such as 00063 are not used as the default demo)
+
+CSS = """
+<style>
+.block-container {padding-top: 2.2rem; max-width: 1400px;}
+h1 {font-weight: 700; letter-spacing: -0.5px;}
+h2, h3 {margin-top: 1.2rem;}
+div[data-testid="stMetric"] {background: #121a2e; border: 1px solid #1f2a44; border-radius: 12px; padding: 12px 16px;}
+div[data-testid="stMetricLabel"] p {font-size: 0.9rem; color: #9fb0d0;}
+div[data-testid="stMetricValue"] {font-size: 1.7rem;}
+section[data-testid="stSidebar"] {background: #0e1528;}
+.sd-badge {display: inline-block; padding: 6px 16px; border-radius: 999px; font-weight: 700; font-size: 1.15rem; color: #fff;}
+.sd-card {background: #121a2e; border: 1px solid #1f2a44; border-radius: 12px; padding: 14px 18px; margin-bottom: 10px;}
+.sd-sub {color: #9fb0d0; font-size: 0.95rem; margin-top: -0.6rem; margin-bottom: 1rem;}
+</style>
+"""
 
 
 def page(title: str, icon: str = "🛡️") -> None:
-    st.set_page_config(page_title=f"SafeDrive AI V4 · {title}", page_icon=icon, layout="wide")
-    st.sidebar.caption("SafeDrive AI V4: driving safety copilot (research prototype)")
-    st.sidebar.caption("⚠️ " + DISCLAIMER)
+    try:
+        st.set_page_config(page_title=f"SafeDrive AI V4 · {title}", page_icon=icon, layout="wide")
+    except st.errors.StreamlitAPIException:      # already set by the navigation entry point
+        pass
+    st.markdown(CSS, unsafe_allow_html=True)
+    st.sidebar.markdown("### 🛡️ SafeDrive AI V4")
+    st.sidebar.caption("Trợ lý an toàn lái xe (nguyên mẫu nghiên cứu)")
+    with st.sidebar.expander("⚠️ Lưu ý quan trọng"):
+        st.caption(DISCLAIMER_VI)
+
+
+def header(title: str, subtitle: str = "") -> None:
+    st.title(title)
+    if subtitle:
+        st.markdown(f'<div class="sd-sub">{subtitle}</div>', unsafe_allow_html=True)
+
+
+def level_pill(level: str, cautious: bool = False) -> str:
+    """Coloured HTML badge for a warning level (use with unsafe_allow_html=True)."""
+    icon, txt = LEVEL_STYLE.get(level, ("❔", level))
+    extra = " · độ tin cậy thấp" if cautious else ""
+    return f'<span class="sd-badge" style="background:{LEVEL_COLOR.get(level, "#64748b")}">{icon} {txt}{extra}</span>'
 
 
 @st.cache_resource
@@ -36,24 +83,25 @@ def pipeline():
 
 def store_banner(ev: EventStore) -> None:
     if not ev.encrypted:
-        st.warning("The encrypted session volume (VeraCrypt V:) is not mounted: event clips will NOT be saved (only metadata). "
-                   "Mount D:\\SafeDriveVault.hc as V: in VeraCrypt and reload.")
+        st.warning("Ổ phiên mã hoá (VeraCrypt V:) chưa được gắn: clip sự kiện sẽ KHÔNG được lưu (chỉ lưu thông tin mô tả). "
+                   "Hãy gắn D:\\SafeDriveVault.hc thành ổ V: trong VeraCrypt rồi tải lại trang.")
 
 
 def level_badge(level: str, cautious: bool = False) -> str:
     icon, txt = LEVEL_STYLE.get(level, ("❔", level))
-    return f"{icon} **{txt}**" + (" · *low confidence (perception unreliable)*" if cautious else "")
+    return f"{icon} **{txt}**" + (" · *độ tin cậy thấp (nhận thức không chắc chắn)*" if cautious else "")
 
 
 def pick_trip(ts: TripStore, key: str = "trip") -> str | None:
     trips = ts.list()
     if not trips:
-        st.info("No trip yet: analyse a video (Video Analysis) or run the Live Driving Assistant.")
+        st.info("Chưa có chuyến đi nào: hãy phân tích một video (Phân tích video) hoặc chạy Trợ lý lái xe trực tiếp.")
         return None
-    labels = {t["trip_id"]: f"{t.get('name')} · {t.get('created', '')[:16]} · {t.get('data_kind')} · {t.get('n_events', 0)} events" for t in trips}
+    labels = {t["trip_id"]: f"{t.get('name')} · {t.get('created', '')[:16]} · {KIND_TEXT.get(t.get('data_kind'), t.get('data_kind'))} · "
+                            f"{t.get('n_events', 0)} sự kiện" for t in trips}
     default = st.session_state.get("trip_id")
     ids = list(labels)
-    return st.selectbox("Trip", ids, index=ids.index(default) if default in ids else 0, format_func=labels.get, key=key)
+    return st.selectbox("Chuyến đi", ids, index=ids.index(default) if default in ids else 0, format_func=labels.get, key=key)
 
 
 def frame_at(video: str | None, t: float, width: int = 640):
@@ -96,14 +144,14 @@ def graph_figure(snap, highlight: set[str]):
         op = e.opinion or {}
         fig.add_trace(go.Scatter(x=[xa, xb], y=[ya, yb], mode="lines", line=dict(width=1 + 4 * e.confidence, color="crimson" if hot else "gray"),
                                  hoverinfo="text", showlegend=False,
-                                 text=f"{e.relation_type} · since {e.temporal_validity.get('first_seen', 0):.1f}s · belief {op.get('belief', 0):.2f} "
-                                      f"uncertainty {op.get('uncertainty', 1):.2f} · {e.evidence_features}"))
+                                 text=f"{e.relation_type} · từ {e.temporal_validity.get('first_seen', 0):.1f}s · niềm tin {op.get('belief', 0):.2f} "
+                                      f"bất định {op.get('uncertainty', 1):.2f} · {e.evidence_features}"))
         fig.add_annotation(x=(xa + xb) / 2, y=(ya + yb) / 2, text=e.relation_type, showarrow=False, font=dict(size=9))
     xs, ys, tx, cs = [], [], [], []
     for nid, (x, y) in pos.items():
         n = snap.nodes.get(nid)
         xs.append(x), ys.append(y)
-        tx.append("Ego" if nid == "ego" else f"{n.node_type} #{n.object_id}")
+        tx.append("Xe mình" if nid == "ego" else f"{n.node_type} #{n.object_id}")
         cs.append("crimson" if nid in highlight else ("royalblue" if nid == "ego" else "seagreen"))
     fig.add_trace(go.Scatter(x=xs, y=ys, mode="markers+text", text=tx, textposition="top center", marker=dict(size=12, color=cs), showlegend=False))
     fig.update_yaxes(autorange="reversed", visible=False)

@@ -137,18 +137,18 @@ Mở terminal tại thư mục dự án và chạy các lệnh sau.
 .venv\Scripts\python scripts/render_v4_demo.py
 ```
 
-**Các trang của app, theo thứ tự nên xem:**
+**Các trang của app (giao diện tiếng Việt), theo thứ tự nên xem:**
 
 | Trang | Chức năng |
 |---|---|
-| Live Driving Assistant | Chạy video demo như đang lái thật. Khung hình phát qua luồng MJPEG chỉ trên 127.0.0.1:8503 |
-| Video Analysis | Phân tích cả video, ra dòng thời gian mức rủi ro và danh sách sự kiện |
-| Traffic Scene Graph | Xem đồ thị cảnh tại từng thời điểm |
-| Risk Explanation | Vì sao cảnh báo: luật nào, quan hệ nào, SHAP |
-| Near-Miss Memory | Sự kiện đã lưu |
-| Trip Report | Báo cáo chuyến đi |
-| Diagnostics | Chẩn đoán |
-| Annotation Intelligence | Gán nhãn có bằng chứng |
+| Trợ lý lái xe trực tiếp | Chạy video demo như đang lái thật. Khung hình phát qua luồng MJPEG chỉ trên 127.0.0.1:8503 |
+| Phân tích video | Phân tích cả video, ra dòng thời gian mức rủi ro và danh sách sự kiện |
+| Đồ thị cảnh giao thông | Xem đồ thị cảnh tại từng thời điểm |
+| Giải thích rủi ro | Vì sao cảnh báo: luật nào, quan hệ nào, SHAP |
+| Bộ nhớ suýt va chạm | Sự kiện đã lưu |
+| Báo cáo chuyến đi | Báo cáo chuyến đi |
+| Chẩn đoán mô hình & hệ thống | Nguồn gốc mô hình, độ trễ, tài nguyên |
+| Gán nhãn thông minh | Gán nhãn có bằng chứng |
 
 **Video demo có sẵn:** `reports/demo_v4_tong_hop.mp4`. Video phát chậm 0.5x và chỉ dùng video dev, nên chỉ để minh hoạ, không
 phải để đánh giá.
