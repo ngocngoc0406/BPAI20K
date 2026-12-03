@@ -29,6 +29,7 @@ LEVEL_COL = {"LOW": (80, 190, 80), "MODERATE": (0, 150, 255), "HIGH": (40, 40, 2
 LEVEL_TXT = {"LOW": "RỦI RO THẤP", "MODERATE": "RỦI RO VỪA", "HIGH": "RỦI RO CAO",
              "INSUFFICIENT_EVIDENCE": "THIẾU BẰNG CHỨNG", "DEGRADED_INPUT": "ĐẦU VÀO KÉM"}
 W, TOP, BOT = 960, 64, 70
+FPS = 5          # pipeline runs at 10 Hz: 5 fps output = slow motion 0.5x (easier to follow)
 F = cv2.FONT_HERSHEY_SIMPLEX
 
 
@@ -105,7 +106,7 @@ def render(st, pipe, v, t0, t1, sinks, note):
         txt = [((20, 18), LEVEL_TXT.get(r["level"], r["level"]), FB(26), (255, 255, 255)),
                ((345, 10), f"t = {r['t']:4.1f} s    xác suất rủi ro p = {r['p']:.2f}    độ tin cậy nhận thức = {r['reliability']:.2f}",
                 FR(18), (235, 235, 235)),
-               ((345, 36), f"SafeDrive AI V4  |  video dev Nexar {v}  |  {note}", FR(16), (175, 175, 175))]
+               ((345, 36), f"SafeDrive AI V4  |  video dev Nexar {v}  |  {note}  |  chậm 0.5x", FR(16), (175, 175, 175))]
         if rec.time_of_event and r["t"] >= rec.time_of_event:
             txt.append(((W - 330, TOP + 12), "VA CHẠM (thời điểm nhãn gốc)", FB(22), (255, 255, 255)))
         if first_alarm is not None and r["t"] >= first_alarm and rec.time_of_event:
@@ -158,13 +159,13 @@ def card(lines, size, seconds, sinks):
         d.text(((size[0] - w) // 2, y), t, font=f, fill=col)
         y += f.size + 18
     a = np.array(im)
-    for _ in range(int(10 * seconds)):
+    for _ in range(int(FPS * seconds)):
         for k in sinks:
             k.send(a)
 
 
 def writer(path, size):
-    g = imageio_ffmpeg.write_frames(path, size, fps=10, codec="libx264", quality=7, pix_fmt_out="yuv420p", macro_block_size=2)
+    g = imageio_ffmpeg.write_frames(path, size, fps=FPS, codec="libx264", quality=7, pix_fmt_out="yuv420p", macro_block_size=2)
     g.send(None)
     return g
 
