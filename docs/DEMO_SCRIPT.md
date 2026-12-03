@@ -20,7 +20,7 @@ Suggested clips: pick from *Video Analysis → Dataset test sample*. The list sh
 | 6:00–6:30 | Reports | Download the PDF and the annotated video | "Each analysis exports to CSV, JSON, PDF and an annotated video." |
 | 6:30–7:00 | (wrap-up) | Back to Overview | Limitations: Nexar subset, image-plane motion, research prototype. Next steps: full dataset, depth, on-vehicle testing. |
 
-**Fallback.** If the GPU is busy, set `SAFEDRIVE_DEVICE=cpu`: a 40 s clip then takes about 2–3 min. The pre-rendered clips were deleted on 2026-12-03; render a new one with the pipeline if needed.
+**Fallback.** If the GPU is busy, set `SAFEDRIVE_DEVICE=cpu`: a 40 s clip then takes about 2–3 min. The old V3 clips were deleted on 2026-12-03. V4 demo videos (v4.0-final, dev videos only): `reports/demo_v4_tong_hop.mp4` plus one clip each for 00071 (warned 4.0 s early), 00947 (missed) and 01815 (normal, no false alarm). Re-render with `python scripts/render_v4_demo.py` (local only, not in git).
 
 ## v3 notes
 - The default model is v3. Use test clip **00288**: one WARNING at 15.2 s, 3.7 s before the collision at 18.92 s; the rest of the clip stays NORMAL.
