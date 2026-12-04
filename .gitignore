@@ -15,7 +15,7 @@ experiments/*/test_predictions.csv
 backups/
 # --- added 2026-11-23 (V4 AI-core branch): never version private or heavy artefacts ---
 data/
-models/
+# models/ is versioned (≈35 MB, every file < 100 MB) so the app runs right after cloning
 acl_probes/
 catboost_info/
 .claude/

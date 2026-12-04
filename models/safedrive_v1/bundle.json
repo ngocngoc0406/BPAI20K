@@ -1,0 +1,163 @@
+{
+  "description": "SafeDrive ensemble x5 LSTM (visual-delta + motion), MC-Dropout x20, temperature scaling",
+  "window_s": 1.0,
+  "warmup_s": 1.0,
+  "temperature": 0.5999087338077433,
+  "mc_samples": 20,
+  "threshold_f1_val": 0.30975139141082764,
+  "fps": 10.0,
+  "motion_features": [
+    "n_objects",
+    "n_vehicles",
+    "n_persons",
+    "n_two_wheelers",
+    "max_area",
+    "sum_area",
+    "looming_center",
+    "looming_all",
+    "tau_center",
+    "lead_offset_x",
+    "lead_bottom_y",
+    "lead_area",
+    "lead_lateral_in",
+    "max_lateral_in",
+    "max_speed",
+    "mean_speed",
+    "max_accel",
+    "min_pair_dist",
+    "max_pair_iou",
+    "max_pair_closing",
+    "n_new_tracks",
+    "n_lost_tracks",
+    "flow_mag_mean",
+    "flow_mag_center",
+    "flow_div_center",
+    "flow_dx_median",
+    "brightness",
+    "mean_det_conf"
+  ],
+  "trained": "20261119_020750",
+  "experiment_dir": "D:\\SanphambpAI\\experiments\\20261119_020750",
+  "members": [
+    {
+      "seed": 100,
+      "best_epoch": 4,
+      "best_val_ap": 0.7635608173741859,
+      "train_seconds": 4.1166793999727815
+    },
+    {
+      "seed": 101,
+      "best_epoch": 6,
+      "best_val_ap": 0.7824070807128887,
+      "train_seconds": 4.56968199997209
+    },
+    {
+      "seed": 102,
+      "best_epoch": 0,
+      "best_val_ap": 0.7729777570199423,
+      "train_seconds": 2.721149199991487
+    },
+    {
+      "seed": 103,
+      "best_epoch": 5,
+      "best_val_ap": 0.7843731405150307,
+      "train_seconds": 4.336570399929769
+    },
+    {
+      "seed": 104,
+      "best_epoch": 12,
+      "best_val_ap": 0.7793910700145534,
+      "train_seconds": 6.482654699939303
+    }
+  ],
+  "risk": {
+    "caution": 0.34136013966053724,
+    "warning": 0.88,
+    "high": 0.94,
+    "mi_threshold": 0.13921716809272766,
+    "trend_weight": 0.15,
+    "looming_weight": 0.1,
+    "consecutive_steps": 3,
+    "cue_reference": {
+      "looming_center": {
+        "q10": -0.0423787422478199,
+        "q50": 0.0,
+        "q90": 0.6080384850502014,
+        "std": 0.35381221771240234
+      },
+      "looming_all": {
+        "q10": -0.010142391547560692,
+        "q50": 0.11874401569366455,
+        "q90": 1.002390742301941,
+        "std": 0.5005477070808411
+      },
+      "tau_center": {
+        "q10": 1.6446328163146973,
+        "q50": 10.0,
+        "q90": 10.0,
+        "std": 3.465665340423584
+      },
+      "lead_lateral_in": {
+        "q10": -0.14994925260543823,
+        "q50": 0.0,
+        "q90": 0.02337082102894783,
+        "std": 0.09611067175865173
+      },
+      "max_lateral_in": {
+        "q10": -0.04976590350270271,
+        "q50": 0.0,
+        "q90": 0.06865230947732925,
+        "std": 0.078029565513134
+      },
+      "max_pair_closing": {
+        "q10": -0.030853644013404846,
+        "q50": 0.0,
+        "q90": 0.0953260064125061,
+        "std": 0.0891498476266861
+      },
+      "max_pair_iou": {
+        "q10": 0.0,
+        "q50": 0.0,
+        "q90": 0.20841531455516815,
+        "std": 0.1969211846590042
+      },
+      "lead_bottom_y": {
+        "q10": 0.0,
+        "q50": 0.6990556716918945,
+        "q90": 0.9058536887168884,
+        "std": 0.2836807370185852
+      },
+      "lead_area": {
+        "q10": 0.0,
+        "q50": 0.026621628552675247,
+        "q90": 0.1584150195121765,
+        "std": 0.09673228114843369
+      },
+      "flow_div_center": {
+        "q10": -0.028131676837801933,
+        "q50": 0.18356972932815552,
+        "q90": 0.6406917572021484,
+        "std": 0.31758812069892883
+      },
+      "n_persons": {
+        "q10": 0.0,
+        "q50": 0.0,
+        "q90": 1.0,
+        "std": 0.6313578486442566
+      },
+      "n_two_wheelers": {
+        "q10": 0.0,
+        "q50": 0.0,
+        "q90": 0.0,
+        "std": 0.07961854338645935
+      },
+      "max_accel": {
+        "q10": 0.0,
+        "q50": 0.07718701660633087,
+        "q90": 0.38700002431869507,
+        "std": 0.19612203538417816
+      }
+    }
+  },
+  "n_members": 5
+}
