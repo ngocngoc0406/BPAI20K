@@ -1,0 +1,98 @@
+[
+  {
+    "name": "Pedestrian",
+    "color": "#e6194b",
+    "type": "rectangle",
+    "attributes": [
+      {
+        "name": "uncertain",
+        "mutable": false,
+        "input_type": "checkbox",
+        "default_value": "false",
+        "values": [
+          "false"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Bicycle",
+    "color": "#3cb44b",
+    "type": "rectangle",
+    "attributes": [
+      {
+        "name": "uncertain",
+        "mutable": false,
+        "input_type": "checkbox",
+        "default_value": "false",
+        "values": [
+          "false"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Car",
+    "color": "#4363d8",
+    "type": "rectangle",
+    "attributes": [
+      {
+        "name": "uncertain",
+        "mutable": false,
+        "input_type": "checkbox",
+        "default_value": "false",
+        "values": [
+          "false"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Motorcycle",
+    "color": "#f58231",
+    "type": "rectangle",
+    "attributes": [
+      {
+        "name": "uncertain",
+        "mutable": false,
+        "input_type": "checkbox",
+        "default_value": "false",
+        "values": [
+          "false"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Bus",
+    "color": "#911eb4",
+    "type": "rectangle",
+    "attributes": [
+      {
+        "name": "uncertain",
+        "mutable": false,
+        "input_type": "checkbox",
+        "default_value": "false",
+        "values": [
+          "false"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Truck",
+    "color": "#46f0f0",
+    "type": "rectangle",
+    "attributes": [
+      {
+        "name": "uncertain",
+        "mutable": false,
+        "input_type": "checkbox",
+        "default_value": "false",
+        "values": [
+          "false"
+        ]
+      }
+    ]
+  }
+]
