@@ -1,0 +1,10 @@
+{
+  "contrast": "graph minus visual, fixed trained models",
+  "video_clusters": 15,
+  "valid": 996,
+  "attempted": 1000,
+  "ci95": [
+    -0.10138888888888886,
+    0.11111111111111116
+  ]
+}

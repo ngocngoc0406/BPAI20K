@@ -52,3 +52,4 @@ src/uncertainty/calibration.py text eol=lf
 src/utils/__init__.py -text
 src/utils/config.py text eol=lf
 safedrive_v4/frame_al/e10_orchestrator.py text eol=lf
+models/yolov8n.pt -text

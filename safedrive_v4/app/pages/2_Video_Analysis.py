@@ -30,10 +30,8 @@ else:
     if src == FILE:
         path = st.text_input("Đường dẫn tới file video", "")
     else:
-        up = st.file_uploader("Video dashcam", type=["mp4", "avi", "mov", "mkv"], disabled=not ev.encrypted)
-        if not ev.encrypted:
-            st.error("Video tải lên chỉ được lưu trong ổ phiên mã hoá, mà ổ này chưa được gắn.")
-        if up is not None and ev.encrypted:
+        up = st.file_uploader("Video dashcam", type=["mp4", "avi", "mov", "mkv"])
+        if up is not None:
             tmp = ev.root / "uploads"
             tmp.mkdir(parents=True, exist_ok=True)
             path = str(tmp / up.name)

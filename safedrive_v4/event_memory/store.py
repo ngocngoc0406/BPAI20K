@@ -10,9 +10,11 @@ Each event stores: pre / event / post clip (one file + offsets), track history o
 risk timeline (probability, level, KG risk opinion), the sealed evidence trace, prediction and uncertainty, annotation status
 (unreviewed / confirmed / rejected / relabelled) and the review log.
 
-Privacy: clips contain faces and plates. The store lives INSIDE the encrypted session volume (next to data/sessions, i.e. on V:
-when the VeraCrypt vault is mounted). If the encrypted location is not available, events are stored WITHOUT clips
-(clip_status says why); nothing is written unencrypted.
+Storage: next to data/sessions. If data/sessions resolves into a mounted VeraCrypt volume the store is encrypted; otherwise it is
+a normal local folder (data/safedrive_v4_events on the project drive).
+Privacy rule (owner decision 2026-12-06): clips from video files (Nexar demo videos, uploaded dashcam files) are saved in the local
+folder; clips from a LIVE CAMERA (faces, plates of real people) are only saved when the store is encrypted
+(camera_clips_allowed).
 """
 from __future__ import annotations
 
@@ -34,8 +36,8 @@ def default_root() -> tuple[Path, bool]:
     sess = resolve("data/sessions")
     try:
         real = sess.resolve(strict=True)
-    except OSError:
-        return resolve("data/v4_events_unavailable"), False
+    except OSError:                      # data/sessions missing or a dangling link (vault removed): plain local folder
+        return resolve("data/safedrive_v4_events"), False
     try:
         from src.realworld.readiness import veracrypt_volume
         enc = veracrypt_volume(real.drive.rstrip(":")) is not None
@@ -92,7 +94,8 @@ class EventStore:
             enc = True   # explicit roots are used by tests / exports
         self.root = Path(root)
         self.encrypted = enc
-        self.clips_allowed = enc or not require_encrypted
+        self.clips_allowed = True                                  # video-file sources: local folder is allowed
+        self.camera_clips_allowed = enc or not require_encrypted   # live camera: only into an encrypted store
         (self.root / "events").mkdir(parents=True, exist_ok=True)
         (self.root / "clips").mkdir(parents=True, exist_ok=True)
 

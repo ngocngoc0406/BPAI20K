@@ -41,8 +41,8 @@ from safedrive_v4.explainability.views import views  # noqa: E402
 
 try:
     from safedrive_v4.annotation.store import AnnotationStore
-    _ann = AnnotationStore()
-except Exception:  # noqa: BLE001  (encrypted volume not mounted / no annotations yet)
+    _ann = AnnotationStore(require_encrypted=False)   # same local store as the Annotation page (owner decision 2026-12-06)
+except Exception:  # noqa: BLE001  (no annotations yet)
     _ann = None
 V = views(tr, _ann)
 st.info("Ba loại giải thích khác nhau, hiển thị riêng: (1) những gì MÔ HÌNH đã tính, (2) những gì QUAN SÁT được, "
@@ -51,7 +51,17 @@ with b:
     st.subheader("2 · Bằng chứng: những gì quan sát được")
     ev_ = V["evidence_explanation"]
     if ev_["measured_tracks"]:
-        st.dataframe(pd.DataFrame(ev_["measured_tracks"]).astype(str), hide_index=True, use_container_width=True)
+        vis_vi = {"visible": "nhìn rõ", "partially_occluded": "bị che một phần", "truncated": "bị cắt ở mép ảnh",
+                  "new": "mới xuất hiện"}
+        rows = [{"Đối tượng": m["road_user"].replace("obj:", "#"), "Loại": m["type"],
+                 "Độ tin cậy phát hiện": None if m["confidence"] is None else round(float(m["confidence"]), 2),
+                 "TTC ảnh (s)": None if m["image_ttc_s"] is None else round(float(m["image_ttc_s"]), 2),
+                 "Tốc độ phóng to (/s)": None if m["scale_growth_per_s"] is None else round(float(m["scale_growth_per_s"]), 2),
+                 "Hiển thị": vis_vi.get(m["visibility"], m["visibility"])} for m in ev_["measured_tracks"]]
+        st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
+        st.caption("Khung đỏ trên ảnh = đối tượng gây cảnh báo; khung xanh = vùng phía trước xe mình. TTC ảnh ≈ 1 / tốc độ phóng to "
+                   "của khung bao: ước lượng trên ảnh, không phải đo khoảng cách thật. Độ tin cậy phát hiện dưới 0,5 nghĩa là "
+                   "detector chưa chắc về đối tượng.")
     else:
         st.write("Không có phương tiện nào gắn với cảnh báo này (không luật nào kích hoạt).")
     if ev_["human_evidence_frames"]:

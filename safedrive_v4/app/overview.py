@@ -37,6 +37,8 @@ st.markdown("""
 | 📄 **Báo cáo chuyến đi** | Dòng thời gian sự kiện, giải thích và giới hạn; tải PDF / JSON |
 | 🩺 **Chẩn đoán mô hình & hệ thống** | Nguồn gốc mô hình, kết quả đánh giá, độ trễ, tài nguyên |
 | 🏷️ **Gán nhãn thông minh** | Gán nhãn có bằng chứng, nhiều người gán, đồng thuận |
+| 🎯 **Studio chọn mẫu** | Chọn khung nên gán nhãn theo rủi ro / bất định / bối cảnh, xem lý do từng khung, xuất gói ảnh mù, đối chiếu phiếu (điều phối viên) |
+| 📝 **Phiếu đánh giá mù** | Người gán nhãn chấm độ khó từng clip mà không thấy điểm mô hình |
 """)
 st.info("**Mô hình rủi ro tốt đến đâu?** Trên 224 video Nexar held-out, hệ thống bắt được khoảng 12 % va chạm / suýt va chạm ở mức "
         "khoảng 9 báo động giả mỗi giờ, và dưới 5 % được báo trước ít nhất 2 giây. SafeDrive là công cụ hỗ trợ nhận biết và xem lại, "

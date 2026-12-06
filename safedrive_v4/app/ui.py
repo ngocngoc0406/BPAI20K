@@ -83,8 +83,8 @@ def pipeline():
 
 def store_banner(ev: EventStore) -> None:
     if not ev.encrypted:
-        st.warning("Ổ phiên mã hoá (VeraCrypt V:) chưa được gắn: clip sự kiện sẽ KHÔNG được lưu (chỉ lưu thông tin mô tả). "
-                   "Hãy gắn D:\\SafeDriveVault.hc thành ổ V: trong VeraCrypt rồi tải lại trang.")
+        st.caption(f"💾 Dữ liệu lưu tại `{ev.root}` (thư mục thường, không mã hoá). Clip từ video demo / video tải lên được lưu; "
+                   "clip từ camera trực tiếp chỉ được lưu khi có ổ mã hoá.")
 
 
 def level_badge(level: str, cautious: bool = False) -> str:

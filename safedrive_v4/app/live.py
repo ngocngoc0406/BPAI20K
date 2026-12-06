@@ -79,7 +79,10 @@ class V4LiveController:
             eng = _engine_cls()(model_dir)
             pipe = V4Pipeline(V3ReadOnlyModel(model_dir))
             qm = InputQualityMonitor()
-            rec = EventRecorder(RecorderConfig(), root=self.store.root / "live_tmp") if self.store.clips_allowed else None
+            from src.live.sources import CameraSource
+            is_camera = isinstance(source, CameraSource)
+            allowed = self.store.camera_clips_allowed if is_camera else self.store.clips_allowed
+            rec = EventRecorder(RecorderConfig(), root=self.store.root / "live_tmp") if allowed else None
             from src.live.capture import CaptureThread
             cap = CaptureThread(source)   # v3 capture thread: newest frame only, reconnect / end-of-video handling
             cap.start()
@@ -176,6 +179,10 @@ class V4LiveController:
             if rec is not None:
                 rec.flush()
                 self._attach_clips(rec)
+            else:
+                for ev in self.events:
+                    self.store.attach_clip(self.store.get(ev.event_id), None,
+                                           "not saved: live-camera clips are only written to an encrypted store")
             cap.stop()
             self._cap = None
             meta = {"name": trip_name, "source": f"live:{getattr(source, 'key', 'source')}", "data_kind": data_kind,

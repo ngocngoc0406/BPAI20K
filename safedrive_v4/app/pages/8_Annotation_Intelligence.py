@@ -26,10 +26,9 @@ header("🏷️ Gán nhãn thông minh", "Người gán nhãn kèm khung bằng 
 
 try:
     from safedrive_v4.annotation.store import AccessError, AnnotationStore
-    S = AnnotationStore()
-except AccessError as e:  # noqa: F841
-    st.error("Ổ phiên mã hoá (VeraCrypt V:) chưa được gắn: dữ liệu gán nhãn không bao giờ được ghi khi chưa mã hoá. "
-             "Hãy gắn D:\\SafeDriveVault.hc thành ổ V: rồi tải lại trang.")
+    S = AnnotationStore(require_encrypted=False)   # labels on dev videos; stored next to the event store (local folder on D:)
+except AccessError as e:
+    st.error(f"Không mở được kho gán nhãn: {e}")
     st.stop()
 
 
@@ -370,7 +369,7 @@ if is_coord:
     with T["Xuất dữ liệu"]:
         st.caption("Xuất các bản ghi đã phân xử (nếu chưa có thì bản đã nộp, đánh dấu một người gán nhãn). Phản thực tế không bao giờ được xuất. "
                    "Ảnh bằng chứng không được sao chép (chỉ hash). Chỉ video công khai (Nexar) hoặc đã duyệt quyền riêng tư.")
-        dest = st.text_input("Thư mục đích (nên nằm trong ổ mã hoá)", str(S.root / "exports"))
+        dest = st.text_input("Thư mục đích", str(S.root / "exports"))
         if st.button("Xuất bộ dữ liệu"):
             from safedrive_v4.annotation.export import ExportRefused, export, nexar_split_of
             try:

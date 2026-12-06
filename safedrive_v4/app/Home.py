@@ -27,5 +27,9 @@ nav = st.navigation({
         st.Page("pages/7_Diagnostics.py", title="Chẩn đoán mô hình & hệ thống", icon="🩺"),
         st.Page("pages/8_Annotation_Intelligence.py", title="Gán nhãn thông minh", icon="🏷️"),
     ],
+    "Chọn dữ liệu (N3-07A)": [
+        st.Page("pages/9_N3_Studio.py", title="Studio chọn mẫu", icon="🎯"),
+        st.Page("pages/10_K3_Blind.py", title="Phiếu đánh giá mù", icon="📝"),
+    ],
 })
 nav.run()

@@ -1,0 +1,8 @@
+{
+ "files": {
+  "safedrive_v4/n3_ext/e11.py": "a9b1cc5f27003414e680b8dcfa894e0ec569416f1b0508ea5fa6c694cc65be6d",
+  "safedrive_v4/n3_ext/hard_groups.py": "dc00142563649fddcf8d1a2df4943afa108aff7c68ca2c6eb2d47973ee81e3d9",
+  "docs/N3_07A_E11_PREREGISTRATION.md": "2f21592a2088335c42a888d2b7293b5cd7a795ebc7c56ea7e423b4be06915e25",
+  "scripts/run_e11.py": "ab0818047442c16743912a09d362530468e5061274516902680a39919d4deb41"
+ }
+}

@@ -72,9 +72,12 @@ def test_non_coordinator_cannot_take_role(env):
     assert any("danh sách điều phối viên" in str(e.value) for e in at.error)
 
 
-def test_refuses_without_encrypted_volume(tmp_path, monkeypatch):
+def test_runs_on_local_unencrypted_folder(tmp_path, monkeypatch):
+    """Owner decision 2026-12-06: annotation of dev videos works in the local (unencrypted) folder; no VeraCrypt volume needed."""
     import safedrive_v4.event_memory.store as E
-    monkeypatch.setattr(E, "default_root", lambda: (tmp_path, False))
+    monkeypatch.setattr(E, "default_root", lambda: (tmp_path / "safedrive_v4_events", False))
     at = _app()
     at.run()
-    assert any("không bao giờ được ghi khi chưa mã hoá" in str(e.value) for e in at.error)
+    assert not at.exception
+    assert not any("mã hoá" in str(e.value) or "kho gán nhãn" in str(e.value) for e in at.error)
+    assert (tmp_path / "safedrive_v4_annotation" / "ops").is_dir()

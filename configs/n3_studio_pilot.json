@@ -1,0 +1,9 @@
+{
+  "max_videos": 100,
+  "fold": 1,
+  "seed": 71,
+  "ensemble_members": 3,
+  "initial_budget": 160,
+  "round_budget": 48,
+  "rounds": 2
+}
