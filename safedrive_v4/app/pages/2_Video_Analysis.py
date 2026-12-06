@@ -11,8 +11,8 @@ import streamlit as st  # noqa: E402
 from safedrive_v4.app.ui import (CATEGORY_TEXT, DEMO_CLIP, KIND_TEXT, LEVEL_STYLE, STATUS_TEXT, header, page, pipeline,  # noqa: E402
                                  store_banner, stores)
 
-page("Phân tích video", "🎞️")
-header("🎞️ Phân tích video", "Phân tích trọn một video: đồ thị cảnh, suy luận, rủi ro và giải thích cho từng bước 0,1 giây.")
+page("Phân tích video")
+header("Phân tích video", "Phân tích trọn một video: đồ thị cảnh, suy luận, rủi ro và giải thích cho từng bước 0,1 giây.")
 ev, ts = stores()
 store_banner(ev)
 NEXAR, FILE, UPLOAD = ("Clip demo Nexar (nhanh: phần nhận thức đã có sẵn trong cache)",
@@ -62,7 +62,7 @@ if tid:
     counts = tl["level"].value_counts()
     cols = st.columns(max(1, sum(k in LEVEL_STYLE for k in counts.index)))
     for c, (k, v) in zip(cols, [(k, v) for k, v in counts.items() if k in LEVEL_STYLE]):
-        c.metric(f"{LEVEL_STYLE[k][0]} {LEVEL_STYLE[k][1]}", f"{100 * v / len(tl):.1f} %", f"{v} bước", delta_color="off")
+        c.metric(LEVEL_STYLE[k][1], f"{100 * v / len(tl):.1f} %", f"{v} bước", delta_color="off")
     evs = ev.all(tid)
     if evs:
         st.subheader("Sự kiện")

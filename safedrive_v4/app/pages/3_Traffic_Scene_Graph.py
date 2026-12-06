@@ -10,8 +10,8 @@ import streamlit as st  # noqa: E402
 
 from safedrive_v4.app.ui import draw, frame_at, graph_figure, header, page, pick_trip, replay_graph, stores  # noqa: E402
 
-page("Đồ thị cảnh giao thông", "🕸️")
-header("🕸️ Đồ thị cảnh giao thông",
+page("Đồ thị cảnh giao thông")
+header("Đồ thị cảnh giao thông",
        "Phương tiện nào đang tương tác với xe mình, từ khi nào, bằng chứng thay đổi ra sao. Quan hệ chỉ được tạo khi có bằng chứng "
        "(xuất hiện ở ≥ 2 trong 3 bước); mỗi quan hệ có một ý kiến subjective logic (niềm tin / bất định).")
 ev, ts = stores()

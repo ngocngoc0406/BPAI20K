@@ -13,8 +13,8 @@ import streamlit as st  # noqa: E402
 from safedrive_v4.app.ui import LEVEL_STYLE, header, page, pipeline, stores  # noqa: E402
 from safedrive_v4.config import resolve  # noqa: E402
 
-page("Chẩn đoán mô hình & hệ thống", "🩺")
-header("🩺 Chẩn đoán mô hình & hệ thống", "Nguồn gốc mô hình, kết quả đánh giá, độ trễ và tài nguyên máy.")
+page("Chẩn đoán mô hình & hệ thống")
+header("Chẩn đoán mô hình & hệ thống", "Nguồn gốc mô hình, kết quả đánh giá, độ trễ và tài nguyên máy.")
 ev, ts = stores()
 p = pipeline()
 st.subheader("Nguồn gốc mô hình")
@@ -24,7 +24,7 @@ c = provenance.compute("models/safedrive_v3")
 chk = provenance.check(c)
 m1, m2, m3 = st.columns(3)
 m1.metric("Bộ dự đoán", str(p.model.meta.get("version")))
-m2.metric("Trùng bản đóng băng", "✅ Có" if chk.get("eligible") else "❌ Không")
+m2.metric("Trùng bản đóng băng", "Có" if chk.get("eligible") else "Không")
 m3.metric("Lược đồ đồ thị cảnh / tri thức", "sg-1.0 / kg-1.0")
 with st.expander("Chi tiết (hash, ngưỡng cảnh báo)"):
     st.json({"bộ dự đoán": p.model.meta.get("version"), "nguồn": p.model.meta.get("source"),
@@ -77,4 +77,4 @@ if agg:
     tot = sum(agg.values())
     cols = st.columns(len(agg))
     for col, (k, v) in zip(cols, agg.items()):
-        col.metric(f"{LEVEL_STYLE.get(k, ('', k))[0]} {LEVEL_STYLE.get(k, ('', k))[1]}", f"{100 * v / tot:.1f} %")
+        col.metric(LEVEL_STYLE.get(k, ('', k))[1], f"{100 * v / tot:.1f} %")

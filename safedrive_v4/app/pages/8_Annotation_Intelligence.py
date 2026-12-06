@@ -20,8 +20,8 @@ from safedrive_v4.annotation.schema import (ACTOR_CLASSES, BLUR, CATEGORIES, CON
                                             TemporalEvent, ValidationError)
 from safedrive_v4.app.ui import frame_at, header, page  # noqa: E402
 
-page("Gán nhãn thông minh", "🏷️")
-header("🏷️ Gán nhãn thông minh", "Người gán nhãn kèm khung bằng chứng, độ bất định và nguồn gốc. Mô hình không bao giờ tự ghi nhãn, "
+page("Gán nhãn thông minh")
+header("Gán nhãn thông minh", "Người gán nhãn kèm khung bằng chứng, độ bất định và nguồn gốc. Mô hình không bao giờ tự ghi nhãn, "
        "và người gán nhãn không thấy đầu ra của mô hình hay nhãn của người khác.")
 
 try:
@@ -122,7 +122,7 @@ def _frame_viewer(key: str) -> float:
     else:
         st.image(fr[:, :, ::-1], caption=f"{VID} @ {t:.1f} s", use_container_width=True)
         note = st.text_input("Ghi chú bằng chứng (thấy được gì)", key=f"n_{key}")
-        if st.button("📸 Lấy khung này làm bằng chứng", key=f"c_{key}"):
+        if st.button("Lấy khung này làm bằng chứng", key=f"c_{key}"):
             full = frame_at(PATH, t, 1280)
             PEND.append(S.save_evidence(VID, full, round(t, 2), int(round(t * FPS)), note=note))
             st.success(f"Đã lấy khung {t:.1f} s ({len(PEND)} khung đang chờ)")
@@ -178,7 +178,7 @@ with T["Dòng thời gian & ranh giới"]:
                "annotation_confidence": u1.selectbox("Độ chắc chắn của tôi", CONFIDENCE, index=1, key="u_c"),
                "uncertainty_reason": st.text_input("Lý do bất định (bắt buộc khi không chắc / độ chắc chắn thấp / tầm nhìn kém)", key="u_r")}
         evs = _pending_pick("ev_pick")
-        if st.button("💾 Lưu bản ghi thời gian", type="primary"):
+        if st.button("Lưu bản ghi thời gian", type="primary"):
             _save("event", TemporalEvent(VID, who, cat, ts_, te_, tp_ if cat not in ("normal",) else None, sel_acts, evs, rat, obs, unc))
         with st.expander("Đối tượng"):
             a1, a2 = st.columns(2)
@@ -210,7 +210,7 @@ with T["Dòng thời gian & ranh giới"]:
         if r2.button("Khôi phục"):
             S.restore(VID, who, rid, seq, why)
             st.rerun()
-    if not SUB and st.button("✅ Nộp video này (khoá lại; sửa sau đó cần lý do)"):
+    if not SUB and st.button("Nộp video này (khoá lại; sửa sau đó cần lý do)"):
         try:
             S.submit(VID, who)
             st.rerun()
@@ -241,7 +241,7 @@ with T["Tương tác"]:
             irat = st.text_input("Lý do", key="i_rat")
             ievs = _pending_pick("i_pick")
             st.caption("Một quan hệ cần khung bằng chứng ở ≥ 2 thời điểm khác nhau và kéo dài ≥ 0,2 s.")
-            if st.button("💾 Lưu tương tác", type="primary"):
+            if st.button("Lưu tương tác", type="primary"):
                 _save("interaction", Interaction(VID, who, subj, rel, it0, it1, None if obj.startswith("(none") else obj, ievs,
                                                  iconf, iobs, ieid, irat))
     st.dataframe(pd.DataFrame([{"id": i.record_id, "chủ thể": i.subject, "quan hệ": i.relation, "đối tượng": i.object,
@@ -261,7 +261,7 @@ with T["Bằng chứng"]:
         with cols[k % 4]:
             if p.exists():
                 st.image(str(p), use_container_width=True)
-            st.caption(f"{rid} · {e['t']:.1f} s · {'✔ đã kiểm chứng' if ok else '✖ sai hash'} · {e.get('note', '')}")
+            st.caption(f"{rid} · {e['t']:.1f} s · {'đã kiểm chứng' if ok else 'sai hash'} · {e.get('note', '')}")
 
 # ------------------------------------------------------------------ 5 counterfactual (research)
 with T["Phản thực tế (nghiên cứu)"]:
@@ -278,7 +278,7 @@ with T["Phản thực tế (nghiên cứu)"]:
         cf_i = st.text_area("Diễn giải các sự thật quan sát được", key="cf_i")
         cf_h = st.text_area("Giả định (nếu … thì …)", key="cf_h")
         cf_a = st.selectbox("Trả lời được từ video không?", ["partly", "yes", "not_answerable_from_video"], key="cf_a")
-        if st.button("💾 Lưu phản thực tế (nghiên cứu)"):
+        if st.button("Lưu phản thực tế (nghiên cứu)"):
             _save("counterfactual", Counterfactual(VID, who, cf_e, cf_o, cf_i, cf_h, cf_a))
         for c in S.records(VID, who, "counterfactual"):
             st.markdown(f"- **thấy:** {c.observed_facts} · **diễn giải:** {c.interpretation} · **nếu-thì:** {c.hypothetical} "

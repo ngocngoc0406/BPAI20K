@@ -13,8 +13,8 @@ import streamlit as st  # noqa: E402
 from safedrive_v4.app.ui import CATEGORY_TEXT, LEVEL_STYLE, STATUS_TEXT, header, page, store_banner, stores  # noqa: E402
 from safedrive_v4.event_memory.store import HUMAN_CATEGORIES  # noqa: E402
 
-page("Bộ nhớ suýt va chạm", "🧠")
-header("🧠 Bộ nhớ suýt va chạm",
+page("Bộ nhớ suýt va chạm")
+header("Bộ nhớ suýt va chạm",
        "Loại sự kiện tự động chỉ là đề xuất. Va chạm không bao giờ được ghi tự động: chỉ người xem lại kèm bằng chứng mới ghi được.")
 ev, ts = stores()
 store_banner(ev)
@@ -77,4 +77,4 @@ with st.form("review"):
             st.error(str(ex))
 if e.review_log:
     st.dataframe(pd.DataFrame(e.review_log), hide_index=True, use_container_width=True)
-st.download_button("⬇ Xuất sự kiện này (JSON)", json.dumps(asdict(e), indent=1, default=float), f"event_{eid}.json", "application/json")
+st.download_button("Xuất sự kiện này (JSON)", json.dumps(asdict(e), indent=1, default=float), f"event_{eid}.json", "application/json")

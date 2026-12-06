@@ -10,26 +10,26 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 import streamlit as st  # noqa: E402
 
-st.set_page_config(page_title="SafeDrive AI V4", page_icon="🛡️", layout="wide")
+st.set_page_config(page_title="SafeDrive AI V4", page_icon=":material/shield:", layout="wide")
 nav = st.navigation({
-    "SafeDrive AI V4": [st.Page("overview.py", title="Tổng quan", icon="🛡️", default=True)],
+    "SafeDrive AI V4": [st.Page("overview.py", title="Tổng quan", icon=":material/home:", default=True)],
     "Lái xe & phân tích": [
-        st.Page("pages/1_Live_Driving_Assistant.py", title="Trợ lý lái xe trực tiếp", icon="🚗"),
-        st.Page("pages/2_Video_Analysis.py", title="Phân tích video", icon="🎞️"),
-        st.Page("pages/3_Traffic_Scene_Graph.py", title="Đồ thị cảnh giao thông", icon="🕸️"),
-        st.Page("pages/4_Risk_Explanation.py", title="Giải thích rủi ro", icon="🔍"),
+        st.Page("pages/1_Live_Driving_Assistant.py", title="Trợ lý lái xe trực tiếp", icon=":material/directions_car:"),
+        st.Page("pages/2_Video_Analysis.py", title="Phân tích video", icon=":material/movie:"),
+        st.Page("pages/3_Traffic_Scene_Graph.py", title="Đồ thị cảnh giao thông", icon=":material/hub:"),
+        st.Page("pages/4_Risk_Explanation.py", title="Giải thích rủi ro", icon=":material/search:"),
     ],
     "Sự kiện & báo cáo": [
-        st.Page("pages/5_Near_Miss_Memory.py", title="Bộ nhớ suýt va chạm", icon="🧠"),
-        st.Page("pages/6_Trip_Report.py", title="Báo cáo chuyến đi", icon="📄"),
+        st.Page("pages/5_Near_Miss_Memory.py", title="Bộ nhớ suýt va chạm", icon=":material/history:"),
+        st.Page("pages/6_Trip_Report.py", title="Báo cáo chuyến đi", icon=":material/description:"),
     ],
     "Hệ thống": [
-        st.Page("pages/7_Diagnostics.py", title="Chẩn đoán mô hình & hệ thống", icon="🩺"),
-        st.Page("pages/8_Annotation_Intelligence.py", title="Gán nhãn thông minh", icon="🏷️"),
+        st.Page("pages/7_Diagnostics.py", title="Chẩn đoán mô hình & hệ thống", icon=":material/monitor_heart:"),
+        st.Page("pages/8_Annotation_Intelligence.py", title="Gán nhãn thông minh", icon=":material/label:"),
     ],
     "Chọn dữ liệu (N3-07A)": [
-        st.Page("pages/9_N3_Studio.py", title="Studio chọn mẫu", icon="🎯"),
-        st.Page("pages/10_K3_Blind.py", title="Phiếu đánh giá mù", icon="📝"),
+        st.Page("pages/9_N3_Studio.py", title="Studio chọn mẫu", icon=":material/filter_center_focus:"),
+        st.Page("pages/10_K3_Blind.py", title="Phiếu đánh giá mù", icon=":material/edit_note:"),
     ],
 })
 nav.run()

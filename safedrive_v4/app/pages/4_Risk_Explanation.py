@@ -10,8 +10,8 @@ import streamlit as st  # noqa: E402
 
 from safedrive_v4.app.ui import LEVEL_STYLE, draw, frame_at, header, level_pill, page, pick_trip, replay_graph, stores  # noqa: E402
 
-page("Giải thích rủi ro", "🔍")
-header("🔍 Giải thích rủi ro",
+page("Giải thích rủi ro")
+header("Giải thích rủi ro",
        "Mọi nội dung dưới đây lấy từ dữ liệu đã lưu của pipeline (đồ thị, luật, mô hình). Không có mô hình ngôn ngữ nào tự viết ra nguyên nhân.")
 ev, ts = stores()
 tid = pick_trip(ts)
@@ -28,7 +28,7 @@ key = st.selectbox("Cảnh báo", list(traces), format_func=lambda k: f"{traces[
 tr = traces[key]
 v = tr.verify()
 st.markdown(level_pill(tr.warning["level"], tr.warning.get("cautious", False))
-            + f" &nbsp; lúc <b>{tr.timestamp:.1f} s</b> · toàn vẹn vết bằng chứng: {'✅ đã kiểm chứng' if v['ok'] else '❌ ' + str(v)}",
+            + f" &nbsp; lúc <b>{tr.timestamp:.1f} s</b> · toàn vẹn vết bằng chứng: {'đã kiểm chứng' if v['ok'] else 'lỗi: ' + str(v)}",
             unsafe_allow_html=True)
 st.caption("Lý do: " + " · ".join(tr.warning.get("reasons", [])))
 snap, res = replay_graph(tid, tr.step)

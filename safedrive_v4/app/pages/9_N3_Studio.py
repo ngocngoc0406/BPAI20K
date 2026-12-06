@@ -33,8 +33,8 @@ STRATEGY_VI = {
     "cost_proxy": "(MI + proxy lỗi) / chi phí",
 }
 
-page("Studio chọn mẫu", "🎯")
-header("🎯 Studio chọn khung hình để gán nhãn",
+page("Studio chọn mẫu")
+header("Studio chọn khung hình để gán nhãn",
        "Dành cho điều phối viên · pilot trên Nexar dev · điểm lỗi chỉ là gợi ý, không phải lỗi đã xác nhận")
 
 
@@ -92,8 +92,8 @@ c1.metric("Video trong kho", pool.video_id.nunique())
 c2.metric("Khung ứng viên", f"{len(pool):,}".replace(",", "."))
 c3.metric("Nhãn khởi tạo (mô phỏng)", len(initial))
 
-tab_pick, tab_exp, tab_blind, tab_qc = st.tabs(["🎯 Chọn mẫu & giải thích", "📊 Kết quả thí nghiệm", "📦 Gói gán nhãn mù",
-                                                "⚖️ Đối chiếu & phân xử"])
+tab_pick, tab_exp, tab_blind, tab_qc = st.tabs(["Chọn mẫu & giải thích", "Kết quả thí nghiệm", "Gói gán nhãn mù",
+                                                "Đối chiếu & phân xử"])
 
 # ---------------------------------------------------------------- 1. selection
 with tab_pick:
@@ -135,11 +135,11 @@ with tab_pick:
             "selection_score": st.column_config.NumberColumn(format="%.4f"),
         })
         d1, d2 = st.columns(2)
-        d1.download_button("⬇️ Bảng điều phối (có điểm, không giao cho người gán nhãn)", batch.to_csv(index=False),
+        d1.download_button("Bảng điều phối (có điểm, không giao cho người gán nhãn)", batch.to_csv(index=False),
                            "selection.csv", use_container_width=True)
 
         fingerprint = hashlib.sha256(batch.frame_id.to_csv(index=False).encode()).hexdigest()
-        if len(batch) and d2.button("📦 Chuẩn bị ZIP ảnh mù của lô này", use_container_width=True):
+        if len(batch) and d2.button("Chuẩn bị ZIP ảnh mù của lô này", use_container_width=True):
             from safedrive_v4.n3_ext.blind_export import build_package
             try:
                 with st.spinner("Đang trích ảnh dev…"):
@@ -150,8 +150,8 @@ with tab_pick:
         saved = st.session_state.get("n3_package")
         if saved and saved[0] == fingerprint:
             e1, e2 = st.columns(2)
-            e1.download_button("⬇️ ZIP mù cho người gán nhãn", saved[1], "blind_images.zip", use_container_width=True)
-            e2.download_button("🔑 Khoá riêng cho điều phối viên", saved[2], "private_mapping.json", use_container_width=True)
+            e1.download_button("ZIP mù cho người gán nhãn", saved[1], "blind_images.zip", use_container_width=True)
+            e2.download_button("Khoá riêng cho điều phối viên", saved[2], "private_mapping.json", use_container_width=True)
 
         if len(batch):
             st.subheader("Xem khung đã chọn kèm box dự đoán")
@@ -222,7 +222,7 @@ with tab_blind:
         b1, b2 = st.columns(2)
         b1.metric("Nhiệm vụ", len(tasks))
         b2.metric("Clip có sẵn", f"{n_clips}/{len(tasks)}")
-        st.download_button("⬇️ Phiếu mù trống (annotator_sheet.csv)", sheet_path.read_bytes(), "annotator_sheet.csv")
+        st.download_button("Phiếu mù trống (annotator_sheet.csv)", sheet_path.read_bytes(), "annotator_sheet.csv")
         task = st.selectbox("Xem thử clip", tasks.task_id)
         clip = K3 / "clips" / f"{task}.mp4"
         if clip.exists():
@@ -282,7 +282,7 @@ with tab_qc:
                 if reviewer:
                     verified = adjudicate(answers_a, answers_b, decisions, reviewer, known)
                     st.write(f"Đã chốt **{len(verified['accepted'])}** nhiệm vụ; còn **{len(verified['pending'])}** bất đồng.")
-                    st.download_button("⬇️ Nhãn độ khó đã chốt kèm nguồn gốc", json.dumps(verified, ensure_ascii=False, indent=2),
+                    st.download_button("Nhãn độ khó đã chốt kèm nguồn gốc", json.dumps(verified, ensure_ascii=False, indent=2),
                                        "verified_scene_labels.json")
             except (KeyError, ValueError, OSError) as exc:
                 st.error(f"Không thể đối chiếu: {exc}")
@@ -301,6 +301,6 @@ with tab_qc:
             report = pd.DataFrame(compare_boxes(json.loads(ref.getvalue()), json.loads(comp.getvalue()),
                                                 {n.strip() for n in reviewed.splitlines() if n.strip()}))
             st.dataframe(report, hide_index=True, use_container_width=True)
-            st.download_button("⬇️ Xuất QC", report.to_csv(index=False), "box_qc.csv")
+            st.download_button("Xuất QC", report.to_csv(index=False), "box_qc.csv")
         except (KeyError, ValueError, TypeError) as exc:
             st.error(f"Dữ liệu COCO không hợp lệ: {exc}")

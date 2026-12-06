@@ -10,8 +10,8 @@ import streamlit as st  # noqa: E402
 
 from safedrive_v4.app.ui import DEMO_CLIP, KIND_TEXT, header, level_pill, page, store_banner, stores  # noqa: E402
 
-page("Trợ lý lái xe trực tiếp", "🚗")
-header("🚗 Trợ lý lái xe trực tiếp",
+page("Trợ lý lái xe trực tiếp")
+header("Trợ lý lái xe trực tiếp",
        "Chỉ thiết lập khi xe ĐÃ ĐỖ. Camera chỉ mở khi bạn bấm Bắt đầu. Không thao tác màn hình khi đang lái.")
 ev, ts = stores()
 store_banner(ev)

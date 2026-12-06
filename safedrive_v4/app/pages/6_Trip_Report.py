@@ -21,8 +21,8 @@ LIMITS_VI = [
     "Hình học dựa trên ảnh; không có làn đường, đèn tín hiệu hay khoảng cách vật lý.",
 ]
 
-page("Báo cáo chuyến đi", "📄")
-header("📄 Báo cáo chuyến đi", "Chỉ mô tả. Không tạo 'điểm an toàn' tổng hợp nào vì chưa có điểm nào được kiểm chứng.")
+page("Báo cáo chuyến đi")
+header("Báo cáo chuyến đi", "Chỉ mô tả. Không tạo 'điểm an toàn' tổng hợp nào vì chưa có điểm nào được kiểm chứng.")
 ev, ts = stores()
 tid = pick_trip(ts)
 if not tid:
@@ -56,5 +56,5 @@ st.write(f"• Loại dữ liệu: {KIND_TEXT.get(kind, kind)}" + (" (không tí
 st.caption(DISCLAIMER_VI)
 st.caption("File PDF / JSON tải về giữ nội dung tiếng Anh (font PDF hiện tại không hỗ trợ dấu tiếng Việt).")
 d1, d2 = st.columns(2)
-d1.download_button("⬇ PDF", trip_report_pdf(rep), f"safedrive_trip_{tid}.pdf", "application/pdf")
-d2.download_button("⬇ JSON", json.dumps(rep, indent=1, default=float), f"safedrive_trip_{tid}.json", "application/json")
+d1.download_button("PDF", trip_report_pdf(rep), f"safedrive_trip_{tid}.pdf", "application/pdf")
+d2.download_button("JSON", json.dumps(rep, indent=1, default=float), f"safedrive_trip_{tid}.json", "application/json")

@@ -12,8 +12,8 @@ from safedrive_v4.event_memory.store import EventStore
 
 # Vietnamese UI. Stored data, PDF / JSON exports and internal values stay in English (stable keys; the PDF font has no
 # Vietnamese glyphs).
-LEVEL_STYLE = {"LOW": ("🟢", "Rủi ro thấp"), "MODERATE": ("🟠", "Rủi ro vừa"), "HIGH": ("🔴", "Rủi ro cao"),
-               "INSUFFICIENT_EVIDENCE": ("⚪", "Thiếu bằng chứng"), "DEGRADED_INPUT": ("⚫", "Đầu vào kém")}
+LEVEL_STYLE = {"LOW": ("", "Rủi ro thấp"), "MODERATE": ("", "Rủi ro vừa"), "HIGH": ("", "Rủi ro cao"),
+               "INSUFFICIENT_EVIDENCE": ("", "Thiếu bằng chứng"), "DEGRADED_INPUT": ("", "Đầu vào kém")}
 LEVEL_COLOR = {"LOW": "#22c55e", "MODERATE": "#f59e0b", "HIGH": "#ef4444", "INSUFFICIENT_EVIDENCE": "#94a3b8",
                "DEGRADED_INPUT": "#475569"}
 CATEGORY_TEXT = {"potential_near_miss": "Có thể suýt va chạm (cần xem lại)", "risk_event": "Sự kiện rủi ro", "uncertain": "Không chắc chắn",
@@ -30,29 +30,39 @@ DEMO_CLIP = "00071"      # DEV video (held-out clips such as 00063 are not used 
 
 CSS = """
 <style>
-.block-container {padding-top: 2.2rem; max-width: 1400px;}
-h1 {font-weight: 700; letter-spacing: -0.5px;}
-h2, h3 {margin-top: 1.2rem;}
-div[data-testid="stMetric"] {background: #121a2e; border: 1px solid #1f2a44; border-radius: 12px; padding: 12px 16px;}
-div[data-testid="stMetricLabel"] p {font-size: 0.9rem; color: #9fb0d0;}
-div[data-testid="stMetricValue"] {font-size: 1.7rem;}
-section[data-testid="stSidebar"] {background: #0e1528;}
-.sd-badge {display: inline-block; padding: 6px 16px; border-radius: 999px; font-weight: 700; font-size: 1.15rem; color: #fff;}
-.sd-card {background: #121a2e; border: 1px solid #1f2a44; border-radius: 12px; padding: 14px 18px; margin-bottom: 10px;}
-.sd-sub {color: #9fb0d0; font-size: 0.95rem; margin-top: -0.6rem; margin-bottom: 1rem;}
+html, body, [class*="st-"] {font-size: 16px;}
+.block-container {padding-top: 2rem; padding-bottom: 3rem; max-width: 1280px;}
+.stMarkdown p, .stMarkdown li {line-height: 1.65;}
+h1 {font-size: 2rem !important; font-weight: 700; letter-spacing: -0.3px; margin-bottom: 0.2rem;}
+h2 {font-size: 1.45rem !important;}
+h3 {font-size: 1.2rem !important; font-weight: 600; margin-top: 1.6rem; padding-bottom: 6px; border-bottom: 1px solid #1f2a44;}
+div[data-testid="stCaptionContainer"] p {color: #b4c0da; font-size: 0.9rem; line-height: 1.55;}
+div[data-testid="stMetric"] {background: #121a2e; border: 1px solid #24304d; border-radius: 10px; padding: 12px 16px;}
+div[data-testid="stMetricLabel"] p {font-size: 0.88rem; color: #b4c0da;}
+div[data-testid="stMetricValue"] {font-size: 1.6rem; font-weight: 600;}
+section[data-testid="stSidebar"] {background: #0e1528; border-right: 1px solid #1f2a44;}
+section[data-testid="stSidebar"] a span {font-size: 0.95rem;}
+div[data-testid="stDataFrame"] {border: 1px solid #24304d; border-radius: 8px;}
+div[data-testid="stExpander"] details {border: 1px solid #24304d; border-radius: 8px;}
+button[data-baseweb="tab"] p {font-size: 1rem; font-weight: 600;}
+.stButton button, .stDownloadButton button, .stFormSubmitButton button {border-radius: 8px; font-weight: 600;}
+div[data-testid="stAlert"] p {line-height: 1.55;}
+.sd-badge {display: inline-block; padding: 5px 14px; border-radius: 6px; font-weight: 700; font-size: 1.05rem; color: #fff;}
+.sd-card {background: #121a2e; border: 1px solid #24304d; border-radius: 10px; padding: 14px 18px; margin-bottom: 10px;}
+.sd-sub {color: #b4c0da; font-size: 1rem; line-height: 1.55; margin-top: -0.2rem; margin-bottom: 1.4rem;}
 </style>
 """
 
 
-def page(title: str, icon: str = "🛡️") -> None:
+def page(title: str, icon: str = ":material/shield:") -> None:
     try:
         st.set_page_config(page_title=f"SafeDrive AI V4 · {title}", page_icon=icon, layout="wide")
     except st.errors.StreamlitAPIException:      # already set by the navigation entry point
         pass
     st.markdown(CSS, unsafe_allow_html=True)
-    st.sidebar.markdown("### 🛡️ SafeDrive AI V4")
+    st.sidebar.markdown("### SafeDrive AI V4")
     st.sidebar.caption("Trợ lý an toàn lái xe (nguyên mẫu nghiên cứu)")
-    with st.sidebar.expander("⚠️ Lưu ý quan trọng"):
+    with st.sidebar.expander("Lưu ý quan trọng"):
         st.caption(DISCLAIMER_VI)
 
 
@@ -64,9 +74,9 @@ def header(title: str, subtitle: str = "") -> None:
 
 def level_pill(level: str, cautious: bool = False) -> str:
     """Coloured HTML badge for a warning level (use with unsafe_allow_html=True)."""
-    icon, txt = LEVEL_STYLE.get(level, ("❔", level))
+    icon, txt = LEVEL_STYLE.get(level, ("", level))
     extra = " · độ tin cậy thấp" if cautious else ""
-    return f'<span class="sd-badge" style="background:{LEVEL_COLOR.get(level, "#64748b")}">{icon} {txt}{extra}</span>'
+    return f'<span class="sd-badge" style="background:{LEVEL_COLOR.get(level, "#64748b")}">{txt}{extra}</span>'
 
 
 @st.cache_resource
@@ -83,13 +93,13 @@ def pipeline():
 
 def store_banner(ev: EventStore) -> None:
     if not ev.encrypted:
-        st.caption(f"💾 Dữ liệu lưu tại `{ev.root}` (thư mục thường, không mã hoá). Clip từ video demo / video tải lên được lưu; "
+        st.caption(f"Dữ liệu lưu tại `{ev.root}` (thư mục thường, không mã hoá). Clip từ video demo / video tải lên được lưu; "
                    "clip từ camera trực tiếp chỉ được lưu khi có ổ mã hoá.")
 
 
 def level_badge(level: str, cautious: bool = False) -> str:
-    icon, txt = LEVEL_STYLE.get(level, ("❔", level))
-    return f"{icon} **{txt}**" + (" · *độ tin cậy thấp (nhận thức không chắc chắn)*" if cautious else "")
+    icon, txt = LEVEL_STYLE.get(level, ("", level))
+    return f"**{txt}**" + (" · *độ tin cậy thấp (nhận thức không chắc chắn)*" if cautious else "")
 
 
 def pick_trip(ts: TripStore, key: str = "trip") -> str | None:

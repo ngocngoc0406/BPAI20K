@@ -20,8 +20,8 @@ LABEL_VI = {"difficulty": "Độ khó đánh giá tình huống (1 rất dễ ·
 VALUE_VI = {"good": "tốt", "low": "yếu", "very_low": "rất yếu", "glare": "chói", "none": "không", "some": "vài", "many": "nhiều",
             "partial": "một phần", "heavy": "nặng", "mild": "nhẹ", "severe": "nặng"}
 
-page("Phiếu đánh giá mù", "📝")
-header("📝 Đánh giá clip độc lập", "Xem khung viền đỏ trong clip và đánh giá độ khó của cảnh. Bạn không thấy điểm mô hình hay nguồn video.")
+page("Phiếu đánh giá mù")
+header("Đánh giá clip độc lập", "Xem khung viền đỏ trong clip và đánh giá độ khó của cảnh. Bạn không thấy điểm mô hình hay nguồn video.")
 
 sheet_path = FOLDER / "annotator_sheet.csv"
 if not sheet_path.exists():
@@ -32,7 +32,7 @@ answers = st.session_state.setdefault("k3_answers", {})
 history = st.session_state.setdefault("k3_history", [])
 ids = list(sheet.task_id)
 
-with st.expander("📖 Hướng dẫn (đọc trước khi bắt đầu)"):
+with st.expander("Hướng dẫn (đọc trước khi bắt đầu)"):
     st.markdown("""
 - Mỗi clip dài khoảng 3,5 giây; **khung cần đánh giá có viền đỏ**.
 - **Độ khó** là mức khó để *đánh giá tình huống giao thông* ở khung đó (1 rất dễ, 5 rất khó), không phải mức nguy hiểm.
@@ -41,7 +41,7 @@ with st.expander("📖 Hướng dẫn (đọc trước khi bắt đầu)"):
 - Đánh giá chỉ lưu trong phiên trình duyệt: **tải phiếu về trước khi đóng trang**, lần sau dùng ô *Khôi phục* để làm tiếp.
 """)
 
-with st.expander("♻️ Khôi phục phiếu đã tải trước đó"):
+with st.expander("Khôi phục phiếu đã tải trước đó"):
     resume = st.file_uploader("Phiếu của chính bạn (k3_answers.csv)", type=["csv"])
     if resume and st.button("Nạp các dòng đã làm"):
         try:
@@ -86,8 +86,8 @@ if st.session_state.pop("k3_advance", False):
     st.session_state.k3_select = next_undone(st.session_state.k3_select) or st.session_state.k3_select
 
 left, right = st.columns([3, 1])
-task = left.selectbox("Clip", ids, key="k3_select", format_func=lambda t: f"{'✅' if t in answers else '⬜'} {t}")
-if right.button("⏭️ Clip chưa làm tiếp theo", use_container_width=True):
+task = left.selectbox("Clip", ids, key="k3_select", format_func=lambda t: f"{t} (đã làm)" if t in answers else t)
+if right.button("Clip chưa làm tiếp theo", use_container_width=True):
     st.session_state.k3_advance = True
     st.rerun()
 if st.session_state.get("k3_task") != task:
@@ -107,7 +107,7 @@ with form_col.form("k3_" + task):
                                    format_func=lambda v: VALUE_VI.get(v, v))
     fields["notes"] = st.text_input("Ghi chú (không bắt buộc)", value=answers.get(task, {}).get("notes", ""))
     advance = st.checkbox("Sau khi lưu, chuyển sang clip chưa làm", value=True)
-    if st.form_submit_button("💾 Lưu đánh giá", type="primary", use_container_width=True):
+    if st.form_submit_button("Lưu đánh giá", type="primary", use_container_width=True):
         if all(fields[k] for k in ANSWER_FIELDS):
             previous = answers.get(task, {})
             fields["annotation_seconds"] = round(time.monotonic() - st.session_state.k3_start, 2)
@@ -128,5 +128,5 @@ if answers:
         for key, value in values.items():
             out.loc[out.task_id == tid, key] = value
     d1, d2 = st.columns(2)
-    d1.download_button("⬇️ Tải phiếu đã làm", out.to_csv(index=False), "k3_answers.csv", type="primary", use_container_width=True)
-    d2.download_button("⬇️ Tải lịch sử sửa", pd.DataFrame(history).to_csv(index=False), "k3_history.csv", use_container_width=True)
+    d1.download_button("Tải phiếu đã làm", out.to_csv(index=False), "k3_answers.csv", type="primary", use_container_width=True)
+    d2.download_button("Tải lịch sử sửa", pd.DataFrame(history).to_csv(index=False), "k3_history.csv", use_container_width=True)
