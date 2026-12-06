@@ -35,11 +35,13 @@ except AccessError as e:
 @st.cache_data(show_spinner=False)
 def nexar_videos() -> dict:
     from src.data.dataset_loader import load_dataset
+    from safedrive_v4.frame_al.heldout_guard import heldout_ids
     from src.utils.config import load_config, resolve
     c = load_config()
+    held = heldout_ids()                     # dev videos only: held-out clips are for the final evaluation
     return {r.video_id: {"path": str(r.path),
                          "meta": {k: r.meta.get(k) for k in ("light_conditions", "weather", "scene")}}
-            for r in load_dataset(resolve(c["paths"]["annotations"]), resolve(c["paths"]["raw_dir"]))}
+            for r in load_dataset(resolve(c["paths"]["annotations"]), resolve(c["paths"]["raw_dir"])) if r.video_id not in held}
 
 
 @st.cache_data(show_spinner=False)

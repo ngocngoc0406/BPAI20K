@@ -8,7 +8,7 @@ import pytest
 
 from src.utils.config import resolve
 
-pytestmark = pytest.mark.skipif(not glob.glob(str(resolve("data/processed/features/clean/00063.npz"))), reason="no caches")
+pytestmark = pytest.mark.skipif(not glob.glob(str(resolve("data/processed/features/clean/00071.npz"))), reason="no caches")
 PAGES = ["Home.py", "overview.py", "pages/1_Live_Driving_Assistant.py", "pages/2_Video_Analysis.py", "pages/3_Traffic_Scene_Graph.py",
          "pages/4_Risk_Explanation.py", "pages/5_Near_Miss_Memory.py", "pages/6_Trip_Report.py", "pages/7_Diagnostics.py"]
 
@@ -21,7 +21,7 @@ def store(tmp_path_factory):
     mp.setattr(S, "default_root", lambda: (root, True))
     from safedrive_v4.app.core import analyze_cached
     ev = S.EventStore()
-    r = analyze_cached("00063", ev)
+    r = analyze_cached("00071", ev)   # dev video (00063 is held-out)
     yield ev, r
     mp.undo()
 

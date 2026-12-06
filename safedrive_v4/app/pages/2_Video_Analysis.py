@@ -19,12 +19,18 @@ NEXAR, FILE, UPLOAD = ("Clip demo Nexar (nhanh: phần nhận thức đã có s�
                        "File video trên máy này (chạy đầy đủ nhận thức: YOLO + ByteTrack)", "Tải video lên")
 src = st.radio("Đầu vào", [NEXAR, FILE, UPLOAD], horizontal=False)
 if src == NEXAR:
-    vid = st.text_input("Mã clip Nexar", DEMO_CLIP, help="Mặc định là một video dev (không dùng video held-out).")
+    vid = st.text_input("Mã clip Nexar", DEMO_CLIP, help="Gõ mã 5 chữ số của một video dev, ví dụ 00071. Có 1.276 video dev trong khoảng 00000–02137; 224 video held-out bị chặn.")
     if st.button("Phân tích", type="primary"):
         from safedrive_v4.app.core import analyze_cached
-        with st.spinner("Đồ thị cảnh · suy luận · rủi ro · giải thích…"):
-            r = analyze_cached(vid.strip(), ev, pipeline())
-        st.session_state["trip_id"] = r["trip_id"]
+        from safedrive_v4.frame_al.heldout_guard import HeldOutVideo
+        try:
+            with st.spinner("Đồ thị cảnh · suy luận · rủi ro · giải thích…"):
+                r = analyze_cached(vid.strip(), ev, pipeline())
+            st.session_state["trip_id"] = r["trip_id"]
+        except HeldOutVideo:
+            st.error("Mã này là video held-out (chỉ dùng để chấm điểm cuối), không dùng làm demo. Hãy chọn một video dev khác, ví dụ 00071.")
+        except FileNotFoundError:
+            st.error(f"Không có clip {vid.strip()}: mã gồm 5 chữ số trong khoảng 00000–02137.")
 else:
     path = None
     if src == FILE:
@@ -44,7 +50,12 @@ else:
             st.stop()
         from safedrive_v4.app.core import analyze_video
         bar = st.progress(0.0, "đang bắt đầu")
-        r = analyze_video(path, ev, kind, pipeline(), lambda f, m: bar.progress(min(max(f, 0.0), 1.0), m))
+        from safedrive_v4.frame_al.heldout_guard import HeldOutVideo
+        try:
+            r = analyze_video(path, ev, kind, pipeline(), lambda f, m: bar.progress(min(max(f, 0.0), 1.0), m))
+        except HeldOutVideo:
+            st.error("Mã này là video held-out (chỉ dùng để chấm điểm cuối), không dùng làm demo. Hãy chọn một video dev khác, ví dụ 00071.")
+            st.stop()
         bar.progress(1.0, "xong")
         st.session_state["trip_id"] = r["trip_id"]
 

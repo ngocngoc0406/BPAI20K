@@ -26,9 +26,9 @@ def env(tmp_path, monkeypatch):
     from safedrive_v4.annotation.store import AnnotationStore
     S = AnnotationStore(access_path=acc)
     for ann, cat in (("ANN-A", "near_miss"), ("ANN-B", "risk_event")):
-        ref = S.save_evidence("00063", np.full((30, 40, 3), 80, np.uint8), 5.0, 150)
-        S.put("event", TemporalEvent("00063", ann, cat, 4, 6, 5, [], [ref], "lead brakes"))
-        S.submit("00063", ann)
+        ref = S.save_evidence("00071", np.full((30, 40, 3), 80, np.uint8), 5.0, 150)
+        S.put("event", TemporalEvent("00071", ann, cat, 4, 6, 5, [], [ref], "lead brakes"))
+        S.submit("00071", ann)
     return S
 
 
@@ -37,7 +37,7 @@ def _app():
     from streamlit.testing.v1 import AppTest
     st.cache_data.clear()
     at = AppTest.from_file(PAGE, default_timeout=300)
-    at.session_state["ann_video"] = "00063"
+    at.session_state["ann_video"] = "00071"
     return at
 
 

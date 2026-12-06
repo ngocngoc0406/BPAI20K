@@ -14,6 +14,7 @@ import json
 import time
 import uuid
 from datetime import datetime
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -106,7 +107,21 @@ def make_clip(video_path: str | Path, t0: float, t1: float, tracks: np.ndarray |
     return write_video(frames, out, fps)
 
 
+@lru_cache(maxsize=1)
+def _heldout() -> frozenset[str]:
+    from safedrive_v4.frame_al.heldout_guard import heldout_ids
+    return heldout_ids()
+
+
+def check_not_heldout(video_id: str) -> None:
+    """Demo clips must be dev videos: the held-out clips are only for the final evaluation."""
+    if str(video_id).strip() in _heldout():
+        from safedrive_v4.frame_al.heldout_guard import HeldOutVideo
+        raise HeldOutVideo(f"video {video_id} is held-out (final evaluation only); use a dev video")
+
+
 def _video_of(video_id: str) -> str | None:
+    check_not_heldout(video_id)
     from src.data.dataset_loader import load_dataset
     from src.utils.config import load_config as v3cfg
     from src.utils.config import resolve as v3res
@@ -155,7 +170,8 @@ def run_trip(feat, source_video: str | None, name: str, data_kind: str, store: E
 
 
 def analyze_cached(video_id: str, store: EventStore, pipeline=None) -> dict:
-    """Nexar clip with an existing v3 feature cache (demo data: never real driving)."""
+    """Nexar clip with an existing v3 feature cache (demo data: never real driving). Dev videos only."""
+    check_not_heldout(video_id)
     from safedrive_v4.config import resolve
     from src.preprocessing.feature_cache import load_features
     f = load_features(resolve(f"data/processed/features/clean/{video_id}.npz"))
@@ -165,6 +181,7 @@ def analyze_cached(video_id: str, store: EventStore, pipeline=None) -> dict:
 def analyze_video(path: str | Path, store: EventStore, data_kind: str = "demo_video", pipeline=None, progress=None,
                   max_duration_s: float | None = 600.0) -> dict:
     """Any video file: v3 perception (YOLO + ByteTrack + flow + frame difference + ego motion) -> v4 pipeline."""
+    check_not_heldout(Path(path).stem)
     from src.features.extractor import FeatureExtractor
     from src.utils.config import load_config as v3cfg
     from src.utils.device import get_device

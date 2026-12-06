@@ -28,9 +28,15 @@ DEMO = "Video demo (clip đã quay, phát theo thời gian thực)"
 c1, c2, c3 = st.columns([2, 2, 1])
 mode = c1.radio("Nguồn", [DEMO, "Camera"], horizontal=False)
 if mode == DEMO:
-    from safedrive_v4.app.core import _video_of
-    vid = c2.text_input("Mã clip Nexar hoặc đường dẫn video", DEMO_CLIP, help="Mặc định là một video dev (không dùng video held-out).")
-    path = vid if Path(vid).exists() else _video_of(vid)
+    from safedrive_v4.app.core import _video_of, check_not_heldout
+    from safedrive_v4.frame_al.heldout_guard import HeldOutVideo
+    vid = c2.text_input("Mã clip Nexar hoặc đường dẫn video", DEMO_CLIP, help="Gõ mã 5 chữ số của một video dev, ví dụ 00071. Có 1.276 video dev trong khoảng 00000–02137; 224 video held-out bị chặn.").strip()
+    try:
+        check_not_heldout(Path(vid).stem)
+        path = vid if Path(vid).exists() else _video_of(vid)
+    except HeldOutVideo:
+        c2.error("Mã này là video held-out (chỉ dùng để chấm điểm cuối), không dùng làm demo. Hãy chọn một video dev khác, ví dụ 00071.")
+        path = None
     kind = "demo_video"
 else:
     idx = c2.number_input("Số thứ tự camera", 0, 9, 0)
