@@ -1,0 +1,15 @@
+fold 0: 1317 s
+fold 1: 1369 s
+fold 2: 1515 s
+fold 3: 1480 s
+fold 4: 1627 s
+{"arm": "v3", "S": 0.1473, "recall10": 0.15, "edr2s10": 0.027, "window_mAP": 0.617} None
+{"arm": "rel2:early", "S": 0.1787, "recall10": 0.177, "edr2s10": 0.038, "window_mAP": 0.6286, "dmAP_vs_v3": 0.0116} {'point': 0.0313, 'ci95': [-0.0033, 0.0618], 'p_better': 0.957}
+{"arm": "rel2:late", "S": 0.1761, "recall10": 0.168, "edr2s10": 0.027, "window_mAP": 0.615, "dmAP_vs_v3": -0.002} {'point': 0.0287, 'ci95': [-0.0163, 0.0504], 'p_better': 0.857}
+{"arm": "depth:early", "S": 0.1735, "recall10": 0.157, "edr2s10": 0.02, "window_mAP": 0.6232, "dmAP_vs_v3": 0.0062} {'point': 0.0261, 'ci95': [-0.0115, 0.061], 'p_better': 0.926}
+{"arm": "depth:late", "S": 0.175, "recall10": 0.172, "edr2s10": 0.019, "window_mAP": 0.6173, "dmAP_vs_v3": 0.0003} {'point': 0.0277, 'ci95': [-0.0175, 0.0548], 'p_better': 0.834}
+{"arm": "dino:early", "S": 0.1714, "recall10": 0.177, "edr2s10": 0.036, "window_mAP": 0.653, "dmAP_vs_v3": 0.036} {'point': 0.024, 'ci95': [-0.0358, 0.0508], 'p_better': 0.646}
+{"arm": "dino:late", "S": 0.1599, "recall10": 0.147, "edr2s10": 0.019, "window_mAP": 0.657, "dmAP_vs_v3": 0.04} {'point': 0.0125, 'ci95': [-0.0217, 0.0539], 'p_better': 0.791}
+{"arm": "all:early", "S": 0.1876, "recall10": 0.158, "edr2s10": 0.028, "window_mAP": 0.6647, "dmAP_vs_v3": 0.0477} {'point': 0.0402, 'ci95': [-0.0098, 0.0762], 'p_better': 0.951}
+{"arm": "all:late", "S": 0.1917, "recall10": 0.176, "edr2s10": 0.025, "window_mAP": 0.6603, "dmAP_vs_v3": 0.0433} {'point': 0.0444, 'ci95': [-0.0054, 0.0696], 'p_better': 0.952}
+{"arm": "ctrl:late_v3seed", "S": 0.1573, "recall10": 0.176, "edr2s10": 0.03, "window_mAP": 0.6165, "dmAP_vs_v3": -0.0005} {'point': 0.0099, 'ci95': [-0.0136, 0.027], 'p_better': 0.701}

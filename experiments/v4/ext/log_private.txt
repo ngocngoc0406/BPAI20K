@@ -1,0 +1,76 @@
+D:\SanphambpAI\.venv\Lib\site-packages\sklearn\metrics\_ranking.py:1192: UserWarning: No positive class found in y_true, recall is set to one for all thresholds.
+  warnings.warn(
+D:\SanphambpAI\.venv\Lib\site-packages\sklearn\metrics\_ranking.py:1192: UserWarning: No positive class found in y_true, recall is set to one for all thresholds.
+  warnings.warn(
+D:\SanphambpAI\.venv\Lib\site-packages\sklearn\metrics\_ranking.py:1192: UserWarning: No positive class found in y_true, recall is set to one for all thresholds.
+  warnings.warn(
+D:\SanphambpAI\.venv\Lib\site-packages\sklearn\metrics\_ranking.py:1192: UserWarning: No positive class found in y_true, recall is set to one for all thresholds.
+  warnings.warn(
+D:\SanphambpAI\.venv\Lib\site-packages\sklearn\metrics\_ranking.py:1192: UserWarning: No positive class found in y_true, recall is set to one for all thresholds.
+  warnings.warn(
+D:\SanphambpAI\.venv\Lib\site-packages\sklearn\metrics\_ranking.py:1192: UserWarning: No positive class found in y_true, recall is set to one for all thresholds.
+  warnings.warn(
+{
+ "split": "private",
+ "created": "2026-12-10T02:06:55",
+ "n_excluded_duplicates": 261,
+ "models": {
+  "v3_product": {
+   "n": 524,
+   "n_pos": 270,
+   "AP": 0.8122025953166395,
+   "AUC": 0.8176727909011373,
+   "nexar_mAP": 0.5608812361413851
+  },
+  "v3_rel2_early": {
+   "n": 524,
+   "n_pos": 270,
+   "AP": 0.8142268751052711,
+   "AUC": 0.8096675415573054,
+   "nexar_mAP": 0.5590520206011554,
+   "clip_recall_at_dev_10FA_thr": 0.011111111111111112,
+   "vs_v3_product": {
+    "AP": {
+     "point": 0.002024279788631622,
+     "ci95": [
+      -0.021138505265277295,
+      0.026848140811667927
+     ]
+    },
+    "AUC": {
+     "point": -0.008005249343831955,
+     "ci95": [
+      -0.02793474671062875,
+      0.011717033957948911
+     ]
+    }
+   },
+   "confirmed": false
+  },
+  "v3_rdd_late": {
+   "n": 524,
+   "n_pos": 270,
+   "AP": 0.8315542459253138,
+   "AUC": 0.8349664625255175,
+   "nexar_mAP": 0.5629770961933883,
+   "clip_recall_at_dev_10FA_thr": 0.044444444444444446,
+   "vs_v3_product": {
+    "AP": {
+     "point": 0.019351650608674276,
+     "ci95": [
+      -0.02021661512280987,
+      0.060854957871334596
+     ]
+    },
+    "AUC": {
+     "point": 0.017293671624380225,
+     "ci95": [
+      -0.011671121854035935,
+      0.04868504130400059
+     ]
+    }
+   },
+   "confirmed": false
+  }
+ }
+}

@@ -1,0 +1,3 @@
+{"name": "v3_rel2_early", "thresholds_dev_oof": {"5": 0.8176747449064623, "10": 0.7307253182783322, "20": 0.6560627132420938}, "feature_blocks": {"v3": 528, "rel2": 208}}
+{"name": "v3_rdd_late", "thresholds_dev_oof": {"5": 0.7822633491891041, "10": 0.6986366698578791, "20": 0.5860026798146433}, "feature_blocks": {"v3": 528, "rel2": 208, "depth": 96, "dino": 384}}
+LOCKDONE  

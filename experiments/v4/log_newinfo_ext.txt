@@ -1,0 +1,25 @@
+extra training clips: 559
+fold 0: 242 s
+fold 1: 129 s
+fold 2: 131 s
+fold 3: 131 s
+fold 4: 130 s
+{"arm": "v3", "S": 0.1301, "recall10": 0.114, "edr2s10": 0.016, "window_mAP": 0.623} None
+{"arm": "rel2:early", "S": 0.1698, "recall10": 0.169, "edr2s10": 0.034, "window_mAP": 0.6298, "dmAP_vs_v3": 0.0068} {'point': 0.0397, 'ci95': [0.0052, 0.0718], 'p_better': 0.988}
+extra training clips: 559
+fold 0: 726 s
+fold 1: 494 s
+fold 2: 499 s
+fold 3: 499 s
+fold 4: 499 s
+{"arm": "v3", "S": 0.1301, "recall10": 0.114, "edr2s10": 0.016, "window_mAP": 0.623} None
+{"arm": "rel2:early", "S": 0.1698, "recall10": 0.169, "edr2s10": 0.034, "window_mAP": 0.6298, "dmAP_vs_v3": 0.0068} {'point': 0.0397, 'ci95': [0.0052, 0.0718], 'p_better': 0.988}
+{"arm": "rel2:late", "S": 0.1735, "recall10": 0.165, "edr2s10": 0.031, "window_mAP": 0.6273, "dmAP_vs_v3": 0.0043} {'point': 0.0434, 'ci95': [0.0026, 0.0688], 'p_better': 0.984}
+{"arm": "depth:early", "S": 0.1552, "recall10": 0.144, "edr2s10": 0.017, "window_mAP": 0.6279, "dmAP_vs_v3": 0.0049} {'point': 0.0251, 'ci95': [-0.0074, 0.0549], 'p_better': 0.936}
+{"arm": "depth:late", "S": 0.1625, "recall10": 0.16, "edr2s10": 0.016, "window_mAP": 0.6177, "dmAP_vs_v3": -0.0053} {'point': 0.0324, 'ci95': [-0.0048, 0.0666], 'p_better': 0.952}
+{"arm": "dino:early", "S": 0.1458, "recall10": 0.135, "edr2s10": 0.019, "window_mAP": 0.6486, "dmAP_vs_v3": 0.0256} {'point': 0.0157, 'ci95': [-0.024, 0.0668], 'p_better': 0.822}
+{"arm": "dino:late", "S": 0.1343, "recall10": 0.119, "edr2s10": 0.009, "window_mAP": 0.651, "dmAP_vs_v3": 0.028} {'point': 0.0042, 'ci95': [-0.0287, 0.0478], 'p_better': 0.673}
+{"arm": "all:early", "S": 0.1782, "recall10": 0.188, "edr2s10": 0.028, "window_mAP": 0.6572, "dmAP_vs_v3": 0.0342} {'point': 0.0481, 'ci95': [-0.0047, 0.0821], 'p_better': 0.953}
+{"arm": "all:late", "S": 0.1766, "recall10": 0.166, "edr2s10": 0.022, "window_mAP": 0.6613, "dmAP_vs_v3": 0.0383} {'point': 0.0465, 'ci95': [0.0089, 0.087], 'p_better': 0.991}
+{"arm": "ctrl:late_v3seed", "S": 0.1249, "recall10": 0.125, "edr2s10": 0.017, "window_mAP": 0.6258, "dmAP_vs_v3": 0.0028} {'point': -0.0052, 'ci95': [-0.0153, 0.0178], 'p_better': 0.565}
+EXTDONE  

@@ -191,6 +191,21 @@ def main():
     ap.add_argument("--set", default="pilot")
     ap.add_argument("--limit", type=int, default=0)
     a = ap.parse_args()
+    if a.set == "ext":                 # external Nexar test clips (records + V3 cache from scripts/ext_nexar_test.py)
+        recs = json.loads((ROOT / "data/processed/ext/records.json").read_text(encoding="utf-8"))
+        enc = Encoders()
+        done = 0
+        for r in recs:
+            c = ROOT / "data/processed/features_ext/clean" / f"{r['video_id']}.npz"
+            if (OUT / f"{r['video_id']}.npz").exists() or not c.exists():
+                continue
+            f = np.load(c)
+            process(r["video_id"], ROOT / r["path"], f["tracks"], enc, f["ego"])
+            done += 1
+            if done % 50 == 0:
+                print(done, "clips", flush=True)
+        print(f"DONE {done} ext clips", flush=True)
+        return
     from compare_y11m_v3 import make_study
     st = make_study("data/processed/features")
     assert not st.test and not st.test_ext

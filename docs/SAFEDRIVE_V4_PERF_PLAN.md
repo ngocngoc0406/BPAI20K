@@ -35,3 +35,39 @@ Kết quả pilot (400 video dev, V3 học trên cùng tập; S rất nhiễu v�
 - Độ sâu (+0,017 / +0,019), DINOv2 (0,000 / +0,030, S early 0,120 so với 0,068), rel2 (+0,006 / +0,024) → giữ.
 
 Đánh giá trên toàn bộ dev (1.276 video, ensemble 5 seed cho mọi nhánh, gồm cả V3 và nhánh đối chứng), với các nguồn rel2, depth, dino, mb, kết hợp early và late. **Hai ứng viên chính được khai báo trước:** `all:late` và `all:early`. Các nhánh đơn nguồn chỉ dùng để mô tả. Tiêu chí tích hợp vẫn như cũ (CI của ΔS so với V3 loại trừ 0, Recall@10 và EDR@2 s không giảm). Với late fusion còn yêu cầu thêm ΔS so với nhánh đối chứng phải > 0.
+
+## Giai đoạn 3 — Dữ liệu công khai bổ sung (khai báo trước khi tải, 09/12/2026)
+
+Nguồn: hai tập test của chính bộ Nexar (`nexar-ai/nexar_collision_prediction`), cùng giấy phép Nexar Open Data License mà dự án đã chấp nhận, cùng camera và domain. test-public có 667 clip (334 dương / 333 âm), test-private có 679 clip. Mỗi clip dài khoảng 10 s, clip dương kết thúc trước sự kiện 0,5 / 1,0 / 1,5 s (`time_to_accident`). Nhãn lấy từ `solution.csv` và `metadata.csv` của Nexar (do con người gán, không phải nhãn AI). Tên file không trùng với tập train; trùng nội dung sẽ được kiểm tra bằng hash ảnh trước khi dùng.
+
+Phân vai (cố định trước khi xem bất kỳ kết quả nào trên các tập này):
+- **EXT-DEV = test-public:** được dùng để phát triển (thêm dữ liệu huấn luyện, đánh giá phụ).
+- **EXT-CONFIRM = test-private:** khoá. Chỉ dùng **một lần** để đánh giá xác nhận các ứng viên đã khoá (V3 so với ứng viên), với cùng metric (S trên các clip, k = 3, cửa sổ hợp lệ 5 s, thời điểm sự kiện = cuối clip + time_to_accident).
+- Held-out 224 video của dự án vẫn **không được mở**.
+
+Lưu ý về metric trên clip 10 s: clip dương chỉ chứa phần trước sự kiện, nên recall trên clip đo khả năng cảnh báo trước khi clip kết thúc. Lead time tối đa vì vậy bị giới hạn bởi độ dài clip, và EDR được tính từ thời điểm sự kiện suy ra. Giờ âm của EXT-CONFIRM chỉ khoảng 0,9 giờ, nên S trên tập này rất nhiễu. Chỉ số chính cho xác nhận là **AUC/AP theo clip** (điểm lớn nhất trong 2 s cuối của clip), kèm Recall ở ngưỡng FA/h đã chọn trên dev.
+
+### Giai đoạn 3 — Quy tắc chấm trên tập ngoài (khai báo trước, trước khi tải xong dữ liệu)
+
+- **Đường cơ sở:** mô hình sản phẩm V3 đóng băng (`models/safedrive_v3`, LightGBM × 5) dùng nguyên trạng.
+- **Ứng viên:** tối đa 2, được khoá (cấu hình, seed, trọng số, hash) **trước** khi chạy trên EXT-CONFIRM. Ứng viên được huấn luyện trên toàn bộ dev
+  bằng đúng công thức đã đánh giá OOF.
+- **Điểm theo clip:** giá trị lớn nhất của chuỗi điểm trong 1,0 s cuối clip (nhân quả, chỉ dùng dữ liệu tới cuối clip).
+- **Chỉ số chính:**
+  - AP và AUC theo clip trên toàn bộ clip;
+  - mAP chính thức của thử thách Nexar (AP theo từng nhóm time_to_accident 0,5 / 1,0 / 1,5 s rồi lấy trung bình; cách xử lý clip âm theo
+    `evaluate_submission.py` của Nexar).
+- **Chỉ số phụ:** recall theo clip ở ngưỡng tương ứng 10 FA/h **lấy từ OOF dev** (cố định, không chọn lại trên tập ngoài).
+- **So sánh:** bootstrap ghép cặp theo clip, 2.000 lần. Ứng viên được coi là "xác nhận" nếu 95 % CI của ΔAP **và** ΔAUC đều loại trừ 0 trên EXT-CONFIRM.
+- **So sánh với nghiên cứu khác:** BADAS (arXiv 2510.14876) báo AP / AUC trên n = 1.344 clip test Nexar (BADAS-Open 0,86 / 0,88; FCW ADAS
+  0,58 / 0,64; DSTA 0,53 / 0,54). Chỉ so trực tiếp với số AP / AUC trên **cả 1.344 clip**. Cách tính của họ có thể khác chi tiết (bài báo không
+  nói rõ), nên đây là so sánh tham khảo.
+
+## Kết quả Giai đoạn 3 (dữ liệu ngoài Nexar test) — 2026-12-10
+
+- Trùng lặp: 261/1.344 clip trùng nguồn với video train (aHash, kiểm chứng tương quan khung 0,59–0,89 so với đối chứng ≤0,57) → loại khỏi huấn luyện và xác nhận. Việc băm khung có đọc cả video held-out, chỉ để dò trùng (không dùng nhãn/chỉ số).
+- Thêm 559 clip EXT-DEV vào huấn luyện (OOF dev, 5 seed): ÂM. V3 0,147→0,130; rel2 early 0,179→0,170; rdd late 0,192→0,177; rdd early 0,188→0,178. Không dùng.
+- Ứng viên khóa (chỉ dev): C1 v3_rel2_early, C2 v3_rdd_late (experiments/v4/lock/).
+- EXT-DEV (559 clip): V3 AP 0,761/AUC 0,785; C1 0,769/0,790; C2 0,763/0,796 — CI chứa 0.
+- EXT-CONFIRM (chạy MỘT lần, 524 clip): V3 AP 0,812/AUC 0,818/mAP 0,561; C1 0,814/0,810/0,559 (ΔAP +0,002 [−0,021; 0,027], ΔAUC −0,008); C2 0,832/0,835/0,563 (ΔAP +0,019 [−0,020; 0,061], ΔAUC +0,017 [−0,012; 0,049]). Không ứng viên nào đạt tiêu chí xác nhận → V3 giữ nguyên trong sản phẩm.
+- Ngưỡng dev 10 FA/h không chuyển được sang Nexar (recall clip 1–4 %) do lệch miền (clip ~10 s, kết thúc trước va chạm).

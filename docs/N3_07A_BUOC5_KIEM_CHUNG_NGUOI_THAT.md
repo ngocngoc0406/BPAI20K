@@ -62,3 +62,20 @@ python -c "from safedrive_v4.n3_ext.k3_validation import analyse; import json; p
 - Kappa ≥ 0,6: con người đồng thuận đủ tốt.
 - AUROC của H ≥ 0,7: K2 là đại lượng thay thế dùng được.
 - Thấp hơn: phải xem lại định nghĩa nhóm khó.
+
+## 5. Quy trình điều phối (cập nhật 09/12/2026)
+
+**Trạng thái K3: `BLOCKED_BY_HUMAN_LABELS`.** Chưa có phiếu nào được nộp. Kết quả K3 không bao giờ được tạo tự động hay mô phỏng.
+
+1. Tạo gói (đã chạy): `python -m scripts.k3_package` → `data/n3_k3/goi_A.zip`, `goi_B.zip` (mỗi gói khoảng 415 MB).
+   - Mỗi gói gồm `gan_nhan_K3.html` (chạy offline: hướng dẫn, ví dụ ánh sáng lấy từ video **ngoài** bộ 200, từng clip một, nút chọn, tự lưu,
+     nút "Tải phiếu"), thư mục `clips/` và phiếu trống `phieu_K3_<A|B>.csv`.
+   - Thứ tự clip được xáo riêng cho mỗi người (seed 101 / 202).
+   - Script tự kiểm tra gói không chứa nhóm khó, K2, điểm mô hình / bất định, chiến lược chọn mẫu, mã video hay mã khung gốc.
+2. Gửi `goi_A.zip` cho người thứ nhất, `goi_B.zip` cho người thứ hai. **Không** cho họ mở app SafeDrive (trang Studio có điểm mô hình).
+3. Nhận lại `phieu_K3_A.csv` và `phieu_K3_B.csv`, chép vào `data/n3_k3/returned/`.
+4. Chạy một lệnh: `python -m scripts.k3_pipeline` → `data/n3_k3/coordinator/k3_report.md` và `.json`.
+   - Lệnh kiểm tra mã lạ, dòng trùng, giá trị sai, dòng dở dang và nhiệm vụ còn thiếu. Nếu có lỗi, lệnh báo `SHEET_ERRORS` và không phân tích.
+   - Nếu không có lỗi, lệnh tính kappa kèm 95 % CI (bootstrap), tỉ lệ trùng từng cột, AUROC của nhóm H và của từng đại lượng K2,
+     cùng mức khớp đêm / vật nhỏ, rồi in cách đọc kết quả.
+   - Test cơ chế dùng phiếu **tổng hợp** trong thư mục tạm (`tests/test_k3_pipeline.py`); đó không phải kết quả K3.

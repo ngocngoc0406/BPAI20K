@@ -1,0 +1,85 @@
+{
+ "name": "v3_rdd_late",
+ "created": "2026-12-10T01:29:38",
+ "recipe": {
+  "base": "V3 groups motion+diff+rel_none, W=1 s, labels L7 dense negatives, 3 sample draws (rng 900), LightGBM GBM_PARAMS",
+  "sources": [
+   "rel2",
+   "depth",
+   "dino"
+  ],
+  "fusion": "late",
+  "seeds": [
+   42,
+   43,
+   44,
+   45,
+   46
+  ],
+  "k_consecutive": 3,
+  "stride_steps": 2
+ },
+ "extra_train": {
+  "split": null,
+  "n_clips": 0,
+  "ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+ },
+ "n_train_windows": 91872,
+ "feature_blocks": {
+  "v3": 528,
+  "rel2": 208,
+  "depth": 96,
+  "dino": 384
+ },
+ "oof_arm": "all_rdd_bag5:all:late",
+ "oof_metrics": {
+  "5": {
+   "recall": 0.09561128526645768,
+   "fa_per_hour": 2.8366310587163905,
+   "edr@1s": 0.02037617554858934,
+   "edr@2s": 0.012539184952978056,
+   "edr@3s": 0.006269592476489028,
+   "median_lead_s": 0.5290003814697251
+  },
+  "10": {
+   "recall": 0.1755485893416928,
+   "fa_per_hour": 9.140255633641702,
+   "edr@1s": 0.054858934169279,
+   "edr@2s": 0.025078369905956112,
+   "edr@3s": 0.0109717868338558,
+   "median_lead_s": 0.6249994277954087
+  },
+  "20": {
+   "recall": 0.30407523510971785,
+   "fa_per_hour": 18.910873724775936,
+   "edr@1s": 0.11598746081504702,
+   "edr@2s": 0.07053291536050156,
+   "edr@3s": 0.03918495297805643,
+   "median_lead_s": 0.7499992370605462
+  },
+  "S": 0.19174503657262276
+ },
+ "thresholds_dev_oof": {
+  "5": 0.7822633491891041,
+  "10": 0.6986366698578791,
+  "20": 0.5860026798146433
+ },
+ "sha256": {
+  "members.pkl": "42dae8f0a76ca4dcdde133599ccb5eee70d4f1e7944d48cb45352e84e9aa04a8",
+  "dev_ids": "1f0b5acb74699b6c19dd6c19b029d53ae9b2e72a190654f9a3e93b150e00bfe7",
+  "scripts/run_newinfo_study.py": "d4f967206042531fefbc87633221ff11fa7cda8799a95e2f962c108a543baf62",
+  "safedrive_v4/temporal/rel2.py": "3ec108726227644c6eadff75c104e1388f9973875c8ebd31e65beb9c60d0fb8b",
+  "scripts/extract_vision_features.py": "ce6ca58028ebc902c13e768b5f16144641e9174e055a40ca063279cf39b08c26",
+  "scripts/lock_candidate.py": "f5c2352fd784740224e8b5308c6210ef1c9c5efa6ca9d7c1c0ae91613ffce6fe",
+  "src/features/window_features.py": "335dea2044ba93493d7673293ea40555e5622f0fc4e6ee564a32289785d39a2f",
+  "src/prediction/windows.py": "f47a06c0226455aafd52c91992eac00acb7176689cb988ad4b3178fc28370455",
+  "src/prediction/light_models.py": "f26c6fddb4592e483bb9b79c4a62056b06c18f1d5917e64e3a26b11adf27f498"
+ },
+ "env": {
+  "python": "3.12.10",
+  "lightgbm": "4.7.0",
+  "sklearn": "1.9.1",
+  "numpy": "2.5.4"
+ },
+ "held_out_loaded": false
+}

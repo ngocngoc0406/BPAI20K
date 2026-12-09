@@ -171,9 +171,30 @@ class Bag:
 SEEDS = [42]
 
 
+EXTRA = []        # extra TRAINING-only videos (e.g. EXT-DEV clips); never evaluated, never in a test fold
+
+
+def add_extra_train(st, split="test-public"):
+    """Register external labelled clips (records from scripts/ext_nexar_test.py) as training-only videos."""
+    from src.data.dataset_loader import VideoRecord
+    from src.preprocessing.feature_cache import load_features
+    recs = json.loads((ROOT / "data/processed/ext/records.json").read_text(encoding="utf-8"))
+    dedup = ROOT / "data/processed/ext/dedup.json"
+    dup = {d["video_id"] for d in json.loads(dedup.read_text())["dups"]} if dedup.exists() else set()
+    for r in recs:
+        c = ROOT / "data/processed/features_ext/clean" / f"{r['video_id']}.npz"
+        if r["split"] != split or r["video_id"] in dup or not c.exists():
+            continue
+        st.feats[r["video_id"]] = load_features(c)
+        st.recs[r["video_id"]] = VideoRecord(r["video_id"], ROOT / r["path"], int(r["label"]), r["time_of_event"], r["time_of_alert"],
+                                             {k: r.get(k) for k in ("light_conditions", "weather", "scene")})
+        EXTRA.append(r["video_id"])
+    return len(EXTRA)
+
+
 def run(st, ids, fold, sources, fusions, stride):
     cfg = st.cfg_for(LABELS)
-    raw = load_raw(st, ids, sources)
+    raw = load_raw(st, ids + EXTRA, sources)
     arms = {"v3": {}}
     for s in sources:
         for fu in fusions:
@@ -186,7 +207,7 @@ def run(st, ids, fold, sources, fusions, stride):
     times = {v: st.feats[v].times[np.arange(0, len(st.feats[v].times), stride)] for v in ids}
     for k in range(5):
         t0 = time.perf_counter()
-        tr_ids = [v for v in ids if fold[v] != k]
+        tr_ids = [v for v in ids if fold[v] != k] + EXTRA
         te_ids = [v for v in ids if fold[v] == k]
         r2 = np.random.default_rng(600 + k)
         smp = sum((train_samples([st.recs[v] for v in tr_ids], st.feats, cfg, r2) for _ in range(3)), [])
@@ -212,7 +233,7 @@ def run(st, ids, fold, sources, fusions, stride):
                 init[ib == j] = logit(m.predict_proba(Xb[ib == j])[:, 1])
         newX, newS = {}, {}
         for s in sources:
-            ch = fold_channels(st, raw, s, tr_ids, ids)
+            ch = fold_channels(st, raw, s, tr_ids, ids + EXTRA)
             newX[s] = sample_matrix(smp, st, ch)
             newS[s] = {v: agg(st.feats[v], ch[v], times[v]) for v in te_ids}
         combos = {s: [s] for s in sources}
@@ -267,12 +288,15 @@ def main():
     ap.add_argument("--fusion", default="early,late,residual")
     ap.add_argument("--tag", default="")
     ap.add_argument("--seeds", default="42")
+    ap.add_argument("--extra-train", default="", help="test-public: add EXT-DEV clips to every training fold")
     a = ap.parse_args()
     st = make_study("data/processed/features")
     assert not st.test and not st.test_ext, "held-out must not be loaded"
     ids = sorted(json.loads((VIS / "pilot_ids.json").read_text())) if a.ids == "pilot" else sorted(st.dev)
     sources, fusions = a.sources.split(","), a.fusion.split(",")
     SEEDS[:] = [int(x) for x in a.seeds.split(",")]
+    if a.extra_train:
+        print("extra training clips:", add_extra_train(st, a.extra_train), flush=True)
     arms = run(st, ids, st.fold, sources, fusions, st.stride)
     res, _ = evaluate(st, ids, arms)
     OUT.mkdir(parents=True, exist_ok=True)

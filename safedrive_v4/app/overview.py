@@ -43,3 +43,5 @@ st.markdown("""
 st.info("**Mô hình rủi ro tốt đến đâu?** Trên 224 video Nexar held-out, hệ thống bắt được khoảng 12 % va chạm / suýt va chạm ở mức "
         "khoảng 9 báo động giả mỗi giờ, và dưới 5 % được báo trước ít nhất 2 giây. SafeDrive là công cụ hỗ trợ nhận biết và xem lại, "
         "không phải hệ thống an toàn: nó không bao giờ phanh hay đánh lái. Chi tiết ở trang Chẩn đoán.")
+st.caption("App luôn dùng mô hình V3 đóng băng. Các mô hình thử nghiệm (rel2, độ sâu, DINOv2) chỉ là kết quả nghiên cứu trên dev, "
+           "chưa được xác nhận nên không chạy trong app (xem docs/SAFEDRIVE_V4_PERF_REPORT.md).")
