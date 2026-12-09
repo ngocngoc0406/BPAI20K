@@ -1,0 +1,184 @@
+[g_+ego] 0.6 min
+[g_+relh] 0.7 min
+[g_+ego+relh] 0.8 min
+[g_relh_for_none] 0.5 min
+[g_-diff] 0.4 min
+[g_-motion] 0.3 min
+[g_-rel] 0.4 min
+[g_v3_top50] 0.8 min
+[g_v3_top25] 0.7 min
+   fold 0 trial 0: S_inner 0.1451
+   fold 0 trial 1: S_inner 0.1431
+   fold 0 trial 2: S_inner 0.1497
+   fold 0 trial 3: S_inner 0.1458
+   fold 0 trial 4: S_inner 0.1536
+   fold 0 trial 5: S_inner 0.1562
+   fold 0 trial 6: S_inner 0.1307
+   fold 0 trial 7: S_inner 0.1464
+   fold 0 trial 8: S_inner 0.1575
+   fold 0 trial 9: S_inner 0.1614
+   fold 0 trial 10: S_inner 0.1654
+   fold 0 trial 11: S_inner 0.1693
+   fold 0 trial 12: S_inner 0.1627
+   fold 0 trial 13: S_inner 0.1667
+   fold 0 trial 14: S_inner 0.1549
+   fold 0 trial 15: S_inner 0.1752
+   fold 0 trial 16: S_inner 0.1529
+   fold 0 trial 17: S_inner 0.1595
+   fold 0 trial 18: S_inner 0.1516
+   fold 0 trial 19: S_inner 0.1484
+   fold 0 trial 20: S_inner 0.1510
+   fold 0 trial 21: S_inner 0.1719
+   fold 0 trial 22: S_inner 0.1739
+   fold 0 trial 23: S_inner 0.1523
+   fold 0 trial 24: S_inner 0.1719
+   fold 1 trial 0: S_inner 0.1340
+   fold 1 trial 1: S_inner 0.1366
+   fold 1 trial 2: S_inner 0.1196
+   fold 1 trial 3: S_inner 0.1490
+   fold 1 trial 4: S_inner 0.1137
+   fold 1 trial 0: S_inner 0.1340
+   fold 1 trial 1: S_inner 0.1366
+   fold 1 trial 2: S_inner 0.1196
+   fold 1 trial 3: S_inner 0.1490
+   fold 1 trial 4: S_inner 0.1137
+   fold 1 trial 5: S_inner 0.1333
+   fold 1 trial 6: S_inner 0.1320
+   fold 1 trial 7: S_inner 0.1399
+   fold 1 trial 8: S_inner 0.1320
+   fold 1 trial 9: S_inner 0.1477
+   fold 1 trial 10: S_inner 0.1444
+   fold 1 trial 11: S_inner 0.1379
+   fold 1 trial 12: S_inner 0.1301
+   fold 1 trial 13: S_inner 0.1196
+   fold 1 trial 14: S_inner 0.1170
+   fold 1 trial 15: S_inner 0.1516
+   fold 1 trial 16: S_inner 0.1444
+   fold 1 trial 17: S_inner 0.1484
+   fold 1 trial 18: S_inner 0.1327
+   fold 1 trial 19: S_inner 0.1301
+   fold 1 trial 20: S_inner 0.1333
+   fold 1 trial 21: S_inner 0.1569
+   fold 1 trial 22: S_inner 0.1458
+   fold 1 trial 23: S_inner 0.1556
+   fold 1 trial 24: S_inner 0.1301
+   fold 2 trial 0: S_inner 0.1575
+   fold 2 trial 1: S_inner 0.1660
+   fold 2 trial 2: S_inner 0.1719
+   fold 2 trial 3: S_inner 0.1856
+   fold 2 trial 4: S_inner 0.1614
+   fold 2 trial 5: S_inner 0.1673
+   fold 2 trial 6: S_inner 0.1797
+   fold 2 trial 7: S_inner 0.1614
+   fold 2 trial 8: S_inner 0.1739
+   fold 2 trial 9: S_inner 0.1830
+   fold 2 trial 10: S_inner 0.1588
+   fold 2 trial 11: S_inner 0.1673
+   fold 2 trial 12: S_inner 0.1595
+   fold 2 trial 13: S_inner 0.1941
+   fold 2 trial 14: S_inner 0.1895
+   fold 2 trial 15: S_inner 0.1817
+   fold 2 trial 16: S_inner 0.1765
+   fold 2 trial 17: S_inner 0.1830
+   fold 2 trial 18: S_inner 0.1712
+   fold 2 trial 19: S_inner 0.1797
+   fold 2 trial 20: S_inner 0.1928
+   fold 2 trial 21: S_inner 0.1784
+   fold 2 trial 22: S_inner 0.1752
+   fold 2 trial 23: S_inner 0.1797
+   fold 2 trial 24: S_inner 0.1706
+   fold 3 trial 0: S_inner 0.1521
+   fold 3 trial 1: S_inner 0.1423
+   fold 3 trial 2: S_inner 0.1488
+   fold 3 trial 3: S_inner 0.1586
+   fold 3 trial 4: S_inner 0.1514
+   fold 3 trial 5: S_inner 0.1658
+   fold 3 trial 6: S_inner 0.1508
+   fold 3 trial 7: S_inner 0.1501
+   fold 3 trial 8: S_inner 0.1652
+   fold 3 trial 9: S_inner 0.1534
+   fold 3 trial 10: S_inner 0.1416
+   fold 3 trial 11: S_inner 0.1652
+   fold 3 trial 12: S_inner 0.1495
+   fold 3 trial 13: S_inner 0.1508
+   fold 3 trial 14: S_inner 0.1469
+   fold 3 trial 15: S_inner 0.1508
+   fold 3 trial 16: S_inner 0.1482
+   fold 3 trial 0: S_inner 0.1521
+   fold 3 trial 1: S_inner 0.1423
+   fold 3 trial 2: S_inner 0.1488
+   fold 3 trial 3: S_inner 0.1586
+   fold 3 trial 4: S_inner 0.1514
+   fold 3 trial 5: S_inner 0.1658
+   fold 3 trial 6: S_inner 0.1508
+   fold 3 trial 7: S_inner 0.1501
+   fold 3 trial 8: S_inner 0.1652
+   fold 3 trial 9: S_inner 0.1534
+   fold 3 trial 10: S_inner 0.1416
+   fold 3 trial 11: S_inner 0.1652
+   fold 3 trial 12: S_inner 0.1495
+   fold 3 trial 13: S_inner 0.1508
+   fold 3 trial 14: S_inner 0.1469
+   fold 3 trial 15: S_inner 0.1508
+   fold 3 trial 16: S_inner 0.1482
+   fold 3 trial 17: S_inner 0.1449
+   fold 3 trial 18: S_inner 0.1567
+   fold 3 trial 19: S_inner 0.1612
+   fold 3 trial 20: S_inner 0.1580
+   fold 3 trial 21: S_inner 0.1534
+   fold 3 trial 22: S_inner 0.1553
+   fold 3 trial 23: S_inner 0.1547
+   fold 3 trial 24: S_inner 0.1612
+   fold 4 trial 0: S_inner 0.1323
+   fold 4 trial 1: S_inner 0.1291
+   fold 4 trial 2: S_inner 0.1271
+   fold 4 trial 3: S_inner 0.1167
+   fold 4 trial 4: S_inner 0.1154
+   fold 4 trial 5: S_inner 0.1245
+   fold 4 trial 6: S_inner 0.1219
+   fold 4 trial 7: S_inner 0.1285
+   fold 4 trial 8: S_inner 0.1122
+   fold 4 trial 9: S_inner 0.1134
+   fold 4 trial 10: S_inner 0.1357
+   fold 4 trial 11: S_inner 0.1265
+   fold 4 trial 12: S_inner 0.1383
+   fold 4 trial 13: S_inner 0.1291
+   fold 4 trial 14: S_inner 0.1284
+   fold 4 trial 15: S_inner 0.1323
+   fold 4 trial 16: S_inner 0.1330
+   fold 4 trial 17: S_inner 0.1337
+   fold 4 trial 18: S_inner 0.1154
+   fold 4 trial 19: S_inner 0.1369
+   fold 4 trial 20: S_inner 0.1291
+   fold 4 trial 21: S_inner 0.1219
+   fold 4 trial 22: S_inner 0.1220
+   fold 4 trial 23: S_inner 0.1226
+   fold 4 trial 24: S_inner 0.1330
+[lgbm_optuna] 1.5 min
+{"arm": "catboost_default", "S": 0.1452, "recall@5": 0.05, "recall@10": 0.166, "recall@20": 0.219, "edr@1s@10": 0.061, "edr@2s@10": 0.036, "edr@3s@10": 0.022, "fa_at10": 9.77, "median_lead_s_at10": 0.73} {'point': -0.0152, 'ci95': [-0.0341, 0.0173], 'p_better': 0.276}
+{"arm": "catboost_tuned", "S": 0.1552, "recall@5": 0.063, "recall@10": 0.154, "recall@20": 0.249, "edr@1s@10": 0.045, "edr@2s@10": 0.02, "edr@3s@10": 0.009, "fa_at10": 7.72, "median_lead_s_at10": 0.73} {'point': -0.0052, 'ci95': [-0.0204, 0.0302], 'p_better': 0.619}
+{"arm": "g_+ego+relh", "S": 0.1573, "recall@5": 0.108, "recall@10": 0.132, "recall@20": 0.232, "edr@1s@10": 0.055, "edr@2s@10": 0.03, "edr@3s@10": 0.017, "fa_at10": 7.72, "median_lead_s_at10": 0.83} {'point': -0.0031, 'ci95': [-0.0319, 0.0229], 'p_better': 0.349}
+{"arm": "g_+ego", "S": 0.1442, "recall@5": 0.066, "recall@10": 0.138, "recall@20": 0.229, "edr@1s@10": 0.044, "edr@2s@10": 0.025, "edr@3s@10": 0.014, "fa_at10": 7.09, "median_lead_s_at10": 0.65} {'point': -0.0162, 'ci95': [-0.0291, 0.0278], 'p_better': 0.48}
+{"arm": "g_+relh", "S": 0.1641, "recall@5": 0.105, "recall@10": 0.147, "recall@20": 0.24, "edr@1s@10": 0.041, "edr@2s@10": 0.019, "edr@3s@10": 0.017, "fa_at10": 7.25, "median_lead_s_at10": 0.63} {'point': 0.0037, 'ci95': [-0.0215, 0.0303], 'p_better': 0.673}
+{"arm": "g_-diff", "S": 0.1552, "recall@5": 0.096, "recall@10": 0.132, "recall@20": 0.238, "edr@1s@10": 0.044, "edr@2s@10": 0.024, "edr@3s@10": 0.013, "fa_at10": 6.46, "median_lead_s_at10": 0.73} {'point': -0.0052, 'ci95': [-0.0286, 0.0289], 'p_better': 0.481}
+{"arm": "g_-motion", "S": 0.1353, "recall@5": 0.058, "recall@10": 0.132, "recall@20": 0.216, "edr@1s@10": 0.039, "edr@2s@10": 0.016, "edr@3s@10": 0.008, "fa_at10": 7.88, "median_lead_s_at10": 0.6} {'point': -0.0251, 'ci95': [-0.0406, 0.0125], 'p_better': 0.168}
+{"arm": "g_-rel", "S": 0.0972, "recall@5": 0.036, "recall@10": 0.097, "recall@20": 0.158, "edr@1s@10": 0.036, "edr@2s@10": 0.025, "edr@3s@10": 0.017, "fa_at10": 8.04, "median_lead_s_at10": 0.73} {'point': -0.0632, 'ci95': [-0.0827, -0.0228], 'p_better': 0.0}
+{"arm": "g_relh_for_none", "S": 0.1614, "recall@5": 0.105, "recall@10": 0.152, "recall@20": 0.227, "edr@1s@10": 0.056, "edr@2s@10": 0.031, "edr@3s@10": 0.019, "fa_at10": 9.46, "median_lead_s_at10": 0.8} {'point': 0.001, 'ci95': [-0.0255, 0.0283], 'p_better': 0.574}
+{"arm": "g_v3_top25", "S": 0.1228, "recall@5": 0.049, "recall@10": 0.122, "recall@20": 0.197, "edr@1s@10": 0.042, "edr@2s@10": 0.025, "edr@3s@10": 0.016, "fa_at10": 7.88, "median_lead_s_at10": 0.8} {'point': -0.0376, 'ci95': [-0.0532, -0.0036], 'p_better': 0.01}
+{"arm": "g_v3_top50", "S": 0.1452, "recall@5": 0.047, "recall@10": 0.168, "recall@20": 0.221, "edr@1s@10": 0.064, "edr@2s@10": 0.039, "edr@3s@10": 0.022, "fa_at10": 9.93, "median_lead_s_at10": 0.8} {'point': -0.0152, 'ci95': [-0.0361, 0.0074], 'p_better': 0.121}
+{"arm": "lgbm_optuna", "S": 0.1223, "recall@5": 0.049, "recall@10": 0.122, "recall@20": 0.196, "edr@1s@10": 0.042, "edr@2s@10": 0.019, "edr@3s@10": 0.013, "fa_at10": 8.19, "median_lead_s_at10": 0.75} {'point': -0.0381, 'ci95': [-0.0561, 0.0015], 'p_better': 0.032}
+{"arm": "lgbm_v3_repro", "S": 0.1604, "recall@5": 0.1, "recall@10": 0.166, "recall@20": 0.215, "edr@1s@10": 0.06, "edr@2s@10": 0.036, "edr@3s@10": 0.022, "fa_at10": 9.93, "median_lead_s_at10": 0.78} {'point': 0.0, 'ci95': [0.0, 0.0], 'p_better': 0.0}
+{"arm": "xgb_default", "S": 0.1311, "recall@5": 0.045, "recall@10": 0.127, "recall@20": 0.221, "edr@1s@10": 0.039, "edr@2s@10": 0.025, "edr@3s@10": 0.013, "fa_at10": 7.25, "median_lead_s_at10": 0.79} {'point': -0.0293, 'ci95': [-0.0382, 0.0092], 'p_better': 0.138}
+{"arm": "xgb_tuned", "S": 0.1416, "recall@5": 0.063, "recall@10": 0.141, "recall@20": 0.221, "edr@1s@10": 0.052, "edr@2s@10": 0.027, "edr@3s@10": 0.016, "fa_at10": 7.41, "median_lead_s_at10": 0.77} {'point': -0.0188, 'ci95': [-0.0273, 0.022], 'p_better': 0.446}
+{"arm": "T:v3", "S": 0.1604, "recall@5": 0.1, "recall@10": 0.166, "recall@20": 0.215, "edr@1s@10": 0.06, "edr@2s@10": 0.036, "edr@3s@10": 0.022, "fa_at10": 9.93, "median_lead_s_at10": 0.78} None
+{"arm": "T:lgbm_ms", "S": 0.1426, "recall@5": 0.067, "recall@10": 0.133, "recall@20": 0.227, "edr@1s@10": 0.052, "edr@2s@10": 0.038, "edr@3s@10": 0.02, "fa_at10": 8.19, "median_lead_s_at10": 0.8} {'point': -0.0178, 'ci95': [-0.0427, 0.0224], 'p_better': 0.31}
+{"arm": "T:tcn", "S": 0.1437, "recall@5": 0.069, "recall@10": 0.139, "recall@20": 0.223, "edr@1s@10": 0.039, "edr@2s@10": 0.02, "edr@3s@10": 0.013, "fa_at10": 8.51, "median_lead_s_at10": 0.6} {'point': -0.0167, 'ci95': [-0.0478, 0.0369], 'p_better': 0.367}
+{"arm": "T:v3_y11m", "S": 0.1661, "recall@5": 0.121, "recall@10": 0.163, "recall@20": 0.215, "edr@1s@10": 0.041, "edr@2s@10": 0.022, "edr@3s@10": 0.009, "fa_at10": 8.51, "median_lead_s_at10": 0.52} {'point': 0.0057, 'ci95': [-0.0317, 0.041], 'p_better': 0.585}
+{"arm": "T:lgbm_ms_mine_unce", "S": 0.1405, "recall@5": 0.067, "recall@10": 0.133, "recall@20": 0.221, "edr@1s@10": 0.063, "edr@2s@10": 0.042, "edr@3s@10": 0.027, "fa_at10": 7.88, "median_lead_s_at10": 0.93} {'point': -0.0199, 'ci95': [-0.0355, 0.0301], 'p_better': 0.466}
+nested_xgb {0: 'xgb_tuned', 1: 'xgb_tuned', 2: 'xgb_tuned', 3: 'xgb_tuned', 4: 'xgb_tuned'} 0.1416 {'point': -0.0188, 'ci95': [-0.0273, 0.022], 'p_better': 0.446}
+nested_catboost {0: 'catboost_tuned', 1: 'catboost_tuned', 2: 'catboost_tuned', 3: 'catboost_tuned', 4: 'catboost_tuned'} 0.1552 {'point': -0.0052, 'ci95': [-0.0204, 0.0302], 'p_better': 0.619}
+nested_groups {0: 'T:v3', 1: 'g_+relh', 2: 'g_+relh', 3: 'g_+ego', 4: 'g_relh_for_none'} 0.1332 {'point': -0.0272, 'ci95': [-0.0408, 0.0064], 'p_better': 0.095}
+caruana {0: {'T:v3': 1.0}, 1: {'T:lgbm_ms': 0.25, 'T:v3_y11m': 0.5, 'T:tcn': 0.25}, 2: {'T:lgbm_ms': 0.25, 'T:v3_y11m': 0.5, 'T:tcn': 0.25}, 3: {'T:lgbm_ms': 0.3333333333333333, 'T:v3_y11m': 0.16666666666666666, 'catboost_default': 0.16666666666666666, 'T:tcn': 0.3333333333333333}, 4: {'T:lgbm_ms': 0.3333333333333333, 'catboost_default': 0.3333333333333333, 'T:v3': 0.16666666666666666, 'T:tcn': 0.16666666666666666}} 0.1703 {'point': 0.0099, 'ci95': [-0.0166, 0.0461], 'p_better': 0.811}
+equal 0.1729 stack 0.1745
+nested_all {0: 'ens_caruana', 1: 'g_+relh', 2: 'ens_stack', 3: 'ens_stack', 4: 'ens_stack'} 0.1484 {'S': {'point': -0.012, 'ci95': [-0.0338, 0.0261], 'p_better': 0.389}, 'recall@10': {'point': -0.0141, 'ci95': [-0.0415, 0.0252], 'p_better': 0.325}, 'edr@2s@10': {'point': -0.0125, 'ci95': [-0.0233, 0.0062], 'p_better': 0.139}}
+ALLDONE  

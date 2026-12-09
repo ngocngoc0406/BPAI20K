@@ -1,0 +1,7 @@
+fold 0: 461 s
+fold 1: 181 s
+fold 2: 186 s
+fold 3: 186 s
+fold 4: 180 s
+{"arm": "v3", "S": 0.1473, "recall10": 0.15, "edr2s10": 0.027, "window_mAP": 0.617} None
+{"arm": "rel2:early", "S": 0.1787, "recall10": 0.177, "edr2s10": 0.038, "window_mAP": 0.6286, "dmAP_vs_v3": 0.0116} {'point': 0.0313, 'ci95': [-0.0033, 0.0618], 'p_better': 0.957}

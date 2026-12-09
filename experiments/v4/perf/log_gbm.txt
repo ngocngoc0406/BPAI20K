@@ -1,0 +1,6 @@
+prep done in 4.2 min
+[lgbm_v3_repro] 0.5 min
+[xgb_default] 1.4 min
+[xgb_tuned] 3.8 min
+[catboost_default] 1.6 min
+[catboost_tuned] 3.7 min

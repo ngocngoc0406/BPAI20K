@@ -1,0 +1,8 @@
+fold 0: 103 s
+fold 1: 25 s
+fold 2: 22 s
+fold 3: 22 s
+fold 4: 23 s
+{"arm": "v3", "S": 0.0683, "recall10": 0.06, "edr2s10": 0.015, "window_mAP": 0.5298} None
+{"arm": "rel2:late", "S": 0.0917, "recall10": 0.1, "edr2s10": 0.025, "window_mAP": 0.5538, "dmAP_vs_v3": 0.024} {'point': 0.0233, 'ci95': [-0.0142, 0.0616], 'p_better': 0.9}
+{"arm": "ctrl:late_v3seed", "S": 0.0867, "recall10": 0.08, "edr2s10": 0.02, "window_mAP": 0.5415, "dmAP_vs_v3": 0.0117} {'point': 0.0183, 'ci95': [-0.0017, 0.0393], 'p_better': 0.955}
