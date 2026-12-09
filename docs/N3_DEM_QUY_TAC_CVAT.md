@@ -35,7 +35,8 @@ Vẽ khung cho **mọi** xe và người thuộc 6 loại trên mà bạn **nh�
 | Tình huống | Cách làm |
 |---|---|
 | Xe/người rõ ràng | Vẽ |
-| Xe ở xa, nhỏ nhưng nhận ra được hình dạng (kể cả 10–15 điểm ảnh) | Vẽ. Dùng zoom của CVAT |
+| Xe/người ở xa nhưng **hộp ôm sát có diện tích từ khoảng 1000 điểm ảnh vuông trở lên** (cỡ 30 x 33 điểm ảnh trên ảnh 1280 x 720; ví dụ rộng 40, cao 25) và nhận ra được hình dạng | Vẽ. Dùng zoom của CVAT |
+| Xe/người **nhỏ hơn mức đó** (chấm sáng, vệt đèn ở xa tít) | **Không vẽ**, kể cả khi nhận ra là xe. Vòng đầu 4 người lệch nhau chủ yếu ở các vật nhỏ này, nên cần một ngưỡng chung |
 | Chỉ thấy **đèn hậu hoặc đèn pha** của xe, không thấy thân xe | Vẽ khung ôm các đèn và phần thân nhìn thấy, chọn loại gần nhất, tick `uncertain` |
 | Bóng tối, **không chắc có xe/người hay không** | **Không vẽ.** Đừng đoán |
 | Xe bị che một phần (sau xe khác, sau cột) | Vẽ, chỉ ôm **phần nhìn thấy** (xem mục 4) |
