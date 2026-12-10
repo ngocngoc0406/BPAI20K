@@ -50,6 +50,40 @@ div[data-testid="stAlert"] p {line-height: 1.55;}
 .sd-badge {display: inline-block; padding: 5px 14px; border-radius: 6px; font-weight: 700; font-size: 1.05rem; color: #fff;}
 .sd-card {background: #121a2e; border: 1px solid #24304d; border-radius: 10px; padding: 14px 18px; margin-bottom: 10px;}
 .sd-sub {color: #b4c0da; font-size: 1rem; line-height: 1.55; margin-top: -0.2rem; margin-bottom: 1.4rem;}
+.sd-hero {padding: 28px 32px; border-radius: 16px; border: 1px solid #24304d; margin-bottom: 18px;
+  background: radial-gradient(900px 260px at 0% 0%, rgba(56,189,248,.16), transparent),
+              radial-gradient(700px 240px at 100% 100%, rgba(168,85,247,.14), transparent), #0f172a;}
+.sd-hero .eyebrow {color: #7dd3fc; font-size: .8rem; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase;}
+.sd-hero h1 {margin: 6px 0 4px 0; font-size: 2.2rem !important; line-height: 1.2;}
+.sd-hero p {color: #c3cde3; font-size: 1.05rem; line-height: 1.6; margin: 6px 0 0 0; max-width: 900px;}
+.sd-tag {display: inline-block; margin: 12px 8px 0 0; padding: 4px 12px; border-radius: 999px; font-size: .82rem;
+  font-weight: 600; border: 1px solid #334166; color: #c3cde3; background: #121a2e;}
+.sd-pillar {border-radius: 14px; border: 1px solid #24304d; padding: 20px 22px; background: #121a2e; height: 100%;}
+.sd-pillar.sys {border-top: 3px solid #38bdf8;}
+.sd-pillar.n3 {border-top: 3px solid #a855f7;}
+.sd-pillar .kicker {font-size: .78rem; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase;}
+.sd-pillar.sys .kicker {color: #38bdf8;}
+.sd-pillar.n3 .kicker {color: #c084fc;}
+.sd-pillar h3 {border: none !important; margin: 4px 0 6px 0 !important; padding: 0 !important; font-size: 1.3rem !important;}
+.sd-pillar p {color: #b4c0da; margin: 0 0 12px 0; line-height: 1.55;}
+.sd-kpis {display: flex; gap: 10px; flex-wrap: wrap;}
+.sd-kpi {flex: 1 1 140px; background: #0f172a; border: 1px solid #24304d; border-radius: 10px; padding: 10px 14px;}
+.sd-kpi .v {font-size: 1.45rem; font-weight: 700; color: #f1f5f9;}
+.sd-kpi .k {font-size: .82rem; color: #b4c0da; line-height: 1.35;}
+.sd-kpi .s {font-size: .75rem; color: #8592b0; margin-top: 2px;}
+.sd-kpi.good .v {color: #4ade80;}
+.sd-kpi.neutral .v {color: #fbbf24;}
+.sd-step {display: flex; gap: 14px; align-items: flex-start; padding: 10px 0; border-bottom: 1px dashed #24304d;}
+.sd-step .n {flex: 0 0 30px; height: 30px; border-radius: 50%; background: #1e293b; border: 1px solid #a855f7;
+  color: #e9d5ff; font-weight: 700; display: flex; align-items: center; justify-content: center;}
+.sd-step .t {font-weight: 700;}
+.sd-step .d {color: #b4c0da; font-size: .93rem; line-height: 1.5;}
+.sd-verdict {border-radius: 12px; padding: 14px 18px; border: 1px solid #24304d; background: #121a2e; margin-bottom: 10px;}
+.sd-verdict.ok {border-left: 4px solid #22c55e;}
+.sd-verdict.na {border-left: 4px solid #f59e0b;}
+.sd-verdict.neg {border-left: 4px solid #ef4444;}
+.sd-verdict .h {font-weight: 700; font-size: 1.02rem;}
+.sd-verdict .b {color: #b4c0da; font-size: .93rem; line-height: 1.5; margin-top: 4px;}
 </style>
 """
 
@@ -70,6 +104,36 @@ def header(title: str, subtitle: str = "") -> None:
     st.title(title)
     if subtitle:
         st.markdown(f'<div class="sd-sub">{subtitle}</div>', unsafe_allow_html=True)
+
+
+def hero(eyebrow: str, title: str, text: str, tags: list[str] = ()) -> None:
+    t = "".join(f'<span class="sd-tag">{x}</span>' for x in tags)
+    st.markdown(f'<div class="sd-hero"><div class="eyebrow">{eyebrow}</div><h1>{title}</h1><p>{text}</p>{t}</div>',
+                unsafe_allow_html=True)
+
+
+def kpis(items: list[tuple]) -> str:
+    """HTML row of KPI tiles; items = (value, label, sub, tone) with tone in {'', 'good', 'neutral'}."""
+    cells = "".join(f'<div class="sd-kpi {tone}"><div class="v">{v}</div><div class="k">{k}</div><div class="s">{s}</div></div>'
+                    for v, k, s, tone in items)
+    return f'<div class="sd-kpis">{cells}</div>'
+
+
+def steps(items: list[tuple[str, str]]) -> None:
+    st.markdown("".join(f'<div class="sd-step"><div class="n">{i}</div><div><div class="t">{t}</div><div class="d">{d}</div></div></div>'
+                        for i, (t, d) in enumerate(items, 1)), unsafe_allow_html=True)
+
+
+def link(path: str, label: str, icon: str | None = None) -> None:
+    """st.page_link that degrades to plain text when the page runs outside the navigation (e.g. tests)."""
+    try:
+        st.page_link(path, label=label, icon=icon)
+    except Exception:  # noqa: BLE001
+        st.markdown(f"**{label}**")
+
+
+def verdict(tone: str, head: str, body: str) -> None:
+    st.markdown(f'<div class="sd-verdict {tone}"><div class="h">{head}</div><div class="b">{body}</div></div>', unsafe_allow_html=True)
 
 
 def level_pill(level: str, cautious: bool = False) -> str:

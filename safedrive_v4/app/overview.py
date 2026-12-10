@@ -1,4 +1,4 @@
-"""Overview page (default page of the navigation in Home.py)."""
+"""Overview page (default page of the navigation in Home.py): the two pillars, the system and N3-07A, then quick access."""
 from __future__ import annotations
 
 import sys
@@ -8,40 +8,73 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 import streamlit as st  # noqa: E402
 
-from safedrive_v4.app.ui import header, page, store_banner, stores  # noqa: E402
+from safedrive_v4.app import facts as F  # noqa: E402
+from safedrive_v4.app.ui import hero, kpis, link, page, store_banner, stores  # noqa: E402
 
 page("Tổng quan")
-header("SafeDrive AI V4", "Trợ lý an toàn lái xe từ camera hành trình")
-st.markdown("""
-Hệ thống hiểu tình huống giao thông quanh xe từ video dashcam, **ước lượng nguy cơ va chạm**, **nói rõ khi bằng chứng còn yếu**,
-giải thích mỗi cảnh báo bằng các vật thể, quan hệ và khung hình liên quan, lưu lại các khoảnh khắc nguy hiểm để xem lại và tóm tắt
-từng chuyến đi.
-""")
+hero("SafeDrive AI V4",
+     "Trợ lý an toàn lái xe từ camera hành trình",
+     "Hệ thống ước lượng nguy cơ va chạm từ video dashcam, nói rõ khi bằng chứng còn yếu và giải thích từng cảnh báo. Đề tài N3-07A "
+     "bổ sung phần dữ liệu: chọn đúng khung hình để gán nhãn, giúp mô hình học nhanh hơn với cùng ngân sách.",
+     ["Hệ thống trợ lý lái xe", "Đề tài N3-07A", "Chạy cục bộ trên máy"])
+
+h, e9, e10 = F.heldout_v3(), F.e9(), F.e10()
+left, right = st.columns(2, gap="large")
+
+with left:
+    items = []
+    if h:
+        s10 = h["streaming"]["@10FA"]
+        items = [(F.num(h["window"]["roc_auc"]), "ROC-AUC trên held-out", "224 video chưa từng dùng", ""),
+                 (f"{s10['recall']:.0%}", "Sự kiện được cảnh báo", f"ở {F.num(s10['fa_per_hour'], 1)} báo động giả/giờ", "neutral"),
+                 ("5", "Mức cảnh báo", "kể cả \"thiếu bằng chứng\"", "")]
+    st.markdown('<div class="sd-pillar sys"><div class="kicker">Hệ thống</div><h3>Phát hiện → dự báo → giải thích</h3>'
+                "<p>Nhận diện và theo dõi phương tiện, học chuyển động theo thời gian, ước lượng rủi ro bằng mô hình V3 đóng băng, "
+                "dựng đồ thị cảnh để giải thích, lưu sự kiện để xem lại.</p>" + kpis(items) + "</div>", unsafe_allow_html=True)
+    st.write("")
+    link("system.py", label="Xem kiến trúc hệ thống", icon=":material/account_tree:")
+    link("pages/1_Live_Driving_Assistant.py", label="Mở trợ lý lái xe trực tiếp", icon=":material/directions_car:")
+
+with right:
+    items = []
+    if e9 and e10:
+        p2, q1 = e10["primary"]["P2"], e9["primary"]["Q1"]["auc"]
+        ftt = e9.get("cost_quality", {}).get("frames_to_target", {})
+        r, u = ftt.get("I1_random"), ftt.get("I2_uncertainty")
+        items = [(f"{p2['estimate']:+.3f}".replace(".", ","), "AUC-mAP so với ngẫu nhiên", "E10 xác nhận · CI > 0", "good"),
+                 (f"{q1['estimate']:+.3f}".replace(".", ","), "AUC-mAP so với ngẫu nhiên", "E9 thí nghiệm chính", "good")]
+        if r and u:
+            items.append((f"−{1 - u / r:.0%}", "Số khung cần gán", "để đạt mAP cuối của ngẫu nhiên", "good"))
+    st.markdown('<div class="sd-pillar n3"><div class="kicker">Đề tài N3-07A</div><h3>Chọn dữ liệu khó để gán nhãn</h3>'
+                "<p>Chọn khung theo độ bất định hoặc điểm rủi ro giúp mô hình học tốt hơn chọn ngẫu nhiên ở cùng ngân sách. "
+                "Kết quả từ hai thí nghiệm khoá protocol trước, mô phỏng trên Nexar dev.</p>" + kpis(items) + "</div>",
+                unsafe_allow_html=True)
+    st.write("")
+    link("n3_research.py", label="Xem kết quả N3-07A", icon=":material/science:")
+    link("pages/9_N3_Studio.py", label="Mở Studio chọn mẫu", icon=":material/filter_center_focus:")
+
+st.subheader("Hoạt động trên máy này")
 ev, ts = stores()
-store_banner(ev)
 trips = ts.list()
 c1, c2, c3 = st.columns(3)
 c1.metric("Chuyến đi", len(trips))
 c2.metric("Sự kiện chờ xem lại", sum(e.status == "unreviewed" for e in ev.all()))
 c3.metric("Giờ lái thực tế đã ghi", f"{sum(t.get('duration_s', 0) for t in trips if t.get('counts_as_real_driving')) / 3600:.1f}")
+store_banner(ev)
 
-st.subheader("Các màn hình")
-st.markdown("""
-| Màn hình | Bạn làm gì ở đó |
-|---|---|
-| **Trợ lý lái xe trực tiếp** | Kết nối camera (hoặc phát video demo) và theo dõi rủi ro, cảnh báo, chất lượng đầu vào theo thời gian thực |
-| **Phân tích video** | Phân tích trọn một video dashcam đã quay |
-| **Đồ thị cảnh giao thông** | Xem phương tiện nào đang tương tác với xe mình, từ khi nào, bằng chứng thay đổi ra sao |
-| **Giải thích rủi ro** | Mở một cảnh báo: vật thể, quan hệ, chuỗi suy luận, yếu tố đóng góp, khung hình bằng chứng, độ bất định |
-| **Bộ nhớ suýt va chạm** | Xem lại sự kiện (trước / trong / sau), xác nhận hoặc bác bỏ, gán nhãn và xuất dữ liệu |
-| **Báo cáo chuyến đi** | Dòng thời gian sự kiện, giải thích và giới hạn; tải PDF / JSON |
-| **Chẩn đoán mô hình & hệ thống** | Nguồn gốc mô hình, kết quả đánh giá, độ trễ, tài nguyên |
-| **Gán nhãn thông minh** | Gán nhãn có bằng chứng, nhiều người gán, đồng thuận |
-| **Studio chọn mẫu** | Chọn khung nên gán nhãn theo rủi ro / bất định / bối cảnh, xem lý do từng khung, xuất gói ảnh mù, đối chiếu phiếu (điều phối viên) |
-| **Phiếu đánh giá mù** | Người gán nhãn chấm độ khó từng clip mà không thấy điểm mô hình |
-""")
-st.info("**Mô hình rủi ro tốt đến đâu?** Trên 224 video Nexar held-out, hệ thống bắt được khoảng 12 % va chạm / suýt va chạm ở mức "
-        "khoảng 9 báo động giả mỗi giờ, và dưới 5 % được báo trước ít nhất 2 giây. SafeDrive là công cụ hỗ trợ nhận biết và xem lại, "
-        "không phải hệ thống an toàn: nó không bao giờ phanh hay đánh lái. Chi tiết ở trang Chẩn đoán.")
-st.caption("App luôn dùng mô hình V3 đóng băng. Các mô hình thử nghiệm (rel2, độ sâu, DINOv2) chỉ là kết quả nghiên cứu trên dev, "
-           "chưa được xác nhận nên không chạy trong app (xem docs/SAFEDRIVE_V4_PERF_REPORT.md).")
+st.subheader("Bắt đầu từ đâu")
+GO = [("pages/2_Video_Analysis.py", "Phân tích video", ":material/movie:", "Phân tích trọn một video dashcam đã quay."),
+      ("pages/4_Risk_Explanation.py", "Giải thích rủi ro", ":material/search:", "Vì sao hệ thống cảnh báo: vật thể, quan hệ, khung bằng chứng."),
+      ("pages/5_Near_Miss_Memory.py", "Bộ nhớ suýt va chạm", ":material/history:", "Xem lại, xác nhận hoặc bác bỏ sự kiện."),
+      ("pages/6_Trip_Report.py", "Báo cáo chuyến đi", ":material/description:", "Dòng thời gian sự kiện; tải PDF / JSON."),
+      ("pages/10_K3_Blind.py", "Phiếu đánh giá mù", ":material/edit_note:", "Người gán nhãn chấm độ khó, không thấy điểm mô hình."),
+      ("pages/7_Diagnostics.py", "Chẩn đoán", ":material/monitor_heart:", "Nguồn gốc mô hình, độ trễ, tài nguyên.")]
+cols = st.columns(3)
+for i, (path, label, icon, desc) in enumerate(GO):
+    with cols[i % 3]:
+        with st.container(border=True):
+            link(path, label=label, icon=icon)
+            st.caption(desc)
+
+st.caption("App luôn dùng mô hình V3 đóng băng. Các mô hình thử nghiệm chỉ là kết quả nghiên cứu trên dev, chưa được xác nhận nên không "
+           "chạy trong app. SafeDrive là công cụ hỗ trợ nhận biết và xem lại, không phải hệ thống an toàn được chứng nhận.")
