@@ -84,6 +84,36 @@ div[data-testid="stAlert"] p {line-height: 1.55;}
 .sd-verdict.neg {border-left: 4px solid #ef4444;}
 .sd-verdict .h {font-weight: 700; font-size: 1.02rem;}
 .sd-verdict .b {color: #b4c0da; font-size: .93rem; line-height: 1.5; margin-top: 4px;}
+.sd-flow {display: flex; align-items: stretch; gap: 0; margin: 8px 0 6px 0; flex-wrap: wrap;}
+.sd-flow .card {flex: 1 1 0; min-width: 150px; background: #121a2e; border: 1px solid #24304d; border-radius: 12px;
+  padding: 16px 16px 14px 16px; text-align: center;}
+.sd-flow .arrow {flex: 0 0 34px; display: flex; align-items: center; justify-content: center; color: #64748b; font-size: 1.6rem;}
+.sd-flow .num {width: 38px; height: 38px; border-radius: 50%; margin: 0 auto 8px auto; display: flex; align-items: center;
+  justify-content: center; font-weight: 800; font-size: 1.1rem; color: #0b1020;}
+.sd-flow.sys .num {background: #38bdf8;}
+.sd-flow.n3 .num {background: #c084fc;}
+.sd-flow .t {font-weight: 700; font-size: 1.05rem; color: #f1f5f9;}
+.sd-flow .d {color: #b4c0da; font-size: .9rem; line-height: 1.45; margin-top: 4px;}
+.sd-section {display: flex; align-items: center; gap: 12px; margin: 34px 0 6px 0;}
+.sd-section .badge {padding: 3px 12px; border-radius: 999px; font-size: .78rem; font-weight: 800; letter-spacing: 1px;
+  text-transform: uppercase;}
+.sd-section .badge.sys {background: rgba(56,189,248,.15); color: #7dd3fc; border: 1px solid #38bdf8;}
+.sd-section .badge.n3 {background: rgba(168,85,247,.15); color: #d8b4fe; border: 1px solid #a855f7;}
+.sd-section .badge.neu {background: rgba(148,163,184,.12); color: #cbd5e1; border: 1px solid #64748b;}
+.sd-section .title {font-size: 1.5rem; font-weight: 750; color: #f1f5f9;}
+.sd-lead {color: #c3cde3; font-size: 1.05rem; line-height: 1.6; margin: 0 0 12px 0; max-width: 920px;}
+.sd-big {background: #121a2e; border: 1px solid #24304d; border-radius: 14px; padding: 20px 22px; height: 100%;}
+.sd-big .v {font-size: 2.4rem; font-weight: 800; line-height: 1.1;}
+.sd-big .v.sys {color: #38bdf8;} .sd-big .v.n3 {color: #c084fc;} .sd-big .v.warn {color: #fbbf24;}
+.sd-big .k {font-size: 1rem; font-weight: 600; color: #f1f5f9; margin-top: 6px;}
+.sd-big .s {font-size: .88rem; color: #b4c0da; line-height: 1.5; margin-top: 4px;}
+.sd-bar {margin: 10px 0;}
+.sd-bar .lbl {display: flex; justify-content: space-between; font-size: .95rem; color: #e2e8f0; margin-bottom: 4px;}
+.sd-bar .track {background: #0f172a; border: 1px solid #24304d; border-radius: 8px; height: 26px; overflow: hidden;}
+.sd-bar .fill {height: 100%; border-radius: 7px;}
+.sd-problem {background: #121a2e; border: 1px solid #24304d; border-radius: 12px; padding: 16px 18px; height: 100%;}
+.sd-problem .t {font-weight: 700; font-size: 1.05rem; color: #f1f5f9;}
+.sd-problem .d {color: #b4c0da; font-size: .93rem; line-height: 1.55; margin-top: 6px;}
 </style>
 """
 
@@ -122,6 +152,36 @@ def kpis(items: list[tuple]) -> str:
 def steps(items: list[tuple[str, str]]) -> None:
     st.markdown("".join(f'<div class="sd-step"><div class="n">{i}</div><div><div class="t">{t}</div><div class="d">{d}</div></div></div>'
                         for i, (t, d) in enumerate(items, 1)), unsafe_allow_html=True)
+
+
+def flow(kind: str, items: list[tuple[str, str]]) -> None:
+    """Numbered left-to-right steps with arrows; kind = 'sys' (blue) or 'n3' (purple)."""
+    parts = []
+    for i, (t, d) in enumerate(items, 1):
+        if i > 1:
+            parts.append('<div class="arrow">&#8594;</div>')
+        parts.append(f'<div class="card"><div class="num">{i}</div><div class="t">{t}</div><div class="d">{d}</div></div>')
+    st.markdown(f'<div class="sd-flow {kind}">{"".join(parts)}</div>', unsafe_allow_html=True)
+
+
+def section(kind: str, badge: str, title: str, lead: str = "") -> None:
+    st.markdown(f'<div class="sd-section"><span class="badge {kind}">{badge}</span><span class="title">{title}</span></div>'
+                + (f'<div class="sd-lead">{lead}</div>' if lead else ""), unsafe_allow_html=True)
+
+
+def big(value: str, label: str, sub: str = "", tone: str = "sys") -> str:
+    return f'<div class="sd-big"><div class="v {tone}">{value}</div><div class="k">{label}</div><div class="s">{sub}</div></div>'
+
+
+def bars(rows: list[tuple[str, float, str, str]], vmax: float) -> str:
+    """Horizontal comparison bars: rows = (label, value, value_text, colour)."""
+    return "".join(f'<div class="sd-bar"><div class="lbl"><span>{lab}</span><b>{txt}</b></div><div class="track">'
+                   f'<div class="fill" style="width:{max(2.0, 100 * v / vmax):.1f}%;background:{col}"></div></div></div>'
+                   for lab, v, txt, col in rows)
+
+
+def problem(title: str, text: str) -> str:
+    return f'<div class="sd-problem"><div class="t">{title}</div><div class="d">{text}</div></div>'
 
 
 def link(path: str, label: str, icon: str | None = None) -> None:
