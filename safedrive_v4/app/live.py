@@ -74,6 +74,8 @@ class V4LiveController:
         from src.features.ego_motion import EGO_LAYOUT
         from src.features.motion_features import MOTION_FEATURES
         from src.live.recorder import EventRecorder, RecorderConfig
+        from src.preprocessing.frame_extractor import resize_width
+        from src.visualization.overlay import draw_frame
         try:
             self.state = {"status": "starting"}
             eng = _engine_cls()(model_dir)
@@ -91,6 +93,7 @@ class V4LiveController:
             trip_id = ts.new_id(trip_name)
             cols = {n: MOTION_FEATURES.index(n) for n in ("flow_mag_mean", "flow_dx_median", "brightness", "mean_det_conf")}
             fps_hist: deque = deque(maxlen=30)
+            hist_p: list = []                       # (t, p) of the last 30 s, for the risk chart on the page
             last_level, active, traces = None, None, []
             rep_tracks, rep_H, rep_scene = [], [], []   # exact replay of the scene graph later (bounded by the session length)
             t_prev = time.time()
@@ -161,10 +164,12 @@ class V4LiveController:
                     self._close(active)
                     active = None
                 self.timeline.append(row)
+                hist_p.append((round(float(res.t), 2), round(float(row["p"]), 4)))
+                hist_p = [x for x in hist_p if x[0] >= res.t - 30.0]
                 fps_hist.append(now - t_prev)
                 t_prev = now
                 with self.lock:
-                    self.frame = res.frame
+                    self.frame = draw_frame(resize_width(frame, eng.width), rows)   # boxes only (no English header)
                     self._overlay = (rows, eng.last["level"], eng.last["risk_score"], eng.last["p"], res.t, eng.width)
                     self.state = {"status": "running", "t": res.t, "level": row["level"], "cautious": row["cautious"], "p": row["p"],
                                   "reliability": row["reliability"], "kg_evidence": row["kg_risk_expectation"],
@@ -172,7 +177,9 @@ class V4LiveController:
                                   "latency_ms": {**{k: round(v, 1) for k, v in res.timings_ms.items()},
                                                  "v4_graph_reasoning": round(pipe.latency["graph"][-1] + pipe.latency["reasoning"][-1], 2)},
                                   "n_objects": int(res.n_objects), "events": len(self.events), "trip_id": trip_id,
-                                  "explanation": [" -> ".join(p) for p in (tr.kg_paths if tr else [])][:2] or self.state.get("explanation", [])}
+                                  "explanation": [" -> ".join(p) for p in (tr.kg_paths if tr else [])][:2] or self.state.get("explanation", []),
+                                  "thr_moderate": pipe.policy.mod, "thr_high": pipe.policy.high,
+                                  "history": hist_p.copy()}
             if active is not None:
                 active.category_auto = auto_category(active.level_peak, active.cautious, active.kg_evidence_peak)
                 self._close(active)
@@ -215,7 +222,8 @@ class V4LiveController:
         from src.preprocessing.frame_extractor import resize_width
         from src.visualization.overlay import draw_frame
         rows, level, risk, p, t, width = ov
-        return draw_frame(resize_width(item[2], width), rows, level, risk, p, t)
+        # boxes only: the level / score are shown in Vietnamese on the page (cv2 text cannot render Vietnamese)
+        return draw_frame(resize_width(item[2], width), rows)
 
     def stream_url(self, port: int = 8503) -> str:
         """Start (once) a localhost-only MJPEG server for the live view and return its URL. Streamlit re-drawing one image per

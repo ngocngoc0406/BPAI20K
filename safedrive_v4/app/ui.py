@@ -184,6 +184,142 @@ def problem(title: str, text: str) -> str:
     return f'<div class="sd-problem"><div class="t">{title}</div><div class="d">{text}</div></div>'
 
 
+LIGHT_VI = {"Normal": "ban ngày", "Twilight": "chạng vạng", "Dark": "ban đêm", "Bright": "nắng gắt"}
+WEATHER_VI = {"Clear": "trời quang", "Cloudy": "nhiều mây", "Rain": "mưa", "Snow": "tuyết"}
+SCENE_VI = {"Urban": "nội đô", "Highway": "cao tốc", "Sub-urban": "ngoại ô", "Rural": "nông thôn", "Industrial": "khu công nghiệp",
+            "Nature": "thiên nhiên", "Other": "khác"}
+SRC_LIB, SRC_OWN, SRC_CAM = "Video có sẵn (1.276 clip)", "Video của bạn", "Camera"
+
+
+@st.cache_data(show_spinner="Đang nạp danh sách video…")
+def video_catalog() -> list[dict]:
+    from safedrive_v4.app.core import dev_catalog
+    return list(dev_catalog())
+
+
+def describe_video(d: dict) -> str:
+    kind = (f"có va chạm / suýt va chạm ở giây {d['event_s']:.0f}" if d["label"] == 1 and d["event_s"] else
+            "có va chạm / suýt va chạm" if d["label"] == 1 else "lái xe bình thường")
+    extra = " · ".join(x for x in (LIGHT_VI.get(d["light"], ""), WEATHER_VI.get(d["weather"], ""), SCENE_VI.get(d["scene"], "")) if x)
+    return f"{d['id']} · {kind}" + (f" · {extra}" if extra else "")
+
+
+@st.cache_data(show_spinner=False, max_entries=64)
+def video_info(path: str, mtime: int = 0) -> dict | None:
+    """Displayed size (after the file's rotation flag), fps and duration of a video file; None when it cannot be read."""
+    cap = cv2.VideoCapture(str(path))
+    try:
+        ok, fr = cap.read()
+        if not ok or fr is None:
+            return None
+        fps = cap.get(cv2.CAP_PROP_FPS) or 0.0
+        n = cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0.0
+        h, w = fr.shape[:2]
+        return {"w": int(w), "h": int(h), "fps": float(fps), "dur": float(n / fps) if fps else 0.0}
+    finally:
+        cap.release()
+
+
+def show_video_info(path: str) -> dict | None:
+    """One line about the chosen file + plain warnings when it is far from the dashcam videos the model learnt from."""
+    info = video_info(path, Path(path).stat().st_mtime_ns if Path(path).exists() else 0)
+    if info is None:
+        st.error("Không đọc được video này. Hãy thử chuyển sang mp4 (H.264) rồi tải lại.")
+        return None
+    st.caption(f"Video: {info['w']}×{info['h']} · {info['fps']:.0f} khung/giây · {info['dur']:.0f} giây")
+    if info["h"] > info["w"]:
+        st.warning("Đây là **video quay dọc**. Hệ thống vẫn chạy, nhưng mô hình chỉ học trên video camera hành trình **ngang**, nên điểm "
+                   "nguy cơ kém tin cậy. Nên quay ngang, gắn điện thoại cố định hướng thẳng phía trước.")
+    elif info["fps"] and info["fps"] < 15:
+        st.warning("Tốc độ khung hình thấp (dưới 15 khung/giây): chuyển động bị giật nên điểm nguy cơ kém tin cậy.")
+    if info["dur"] > 600:
+        st.info("Video dài hơn 10 phút: chỉ 10 phút đầu được phân tích.")
+    return info
+
+
+def video_picker(key: str, disabled: bool = False, camera: bool = False, own_kinds: tuple[str, ...] = ("demo_video", "controlled_test",
+                                                                                                         "real_driving")) -> dict:
+    """One video source chooser for every page: any of the 1,276 dev clips (filters + random), an uploaded / local file, or a
+    camera. Held-out clips are never listed and are refused by file name. Returns
+    {mode: 'library'|'own'|'camera', path, video_id, label, kind, camera_idx}."""
+    from safedrive_v4.app.core import check_not_heldout
+    from safedrive_v4.frame_al.heldout_guard import HeldOutVideo
+    modes = [SRC_LIB, SRC_OWN] + ([SRC_CAM] if camera else [])
+    mode = st.radio("Nguồn video", modes, horizontal=True, disabled=disabled, key=f"{key}_mode",
+                    help="Video có sẵn: clip dashcam của bộ dữ liệu Nexar. Video của bạn: tải lên hoặc dán đường dẫn tới file."
+                         + (" Camera: webcam hoặc camera hành trình nối vào máy." if camera else ""))
+    out = {"mode": "library", "path": None, "video_id": None, "label": None, "kind": "demo_video", "camera_idx": 0}
+    if mode == SRC_LIB:
+        cat = video_catalog()
+        f1, f2, f3 = st.columns(3)
+        want = f1.selectbox("Loại tình huống", ["Tất cả", "Có va chạm / suýt va chạm", "Lái xe bình thường"], disabled=disabled,
+                            key=f"{key}_want")
+        light = f2.selectbox("Ánh sáng", ["Tất cả"] + [LIGHT_VI[k] for k in ("Normal", "Twilight", "Dark", "Bright")], disabled=disabled,
+                             key=f"{key}_light")
+        scene = f3.selectbox("Bối cảnh", ["Tất cả"] + [SCENE_VI[k] for k in ("Urban", "Highway", "Sub-urban", "Rural", "Industrial", "Other")],
+                             disabled=disabled, key=f"{key}_scene")
+        sel = [d for d in cat
+               if (want == "Tất cả" or (d["label"] == 1) == want.startswith("Có"))
+               and (light == "Tất cả" or LIGHT_VI.get(d["light"]) == light)
+               and (scene == "Tất cả" or SCENE_VI.get(d["scene"]) == scene)]
+        by_id = {d["id"]: d for d in sel}
+        ids = list(by_id)
+        cur = st.session_state.get(f"{key}_pick", DEMO_CLIP)
+        if cur not in by_id and ids:
+            cur = ids[0]
+        v1, v2 = st.columns([5, 1], vertical_alignment="bottom")
+        if v2.button("Ngẫu nhiên", use_container_width=True, disabled=disabled or not ids, key=f"{key}_rnd",
+                     help="Chọn một video bất kỳ trong danh sách"):
+            import random
+            cur = random.choice(ids)
+        if ids:
+            pick = v1.selectbox(f"Chọn video ({len(ids)} video phù hợp)", ids, index=ids.index(cur), format_func=lambda i: describe_video(by_id[i]),
+                                disabled=disabled)
+            st.session_state[f"{key}_pick"] = pick
+            out.update(path=by_id[pick]["path"], video_id=pick, label=f"demo_{pick}")
+        else:
+            st.info("Không có video nào khớp bộ lọc.")
+        st.caption("224 clip được giữ riêng để chấm điểm cuối không có trong danh sách.")
+    elif mode == SRC_OWN:
+        out["mode"] = "own"
+        u1, u2 = st.columns(2)
+        up = u1.file_uploader("Tải video lên", type=["mp4", "avi", "mov", "mkv"], disabled=disabled, key=f"{key}_up",
+                              help="Video dashcam quay phía trước xe. File được lưu vào thư mục dữ liệu của app.")
+        typed = u2.text_input("…hoặc dán đường dẫn tới file trên máy", "", disabled=disabled, key=f"{key}_path",
+                              placeholder=r"ví dụ D:\Videos\chuyen_di.mp4").strip().strip('"')
+        cand = None
+        if up is not None:
+            ev, _ = stores()
+            tmp = ev.root / "uploads"
+            tmp.mkdir(parents=True, exist_ok=True)
+            cand = tmp / Path(up.name).name
+            if not cand.exists() or cand.stat().st_size != up.size:
+                cand.write_bytes(up.getbuffer())
+        elif typed:
+            cand = Path(typed)
+            if not cand.is_file():
+                st.error("Không tìm thấy file theo đường dẫn này.")
+                cand = None
+        if cand is not None:
+            try:
+                check_not_heldout(cand.stem)
+                out.update(path=str(cand), label=f"video_{cand.stem}"[:40])
+                if show_video_info(str(cand)) is None:
+                    out["path"] = None
+            except HeldOutVideo:
+                st.error("Video này được giữ riêng để chấm điểm cuối, không dùng trong app. Hãy chọn video khác.")
+        out["kind"] = st.selectbox("Loại video", list(own_kinds), format_func=lambda k: KIND_TEXT.get(k, k), disabled=disabled,
+                                   key=f"{key}_kind", help="'Lái xe thực tế' chỉ dùng cho video thu thập đã có đồng ý")
+    else:
+        out["mode"] = "camera"
+        a, b = st.columns(2)
+        out["camera_idx"] = int(a.number_input("Số camera (0 = camera mặc định)", 0, 9, 0, disabled=disabled, key=f"{key}_cam"))
+        out["kind"] = b.selectbox("Mục đích", ["live_camera_test", "real_driving"], format_func=lambda k: KIND_TEXT.get(k, k),
+                                  disabled=disabled, key=f"{key}_ckind", help="'Lái xe thực tế' chỉ dùng cho phiên thu thập đã có đồng ý")
+        out["label"] = "live"
+    return out
+
+
 def link(path: str, label: str, icon: str | None = None) -> None:
     """st.page_link that degrades to plain text when the page runs outside the navigation (e.g. tests)."""
     try:

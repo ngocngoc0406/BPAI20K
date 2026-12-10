@@ -120,6 +120,24 @@ def check_not_heldout(video_id: str) -> None:
         raise HeldOutVideo(f"video {video_id} is held-out (final evaluation only); use a dev video")
 
 
+@lru_cache(maxsize=1)
+def dev_catalog() -> tuple[dict, ...]:
+    """Every Nexar video that is on disk and NOT held-out (sorted by id), with the human label and scene metadata.
+    Used to let the user pick any dev video in the app; held-out clips never appear here."""
+    from src.data.dataset_loader import load_dataset
+    from src.utils.config import load_config as v3cfg
+    from src.utils.config import resolve as v3res
+    c, held = v3cfg(), _heldout()
+    out = []
+    for r in load_dataset(v3res(c["paths"]["annotations"]), v3res(c["paths"]["raw_dir"])):
+        if r.video_id in held or not r.available:
+            continue
+        out.append({"id": r.video_id, "path": str(r.path), "label": int(r.label), "event_s": r.time_of_event,
+                    "light": str(r.meta.get("light_conditions") or ""), "weather": str(r.meta.get("weather") or ""),
+                    "scene": str(r.meta.get("scene") or "")})
+    return tuple(sorted(out, key=lambda d: d["id"]))
+
+
 def _video_of(video_id: str) -> str | None:
     check_not_heldout(video_id)
     from src.data.dataset_loader import load_dataset

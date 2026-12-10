@@ -8,56 +8,41 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 import pandas as pd  # noqa: E402
 import streamlit as st  # noqa: E402
 
-from safedrive_v4.app.ui import (CATEGORY_TEXT, DEMO_CLIP, KIND_TEXT, LEVEL_STYLE, STATUS_TEXT, header, page, pipeline,  # noqa: E402
-                                 store_banner, stores)
+from safedrive_v4.app.ui import (CATEGORY_TEXT, KIND_TEXT, LEVEL_STYLE, STATUS_TEXT, header, page, pipeline,  # noqa: E402
+                                 stores, video_picker)
 
 page("Phân tích video")
-header("Phân tích video", "Phân tích trọn một video: đồ thị cảnh, suy luận, rủi ro và giải thích cho từng bước 0,1 giây.")
+header("Phân tích video", "Chọn một video bất kỳ: AI xem toàn bộ, đánh dấu những lúc nguy hiểm và giải thích vì sao.")
 ev, ts = stores()
-store_banner(ev)
-NEXAR, FILE, UPLOAD = ("Clip demo Nexar (nhanh: phần nhận thức đã có sẵn trong cache)",
-                       "File video trên máy này (chạy đầy đủ nhận thức: YOLO + ByteTrack)", "Tải video lên")
-src = st.radio("Đầu vào", [NEXAR, FILE, UPLOAD], horizontal=False)
-if src == NEXAR:
-    vid = st.text_input("Mã clip Nexar", DEMO_CLIP, help="Gõ mã 5 chữ số của một video dev, ví dụ 00071. Có 1.276 video dev trong khoảng 00000–02137; 224 video held-out bị chặn.")
-    if st.button("Phân tích", type="primary"):
-        from safedrive_v4.app.core import analyze_cached
-        from safedrive_v4.frame_al.heldout_guard import HeldOutVideo
-        try:
-            with st.spinner("Đồ thị cảnh · suy luận · rủi ro · giải thích…"):
-                r = analyze_cached(vid.strip(), ev, pipeline())
-            st.session_state["trip_id"] = r["trip_id"]
-        except HeldOutVideo:
-            st.error("Mã này là video held-out (chỉ dùng để chấm điểm cuối), không dùng làm demo. Hãy chọn một video dev khác, ví dụ 00071.")
-        except FileNotFoundError:
-            st.error(f"Không có clip {vid.strip()}: mã gồm 5 chữ số trong khoảng 00000–02137.")
-else:
-    path = None
-    if src == FILE:
-        path = st.text_input("Đường dẫn tới file video", "")
-    else:
-        up = st.file_uploader("Video dashcam", type=["mp4", "avi", "mov", "mkv"])
-        if up is not None:
-            tmp = ev.root / "uploads"
-            tmp.mkdir(parents=True, exist_ok=True)
-            path = str(tmp / up.name)
-            Path(path).write_bytes(up.getbuffer())
-    kind = st.selectbox("Loại dữ liệu", ["demo_video", "controlled_test", "real_driving"], format_func=lambda k: KIND_TEXT.get(k, k),
-                        help="'Lái xe thực tế' chỉ dùng cho video thu thập đã có đồng ý; loại khác không bao giờ được tính là lái xe thực tế")
-    if st.button("Phân tích", type="primary", disabled=not path):
-        if not Path(path).exists():
-            st.error("Không tìm thấy file.")
-            st.stop()
-        from safedrive_v4.app.core import analyze_video
-        bar = st.progress(0.0, "đang bắt đầu")
-        from safedrive_v4.frame_al.heldout_guard import HeldOutVideo
-        try:
-            r = analyze_video(path, ev, kind, pipeline(), lambda f, m: bar.progress(min(max(f, 0.0), 1.0), m))
-        except HeldOutVideo:
-            st.error("Mã này là video held-out (chỉ dùng để chấm điểm cuối), không dùng làm demo. Hãy chọn một video dev khác, ví dụ 00071.")
-            st.stop()
-        bar.progress(1.0, "xong")
+with st.container(border=True):
+    pk = video_picker("analysis")
+    if pk["mode"] == "library":
+        st.caption("Video có sẵn chạy nhanh: phần nhận diện vật thể đã được tính trước. Video của bạn chạy đầy đủ (YOLO + ByteTrack), "
+                   "mất khoảng bằng độ dài video hoặc lâu hơn nếu máy không có GPU.")
+    _, bcol = st.columns([3, 1])
+    go_ = bcol.button("Phân tích", type="primary", use_container_width=True, disabled=not pk["path"])
+if go_:
+    from safedrive_v4.frame_al.heldout_guard import HeldOutVideo
+    try:
+        if pk["mode"] == "library":
+            from safedrive_v4.app.core import analyze_cached
+            with st.spinner(f"Đang phân tích video {pk['video_id']}…"):
+                r = analyze_cached(pk["video_id"], ev, pipeline())
+        else:
+            if not Path(pk["path"]).exists():
+                st.error("Không tìm thấy file.")
+                st.stop()
+            from safedrive_v4.app.core import analyze_video
+            bar = st.progress(0.0, "đang bắt đầu")
+            r = analyze_video(pk["path"], ev, pk["kind"], pipeline(), lambda f, m: bar.progress(min(max(f, 0.0), 1.0), m))
+            bar.progress(1.0, "xong")
         st.session_state["trip_id"] = r["trip_id"]
+    except HeldOutVideo:
+        st.error("Video này được giữ riêng để chấm điểm cuối, không dùng trong app. Hãy chọn video khác.")
+        st.stop()
+    except FileNotFoundError:
+        st.error("Không tìm thấy dữ liệu cho video này.")
+        st.stop()
 
 tid = st.session_state.get("trip_id")
 if tid:
