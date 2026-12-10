@@ -10,14 +10,10 @@ import cv2  # noqa: E402
 import plotly.graph_objects as go  # noqa: E402
 import streamlit as st  # noqa: E402
 
-from safedrive_v4.app.ui import LEVEL_COLOR, LEVEL_STYLE, intro, link, page, stores, video_picker  # noqa: E402
+from safedrive_v4.app.ui import LEVEL_COLOR, LEVEL_STYLE, head, open_page, page, path_vi, stores, video_picker  # noqa: E402
 
-page("Trợ lý lái xe trực tiếp")
-intro("Trợ lý lái xe", "AI theo dõi đường và báo nguy cơ ngay lúc đang chạy",
-      "Chọn video hoặc camera rồi bấm <b>Bắt đầu</b>. Mỗi 0,1 giây AI chấm một điểm nguy cơ; bên phải hiện mức cảnh báo bằng màu và "
-      "lời giải thích ngắn. Khi dừng, cả lần chạy được lưu thành một chuyến đi để xem lại.")
-st.markdown('<div class="sd-verdict na"><div class="b"><b>An toàn trước hết:</b> chỉ thiết lập khi xe đã đỗ. Camera chỉ mở khi bạn bấm '
-            '<b>Bắt đầu</b>. Không thao tác màn hình khi đang lái.</div></div>', unsafe_allow_html=True)
+page("Giám sát trực tiếp")
+head("Giám sát trực tiếp")
 ev, ts = stores()
 
 MEANING = {"LOW": "Không có gì đáng lo lúc này.", "MODERATE": "Có phương tiện cần để ý.",
@@ -32,10 +28,10 @@ CSS = """<style>
   background: linear-gradient(90deg, #22c55e 0%, #22c55e var(--m), #f59e0b var(--m), #f59e0b var(--h), #ef4444 var(--h), #ef4444 100%);}
 .gauge .mark {position: absolute; top: -6px; width: 4px; height: 30px; background: #f8fafc; border-radius: 2px; box-shadow: 0 0 6px #000;}
 .gauge .mark .lbl {position: absolute; top: -24px; left: 50%; transform: translateX(-50%); white-space: nowrap; font-weight: 700;
-  font-size: .95rem; color: #f8fafc;}
-.gauge .tick {position: absolute; top: 22px; font-size: .78rem; color: #b4c0da; transform: translateX(-50%); white-space: nowrap;}
-.mini {background: #121a2e; border: 1px solid #24304d; border-radius: 10px; padding: 10px 12px; text-align: center;}
-.mini .v {font-size: 1.35rem; font-weight: 700;} .mini .k {font-size: .82rem; color: #b4c0da;}
+  font-size: .95rem; color: #0f172a;}
+.gauge .tick {position: absolute; top: 22px; font-size: .78rem; color: #334155; transform: translateX(-50%); white-space: nowrap;}
+.mini {background: #ffffff; border: 1px solid #d6dde8; border-radius: 10px; padding: 10px 12px; text-align: center;}
+.mini .v {font-size: 1.35rem; font-weight: 700;} .mini .k {font-size: .82rem; color: #334155;}
 </style>"""
 st.markdown(CSS, unsafe_allow_html=True)
 
@@ -51,10 +47,10 @@ ctl = controller()
 # ---- 1. source --------------------------------------------------------------------------------------------------------
 with st.container(border=True):
     pk = video_picker("live", disabled=ctl.running, camera=True)
-    _, bcol = st.columns([3, 1])
+    _, pcol, bcol = st.columns([2, 1, 1])
     if not ctl.running:
         ready = pk["mode"] == "camera" or bool(pk["path"])
-        if bcol.button("▶  Bắt đầu", type="primary", use_container_width=True, disabled=not ready):
+        if bcol.button("Bắt đầu", icon=":material/play_arrow:", type="primary", use_container_width=True, disabled=not ready):
             from src.live.sources import CameraSource, VideoFileSource
             if pk["mode"] == "camera":
                 src = CameraSource(pk["camera_idx"])
@@ -66,7 +62,15 @@ with st.container(border=True):
             ctl.start(src, trip_name=pk["label"] or "live", data_kind=pk["kind"])
             st.rerun()
     else:
-        if bcol.button("■  Dừng", use_container_width=True):
+        if ctl.paused:
+            if pcol.button("Tiếp tục", icon=":material/play_arrow:", use_container_width=True):
+                ctl.resume()
+                st.rerun()
+        elif pcol.button("Tạm dừng", icon=":material/pause:", use_container_width=True, disabled=pk["mode"] == "camera",
+                         help="Chỉ với video. Camera: dùng Kết thúc & lưu."):
+            ctl.pause()
+            st.rerun()
+        if bcol.button("Kết thúc & lưu", icon=":material/stop:", use_container_width=True):
             s = ctl.stop()
             st.session_state["trip_id"] = s.get("trip_id")
             st.rerun()
@@ -93,7 +97,6 @@ def live_image():
         else:
             st.markdown('<div class="sd-problem" style="text-align:center;padding:70px 20px"><div class="t">Chưa chạy</div>'
                         '<div class="d">Chọn nguồn hình ảnh ở trên rồi bấm <b>Bắt đầu</b>.</div></div>', unsafe_allow_html=True)
-    st.caption("Khung màu quanh mỗi vật thể = AI đang theo dõi vật thể đó. #số = mã theo dõi; số cuối = độ chắc chắn khi nhận diện.")
 
 
 def gauge(p: float, mod: float, high: float) -> str:
@@ -108,15 +111,15 @@ def history_chart(hist, mod, high):
     fig = go.Figure()
     if hist:
         t0 = hist[-1][0]
-        fig.add_trace(go.Scatter(x=[t - t0 for t, _ in hist], y=[p for _, p in hist], mode="lines", line=dict(color="#38bdf8", width=3),
+        fig.add_trace(go.Scatter(x=[t - t0 for t, _ in hist], y=[p for _, p in hist], mode="lines", line=dict(color="#0284c7", width=3),
                                  hoverinfo="skip", showlegend=False))
     for y, col, lab, pos in ((mod, "#f59e0b", "ngưỡng vừa", "bottom left"), (high, "#ef4444", "ngưỡng cao", "top left")):
         fig.add_hline(y=y, line=dict(color=col, dash="dash", width=1.5), annotation_text=lab, annotation_position=pos,
                       annotation_font_color=col)
     fig.update_xaxes(range=[-30, 0], title="giây trước", ticksuffix=" s")
     fig.update_yaxes(range=[0, 1], title="điểm nguy cơ")
-    fig.update_layout(height=200, margin=dict(l=0, r=0, t=6, b=0), template="plotly_dark", paper_bgcolor="rgba(0,0,0,0)",
-                      plot_bgcolor="rgba(18,26,46,.6)", font=dict(size=12))
+    fig.update_layout(height=200, margin=dict(l=0, r=0, t=6, b=0), template="plotly_white", paper_bgcolor="rgba(0,0,0,0)",
+                      plot_bgcolor="rgba(0,0,0,0)", font=dict(size=12))
     return fig
 
 
@@ -133,25 +136,27 @@ def live_panel():
         p, mod, high = s.get("p", 0.0), s.get("thr_moderate", 0.5), s.get("thr_high", 0.7)
         st.markdown("**Điểm nguy cơ lúc này**")
         st.markdown(gauge(p, mod, high), unsafe_allow_html=True)
-        st.caption("Cảnh báo chỉ bật khi điểm vượt ngưỡng liên tục khoảng 0,3 giây, để tránh báo nhầm vì một khung hình lẻ. Điểm không phải "
-                   "xác suất va chạm thật.")
         st.plotly_chart(history_chart(s.get("history", []), mod, high), use_container_width=True, config={"displayModeBar": False})
         rel = s.get("reliability", 0.0)
         rel_txt = "Tốt" if rel >= 0.7 else ("Trung bình" if rel >= 0.45 else "Kém")
-        m = st.columns(3)
-        for col, v, k in zip(m, [s.get("n_objects", 0), s.get("events", 0), rel_txt],
-                             ["vật thể đang theo dõi", "lần cảnh báo trong phiên", "chất lượng hình ảnh"]):
+        m = st.columns(4)
+        for col, v, k in zip(m, [s.get("n_objects", 0), f"{p:.2f}", f"{s.get('mi', 0.0):.3f}", rel_txt],
+                             ["vật thể đang theo dõi", "xác suất dự đoán (V3)", "độ bất định (MI)", "chất lượng hình ảnh"]):
             col.markdown(f'<div class="mini"><div class="v">{v}</div><div class="k">{k}</div></div>', unsafe_allow_html=True)
         if s.get("input_reasons"):
             st.warning("Hình ảnh chưa tốt: " + "; ".join(s["input_reasons"]))
         if s.get("explanation"):
-            st.markdown("**Vì sao:** " + " · ".join(s["explanation"]))
+            st.markdown("**Vì sao cảnh báo:** " + "; ".join(dict.fromkeys(path_vi(x) for x in s["explanation"])))
         with st.expander("Thông số kỹ thuật"):
             st.write({"điểm mô hình V3 (p)": round(p, 3), "ngưỡng vừa (20 báo động giả/giờ trên dev)": round(mod, 3),
                       "ngưỡng cao (10 báo động giả/giờ trên dev)": round(high, 3), "độ tin cậy nhận thức": round(rel, 3),
                       "bằng chứng đồ thị tri thức": round(s.get("kg_evidence", 0.0), 3), "tốc độ xử lý (khung/giây)": round(s.get("fps", 0.0), 1),
                       "giây trong video": round(s.get("t", 0.0), 1)})
             st.json(s.get("latency_ms", {}))
+    elif status == "paused":
+        st.markdown('<div class="lv-card" style="background:#475569"><div class="t">Đã tạm dừng</div>'
+                    '<div class="d">Không phân tích khung hình nào trong lúc tạm dừng. Bấm Tiếp tục để chạy lại '
+                    '(lịch sử bám vết được khởi động lại).</div></div>', unsafe_allow_html=True)
     elif status == "error":
         st.error(s.get("error"))
         with st.expander("Chi tiết lỗi"):
@@ -162,15 +167,14 @@ def live_panel():
         st.markdown('<div class="lv-card" style="background:#14532d"><div class="t">Đã lưu phiên</div>'
                     f'<div class="d">{s.get("events", 0)} lần cảnh báo trong phiên này. Xem lại từng khoảnh khắc hoặc tải báo cáo.</div></div>',
                     unsafe_allow_html=True)
-        link("views/5_Near_Miss_Memory.py", "Xem lại các khoảnh khắc nguy hiểm", ":material/history:")
-        link("views/6_Trip_Report.py", "Báo cáo chuyến đi", ":material/description:")
+        a, b = st.columns(2)
+        if a.button("Xem sự kiện của phiên", use_container_width=True):
+            open_page("views/events.py", _tab_em="Sự kiện")
+        if b.button("Mở trong Phân tích video", use_container_width=True):
+            open_page("views/analysis.py", trip_id=s["trip_id"], _tab_va="Dòng thời gian")
         st.caption(f"Mã chuyến đi: {s['trip_id']}")
     else:
-        st.markdown("**Bạn sẽ thấy ở đây**")
-        for lv in ("LOW", "MODERATE", "HIGH", "INSUFFICIENT_EVIDENCE", "DEGRADED_INPUT"):
-            st.markdown(f'<div style="display:flex;gap:10px;align-items:center;margin:6px 0"><span style="width:14px;height:14px;'
-                        f'border-radius:4px;background:{LEVEL_COLOR[lv]};display:inline-block"></span><b>{LEVEL_STYLE[lv][1]}</b>'
-                        f'<span style="color:#b4c0da">· {MEANING[lv]}</span></div>', unsafe_allow_html=True)
+        pass
 
 
 col_img, col_panel = st.columns([3, 2], gap="large")
@@ -178,10 +182,3 @@ with col_img:
     live_image()
 with col_panel:
     live_panel()
-
-with st.expander("Dữ liệu được lưu ở đâu?"):
-    if ev.encrypted:
-        st.caption(f"Dữ liệu lưu tại `{ev.root}` (ổ mã hoá).")
-    else:
-        st.caption(f"Dữ liệu lưu tại `{ev.root}` (thư mục thường, không mã hoá). Clip từ video mẫu được lưu; clip từ camera trực tiếp "
-                   "chỉ được lưu khi có ổ mã hoá.")

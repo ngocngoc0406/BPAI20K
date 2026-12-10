@@ -112,7 +112,7 @@ Video dashcam (30 fps)
 | `warning/policy.py` | Chính sách cảnh báo 5 trạng thái | cả file (ngắn) |
 | `explainability/` | `shap_tree.py`, `graph_explain.py`, `counterfactual.py`, `views.py` | |
 | `event_memory/` | `trace.py` (vết bằng chứng), `store.py` (kho sự kiện) | |
-| `app/` | `Home.py` và `pages/1_…8_` (các trang), `live.py` (chạy trực tiếp), `core.py`, `ui.py` | `pages/2_Video_Analysis.py` |
+| `app/` | `Home.py` (điều hướng), `overview.py` và `views/` (live, analysis, events, n3, labeling, settings), `live.py`, `core.py`, `ui.py` | `views/analysis.py` |
 | `annotation/` | Hệ thống gán nhãn có bằng chứng, nhiều người gán, đồng thuận | |
 | `frame_al/`, `n3_07a/` | Thí nghiệm active learning N3-07A (E9, E10) | chỉ khi cần |
 | `evaluation/` | Code các vòng kiểm toán và thí nghiệm lõi AI | chỉ khi cần |

@@ -105,7 +105,7 @@ flowchart TD
 ## 4. Luồng Live Driving Assistant (đa luồng)
 
 Files: [safedrive_v4/app/live.py](../safedrive_v4/app/live.py),
-[views/1_Live_Driving_Assistant.py](../safedrive_v4/app/views/1_Live_Driving_Assistant.py),
+[views/live.py](../safedrive_v4/app/views/live.py),
 [src/live/capture.py](../src/live/capture.py), [src/live/engine.py](../src/live/engine.py).
 
 ```mermaid

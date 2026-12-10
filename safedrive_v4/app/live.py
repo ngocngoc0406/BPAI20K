@@ -32,6 +32,26 @@ def _engine_cls():
     return V4LiveEngine
 
 
+class _PausableSource:
+    """Display / control wrapper: while paused, reading blocks (a video file resumes where it stopped instead of skipping ahead).
+    Analysis, model and warning policy are untouched; the 1 s stream-gap rule of the loop resets track history after a pause."""
+
+    def __init__(self, src, flag: threading.Event):
+        self._src, self._flag = src, flag
+
+    def __getattr__(self, name):
+        return getattr(self._src, name)
+
+    def read(self):
+        if self._flag.is_set():
+            t0 = time.time()
+            while self._flag.is_set():
+                time.sleep(0.05)
+            if hasattr(self._src, "t0"):              # VideoFileSource real-time pacing: shift by the paused time
+                self._src.t0 += time.time() - t0
+        return self._src.read()
+
+
 class V4LiveController:
     def __init__(self, store: EventStore | None = None):
         self.store = store or EventStore()
@@ -45,6 +65,7 @@ class V4LiveController:
         self._cap = None                 # capture thread of the running session (display only reads its newest frame)
         self._overlay = None             # (rows, v3 level, risk score, p, t, width) of the last processed step
         self._srv = None
+        self._pause = threading.Event()
 
     @property
     def running(self) -> bool:
@@ -54,11 +75,25 @@ class V4LiveController:
         if self.running:
             return
         self._stop.clear()
+        self._pause.clear()
         self.timeline, self.events = [], []
         self._th = threading.Thread(target=self._run, args=(source, model_dir, trip_name, data_kind), daemon=True, name="v4-live")
         self._th.start()
 
+    @property
+    def paused(self) -> bool:
+        return self._pause.is_set()
+
+    def pause(self) -> None:
+        """Video files only (the page hides the button for cameras: a camera scene keeps moving while paused)."""
+        if self.running:
+            self._pause.set()
+
+    def resume(self) -> None:
+        self._pause.clear()
+
     def stop(self) -> dict:
+        self._pause.clear()
         self._stop.set()
         if self._th:
             self._th.join(timeout=30)
@@ -86,7 +121,7 @@ class V4LiveController:
             allowed = self.store.camera_clips_allowed if is_camera else self.store.clips_allowed
             rec = EventRecorder(RecorderConfig(), root=self.store.root / "live_tmp") if allowed else None
             from src.live.capture import CaptureThread
-            cap = CaptureThread(source)   # v3 capture thread: newest frame only, reconnect / end-of-video handling
+            cap = CaptureThread(_PausableSource(source, self._pause))   # v3 capture thread: newest frame only, reconnect / end-of-video handling
             cap.start()
             self._cap = cap
             ts = TripStore(self.store)
@@ -99,7 +134,18 @@ class V4LiveController:
             t_prev = time.time()
             period = 1.0 / eng.fps
             next_t, last_id, last_wall = time.time(), None, None
+            pause_t0, pauses = None, []                              # (wall time the pause ended, paused seconds)
             while not self._stop.is_set():
+                if self._pause.is_set():                              # paused by the user: nothing is analysed
+                    pause_t0 = pause_t0 or time.time()
+                    with self.lock:
+                        self.state["status"] = "paused"
+                    time.sleep(0.05)
+                    next_t = time.time()
+                    continue
+                if pause_t0 is not None:                              # a user pause is not a stream gap: the paused video
+                    pauses.append((time.time(), time.time() - pause_t0))  # resumes on its next frame -> history stays valid
+                    pause_t0 = None
                 st_ = cap.stats.state
                 if st_ == "failed":
                     with self.lock:
@@ -121,6 +167,7 @@ class V4LiveController:
                     continue
                 next_t = max(next_t + period, now)
                 fid, t_cap, frame = item
+                t_cap -= sum(d for end, d in pauses if t_cap >= end)  # capture clock without the user's pauses
                 if last_wall is not None and t_cap - last_wall > 1.0:
                     eng.reset()                                       # stream gap: track history no longer valid
                     pipe.reset()
@@ -178,7 +225,7 @@ class V4LiveController:
                                                  "v4_graph_reasoning": round(pipe.latency["graph"][-1] + pipe.latency["reasoning"][-1], 2)},
                                   "n_objects": int(res.n_objects), "events": len(self.events), "trip_id": trip_id,
                                   "explanation": [" -> ".join(p) for p in (tr.kg_paths if tr else [])][:2] or self.state.get("explanation", []),
-                                  "thr_moderate": pipe.policy.mod, "thr_high": pipe.policy.high,
+                                  "mi": float(res.mutual_info), "thr_moderate": pipe.policy.mod, "thr_high": pipe.policy.high,
                                   "history": hist_p.copy()}
             if active is not None:
                 active.category_auto = auto_category(active.level_peak, active.cautious, active.kg_evidence_peak)

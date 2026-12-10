@@ -14,7 +14,7 @@ from safedrive_v4.event_memory.store import EventStore
 # Vietnamese glyphs).
 LEVEL_STYLE = {"LOW": ("", "Rủi ro thấp"), "MODERATE": ("", "Rủi ro vừa"), "HIGH": ("", "Rủi ro cao"),
                "INSUFFICIENT_EVIDENCE": ("", "Thiếu bằng chứng"), "DEGRADED_INPUT": ("", "Đầu vào kém")}
-LEVEL_COLOR = {"LOW": "#22c55e", "MODERATE": "#f59e0b", "HIGH": "#ef4444", "INSUFFICIENT_EVIDENCE": "#94a3b8",
+LEVEL_COLOR = {"LOW": "#22c55e", "MODERATE": "#f59e0b", "HIGH": "#ef4444", "INSUFFICIENT_EVIDENCE": "#64748b",
                "DEGRADED_INPUT": "#475569"}
 CATEGORY_TEXT = {"potential_near_miss": "Có thể suýt va chạm (cần xem lại)", "risk_event": "Sự kiện rủi ro", "uncertain": "Không chắc chắn",
                  "near_miss": "Suýt va chạm (đã xác nhận)", "collision": "Va chạm (đã xác nhận có bằng chứng)",
@@ -30,90 +30,129 @@ DEMO_CLIP = "00071"      # DEV video (held-out clips such as 00063 are not used 
 
 CSS = """
 <style>
-html, body, [class*="st-"] {font-size: 16px;}
-.block-container {padding-top: 2rem; padding-bottom: 3rem; max-width: 1280px;}
-.stMarkdown p, .stMarkdown li {line-height: 1.65;}
+html, body, [class*="st-"] {font-size: 18px;}
+.stApp {color: #0f172a;}
+.block-container {padding-top: 2rem; padding-bottom: 3rem; max-width: 1200px;}
+.stMarkdown p, .stMarkdown li {line-height: 1.7; color: #0f172a;}
 h1 {font-size: 2rem !important; font-weight: 700; letter-spacing: -0.3px; margin-bottom: 0.2rem;}
 h2 {font-size: 1.45rem !important;}
-h3 {font-size: 1.2rem !important; font-weight: 600; margin-top: 1.6rem; padding-bottom: 6px; border-bottom: 1px solid #1f2a44;}
-div[data-testid="stCaptionContainer"] p {color: #b4c0da; font-size: 0.9rem; line-height: 1.55;}
-div[data-testid="stMetric"] {background: #121a2e; border: 1px solid #24304d; border-radius: 10px; padding: 12px 16px;}
-div[data-testid="stMetricLabel"] p {font-size: 0.88rem; color: #b4c0da;}
-div[data-testid="stMetricValue"] {font-size: 1.6rem; font-weight: 600;}
-section[data-testid="stSidebar"] {background: #0e1528; border-right: 1px solid #1f2a44;}
-section[data-testid="stSidebar"] a span {font-size: 0.95rem;}
-div[data-testid="stDataFrame"] {border: 1px solid #24304d; border-radius: 8px;}
-div[data-testid="stExpander"] details {border: 1px solid #24304d; border-radius: 8px;}
+h3 {font-size: 1.35rem !important; font-weight: 600; margin-top: 1.6rem; padding-bottom: 6px; border-bottom: 1px solid #e2e8f0;}
+div[data-testid="stCaptionContainer"] p {color: #334155; font-size: 0.95rem; line-height: 1.55;}
+div[data-testid="stMetric"] {background: #ffffff; border: 1px solid #d6dde8; border-radius: 10px; padding: 12px 16px;}
+div[data-testid="stMetricLabel"] p {font-size: 0.88rem; color: #334155;}
+div[data-testid="stMetricValue"] {font-size: 1.9rem; font-weight: 700;}
+section[data-testid="stSidebar"] {background: #f8fafc; border-right: 1px solid #e2e8f0;}
+section[data-testid="stSidebar"] a span {font-size: 1.02rem; color: #0f172a;}
+div[data-testid="stDataFrame"] {border: 1px solid #d6dde8; border-radius: 8px;}
+div[data-testid="stExpander"] details {border: 1px solid #d6dde8; border-radius: 8px;}
 button[data-baseweb="tab"] p {font-size: 1rem; font-weight: 600;}
 .stButton button, .stDownloadButton button, .stFormSubmitButton button {border-radius: 8px; font-weight: 600;}
 div[data-testid="stAlert"] p {line-height: 1.55;}
 .sd-badge {display: inline-block; padding: 5px 14px; border-radius: 6px; font-weight: 700; font-size: 1.05rem; color: #fff;}
-.sd-card {background: #121a2e; border: 1px solid #24304d; border-radius: 10px; padding: 14px 18px; margin-bottom: 10px;}
-.sd-sub {color: #b4c0da; font-size: 1rem; line-height: 1.55; margin-top: -0.2rem; margin-bottom: 1.4rem;}
-.sd-hero {padding: 28px 32px; border-radius: 16px; border: 1px solid #24304d; margin-bottom: 18px;
-  background: radial-gradient(900px 260px at 0% 0%, rgba(56,189,248,.16), transparent),
-              radial-gradient(700px 240px at 100% 100%, rgba(168,85,247,.14), transparent), #0f172a;}
-.sd-hero .eyebrow {color: #7dd3fc; font-size: .8rem; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase;}
+.sd-card {background: #ffffff; border: 1px solid #d6dde8; border-radius: 10px; padding: 14px 18px; margin-bottom: 10px;}
+.sd-sub {color: #334155; font-size: 1rem; line-height: 1.55; margin-top: -0.2rem; margin-bottom: 1.4rem;}
+.sd-hero {padding: 26px 32px; border-radius: 16px; border: 1px solid #d6dde8; margin-bottom: 18px;
+  background: radial-gradient(900px 260px at 0% 0%, rgba(56,189,248,.12), transparent),
+              radial-gradient(700px 240px at 100% 100%, rgba(168,85,247,.08), transparent), #f8fafc;}
+.sd-hero .eyebrow {color: #0369a1; font-size: .8rem; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase;}
 .sd-hero h1 {margin: 6px 0 4px 0; font-size: 2.2rem !important; line-height: 1.2;}
-.sd-hero p {color: #c3cde3; font-size: 1.05rem; line-height: 1.6; margin: 6px 0 0 0; max-width: 900px;}
+.sd-hero p {color: #1e293b; font-size: 1.15rem; line-height: 1.6; margin: 6px 0 0 0; max-width: 900px;}
 .sd-tag {display: inline-block; margin: 12px 8px 0 0; padding: 4px 12px; border-radius: 999px; font-size: .82rem;
-  font-weight: 600; border: 1px solid #334166; color: #c3cde3; background: #121a2e;}
-.sd-pillar {border-radius: 14px; border: 1px solid #24304d; padding: 20px 22px; background: #121a2e; height: 100%;}
-.sd-pillar.sys {border-top: 3px solid #38bdf8;}
+  font-weight: 600; border: 1px solid #cbd5e1; color: #1e293b; background: #ffffff;}
+.sd-pillar {border-radius: 14px; border: 1px solid #d6dde8; padding: 20px 22px; background: #ffffff; height: 100%;}
+.sd-pillar.sys {border-top: 3px solid #0284c7;}
 .sd-pillar.n3 {border-top: 3px solid #a855f7;}
 .sd-pillar .kicker {font-size: .78rem; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase;}
-.sd-pillar.sys .kicker {color: #38bdf8;}
-.sd-pillar.n3 .kicker {color: #c084fc;}
+.sd-pillar.sys .kicker {color: #0284c7;}
+.sd-pillar.n3 .kicker {color: #9333ea;}
 .sd-pillar h3 {border: none !important; margin: 4px 0 6px 0 !important; padding: 0 !important; font-size: 1.3rem !important;}
-.sd-pillar p {color: #b4c0da; margin: 0 0 12px 0; line-height: 1.55;}
+.sd-pillar p {color: #334155; margin: 0 0 12px 0; line-height: 1.55;}
 .sd-kpis {display: flex; gap: 10px; flex-wrap: wrap;}
-.sd-kpi {flex: 1 1 140px; background: #0f172a; border: 1px solid #24304d; border-radius: 10px; padding: 10px 14px;}
-.sd-kpi .v {font-size: 1.45rem; font-weight: 700; color: #f1f5f9;}
-.sd-kpi .k {font-size: .82rem; color: #b4c0da; line-height: 1.35;}
-.sd-kpi .s {font-size: .75rem; color: #8592b0; margin-top: 2px;}
-.sd-kpi.good .v {color: #4ade80;}
-.sd-kpi.neutral .v {color: #fbbf24;}
-.sd-step {display: flex; gap: 14px; align-items: flex-start; padding: 10px 0; border-bottom: 1px dashed #24304d;}
-.sd-step .n {flex: 0 0 30px; height: 30px; border-radius: 50%; background: #1e293b; border: 1px solid #a855f7;
-  color: #e9d5ff; font-weight: 700; display: flex; align-items: center; justify-content: center;}
+.sd-kpi {flex: 1 1 140px; background: #f8fafc; border: 1px solid #d6dde8; border-radius: 10px; padding: 10px 14px;}
+.sd-kpi .v {font-size: 1.45rem; font-weight: 700; color: #0f172a;}
+.sd-kpi .k {font-size: .82rem; color: #334155; line-height: 1.35;}
+.sd-kpi .s {font-size: .75rem; color: #475569; margin-top: 2px;}
+.sd-kpi.good .v {color: #16a34a;}
+.sd-kpi.neutral .v {color: #d97706;}
+.sd-step {display: flex; gap: 14px; align-items: flex-start; padding: 10px 0; border-bottom: 1px dashed #d6dde8;}
+.sd-step .n {flex: 0 0 30px; height: 30px; border-radius: 50%; background: #eef2f7; border: 1px solid #a855f7;
+  color: #6b21a8; font-weight: 700; display: flex; align-items: center; justify-content: center;}
 .sd-step .t {font-weight: 700;}
-.sd-step .d {color: #b4c0da; font-size: .93rem; line-height: 1.5;}
-.sd-verdict {border-radius: 12px; padding: 14px 18px; border: 1px solid #24304d; background: #121a2e; margin-bottom: 10px;}
+.sd-step .d {color: #334155; font-size: .93rem; line-height: 1.5;}
+.sd-verdict {border-radius: 12px; padding: 14px 18px; border: 1px solid #d6dde8; background: #ffffff; margin-bottom: 10px;}
 .sd-verdict.ok {border-left: 4px solid #22c55e;}
 .sd-verdict.na {border-left: 4px solid #f59e0b;}
 .sd-verdict.neg {border-left: 4px solid #ef4444;}
 .sd-verdict .h {font-weight: 700; font-size: 1.02rem;}
-.sd-verdict .b {color: #b4c0da; font-size: .93rem; line-height: 1.5; margin-top: 4px;}
-.sd-flow {display: flex; align-items: stretch; gap: 0; margin: 8px 0 6px 0; flex-wrap: wrap;}
-.sd-flow .card {flex: 1 1 0; min-width: 150px; background: #121a2e; border: 1px solid #24304d; border-radius: 12px;
+.sd-verdict .b {color: #334155; font-size: .93rem; line-height: 1.5; margin-top: 4px;}
+.sd-flow {display: flex; align-items: stretch; gap: 0; margin: 8px 0 20px 0; flex-wrap: wrap;}
+.sd-flow .card {flex: 1 1 0; min-width: 150px; background: #ffffff; border: 1px solid #d6dde8; border-radius: 12px;
   padding: 16px 16px 14px 16px; text-align: center;}
 .sd-flow .arrow {flex: 0 0 34px; display: flex; align-items: center; justify-content: center; color: #64748b; font-size: 1.6rem;}
 .sd-flow .num {width: 38px; height: 38px; border-radius: 50%; margin: 0 auto 8px auto; display: flex; align-items: center;
-  justify-content: center; font-weight: 800; font-size: 1.1rem; color: #0b1020;}
-.sd-flow.sys .num {background: #38bdf8;}
-.sd-flow.n3 .num {background: #c084fc;}
-.sd-flow .t {font-weight: 700; font-size: 1.05rem; color: #f1f5f9;}
-.sd-flow .d {color: #b4c0da; font-size: .9rem; line-height: 1.45; margin-top: 4px;}
+  justify-content: center; font-weight: 800; font-size: 1.1rem; color: #ffffff;}
+.sd-flow.sys .num {background: #0284c7;}
+.sd-flow.n3 .num {background: #9333ea;}
+.sd-flow .t {font-weight: 700; font-size: 1.05rem; color: #0f172a;}
+.sd-flow .d {color: #334155; font-size: .95rem; line-height: 1.45; margin-top: 4px;}
 .sd-section {display: flex; align-items: center; gap: 12px; margin: 34px 0 6px 0;}
 .sd-section .badge {padding: 3px 12px; border-radius: 999px; font-size: .78rem; font-weight: 800; letter-spacing: 1px;
   text-transform: uppercase;}
-.sd-section .badge.sys {background: rgba(56,189,248,.15); color: #7dd3fc; border: 1px solid #38bdf8;}
-.sd-section .badge.n3 {background: rgba(168,85,247,.15); color: #d8b4fe; border: 1px solid #a855f7;}
-.sd-section .badge.neu {background: rgba(148,163,184,.12); color: #cbd5e1; border: 1px solid #64748b;}
-.sd-section .title {font-size: 1.5rem; font-weight: 750; color: #f1f5f9;}
-.sd-lead {color: #c3cde3; font-size: 1.05rem; line-height: 1.6; margin: 0 0 12px 0; max-width: 920px;}
-.sd-big {background: #121a2e; border: 1px solid #24304d; border-radius: 14px; padding: 20px 22px; height: 100%;}
-.sd-big .v {font-size: 2.4rem; font-weight: 800; line-height: 1.1;}
-.sd-big .v.sys {color: #38bdf8;} .sd-big .v.n3 {color: #c084fc;} .sd-big .v.warn {color: #fbbf24;}
-.sd-big .k {font-size: 1rem; font-weight: 600; color: #f1f5f9; margin-top: 6px;}
-.sd-big .s {font-size: .88rem; color: #b4c0da; line-height: 1.5; margin-top: 4px;}
+.sd-section .badge.sys {background: rgba(56,189,248,.15); color: #0369a1; border: 1px solid #0284c7;}
+.sd-section .badge.n3 {background: rgba(168,85,247,.15); color: #7e22ce; border: 1px solid #a855f7;}
+.sd-section .badge.neu {background: rgba(148,163,184,.12); color: #334155; border: 1px solid #64748b;}
+.sd-section .title {font-size: 1.5rem; font-weight: 750; color: #0f172a;}
+.sd-lead {color: #1e293b; font-size: 1.05rem; line-height: 1.6; margin: 0 0 12px 0; max-width: 920px;}
+.sd-big {background: #ffffff; border: 1px solid #d6dde8; border-radius: 14px; padding: 20px 22px; height: 100%;}
+.sd-big .v {font-size: 2.6rem; font-weight: 800; line-height: 1.1;}
+.sd-big .v.sys {color: #0284c7;} .sd-big .v.n3 {color: #9333ea;} .sd-big .v.warn {color: #d97706;}
+.sd-big .k {font-size: 1rem; font-weight: 600; color: #0f172a; margin-top: 6px;}
+.sd-big .s {font-size: .95rem; color: #334155; line-height: 1.5; margin-top: 4px;}
 .sd-bar {margin: 10px 0;}
-.sd-bar .lbl {display: flex; justify-content: space-between; font-size: .95rem; color: #e2e8f0; margin-bottom: 4px;}
-.sd-bar .track {background: #0f172a; border: 1px solid #24304d; border-radius: 8px; height: 26px; overflow: hidden;}
+.sd-bar .lbl {display: flex; justify-content: space-between; font-size: .95rem; color: #0f172a; margin-bottom: 4px;}
+.sd-bar .track {background: #f8fafc; border: 1px solid #d6dde8; border-radius: 8px; height: 26px; overflow: hidden;}
 .sd-bar .fill {height: 100%; border-radius: 7px;}
-.sd-problem {background: #121a2e; border: 1px solid #24304d; border-radius: 12px; padding: 16px 18px; height: 100%;}
-.sd-problem .t {font-weight: 700; font-size: 1.05rem; color: #f1f5f9;}
-.sd-problem .d {color: #b4c0da; font-size: .93rem; line-height: 1.55; margin-top: 6px;}
+.sd-problem {background: #ffffff; border: 1px solid #d6dde8; border-radius: 12px; padding: 16px 18px; height: 100%;}
+.sd-problem .t {font-weight: 700; font-size: 1.05rem; color: #0f172a;}
+.sd-problem .d {color: #334155; font-size: .93rem; line-height: 1.55; margin-top: 6px;}
+.sd-pillar, .sd-verdict, .sd-flow .card, .sd-big, .sd-problem, .sd-kpi, div[data-testid="stMetric"] {box-shadow: 0 1px 3px rgba(15,23,42,.08);}
+.sd-sub {font-size: 1.1rem !important;}
+/* ---- product theme: navy / white / grey ---- */
+html, body, [class*="st-"] {font-size: 16px;}
+.block-container {padding-top: 3.4rem; max-width: 1280px;}
+section[data-testid="stSidebar"] div[data-testid="stCaptionContainer"] p {color: #94a3b8 !important; font-size: .8rem;}
+section[data-testid="stSidebar"] {background: #0b1f44; border-right: none;}
+section[data-testid="stSidebar"] * {color: #e2e8f0;}
+section[data-testid="stSidebar"] a {border-radius: 8px; padding: 2px 6px;}
+section[data-testid="stSidebar"] a:hover {background: rgba(255,255,255,.08);}
+section[data-testid="stSidebar"] a[aria-current="page"], section[data-testid="stSidebar"] a.active {background: rgba(255,255,255,.14);}
+section[data-testid="stSidebar"] a span {color: #f8fafc !important; font-size: .98rem;}
+section[data-testid="stSidebar"] hr {border-color: rgba(255,255,255,.18);}
+.sd-brand {font-weight: 800; font-size: 1.15rem; color: #fff !important; letter-spacing: .2px;}
+.sd-brand small {display: block; font-weight: 500; font-size: .78rem; color: #94a3b8 !important; margin-top: 2px;}
+.sd-head {margin: 0 0 14px 0;}
+.sd-head h1 {font-size: 1.7rem !important; margin: 0 !important; padding: 0 !important; color: #0b1f44;}
+.sd-head p {color: #475569; margin: 4px 0 0 0; font-size: 1rem;}
+h3 {font-size: 1.15rem !important; border-bottom: none; margin-top: 1.1rem; padding-bottom: 0;}
+.sd-big {padding: 14px 16px; border-radius: 10px;}
+.sd-big .v {font-size: 1.9rem;}
+.sd-big .v.sys {color: #1e3a8a;} .sd-big .v.n3 {color: #4338ca;}
+.sd-big .k {font-size: .95rem;} .sd-big .s {font-size: .85rem; color: #64748b;}
+.sd-status {display: flex; gap: 10px; flex-wrap: wrap; margin: 0 0 14px 0;}
+.sd-status span {border: 1px solid #d6dde8; background: #fff; border-radius: 999px; padding: 4px 12px; font-size: .88rem; color: #0f172a;}
+.sd-status i {display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: middle;}
+.sd-note {color: #64748b; font-size: .85rem;}
+.sd-reason {color: #334155; font-size: .88rem; line-height: 1.45;}
+div[class*="st-key-tabbar_"] {border-bottom: 1px solid #d6dde8; margin-bottom: 10px;}
+div[class*="st-key-tabbar_"] div[role="radiogroup"] {gap: 4px; flex-wrap: wrap;}
+div[class*="st-key-tabbar_"] div[role="radiogroup"] > label {margin: 0; padding: 8px 16px; border-radius: 8px 8px 0 0;
+  border-bottom: 3px solid transparent; cursor: pointer;}
+div[class*="st-key-tabbar_"] div[role="radiogroup"] > label > div:first-child {display: none;}
+div[class*="st-key-tabbar_"] div[role="radiogroup"] > label p {font-weight: 600; color: #475569;}
+div[class*="st-key-tabbar_"] div[role="radiogroup"] > label:has(input:checked) {border-bottom-color: #1e3a8a; background: #eef2ff;}
+div[class*="st-key-tabbar_"] div[role="radiogroup"] > label:has(input:checked) p {color: #1e3a8a;}
+div[class*="st-key-tabbar_"] div[role="radiogroup"] > label:hover {background: #f1f5f9;}
+@media (max-width: 640px) { .sd-head h1 {font-size: 1.35rem !important;} .sd-big .v {font-size: 1.5rem;} }
 </style>
 """
 
@@ -124,10 +163,58 @@ def page(title: str, icon: str = ":material/shield:") -> None:
     except st.errors.StreamlitAPIException:      # already set by the navigation entry point
         pass
     st.markdown(CSS, unsafe_allow_html=True)
-    st.sidebar.markdown("### SafeDrive AI V4")
-    st.sidebar.caption("Trợ lý an toàn lái xe (nguyên mẫu nghiên cứu)")
-    with st.sidebar.expander("Lưu ý quan trọng"):
-        st.caption(DISCLAIMER_VI)
+
+
+def head(title: str, subtitle: str = "") -> None:
+    """Compact page title used by every page (no hero / decoration)."""
+    st.markdown(f'<div class="sd-head"><h1>{title}</h1>' + (f"<p>{subtitle}</p>" if subtitle else "") + "</div>",
+                unsafe_allow_html=True)
+
+
+def tabbar(options: list[str], key: str, default: str | None = None) -> str:
+    """Lazy tabs: only the chosen section is computed (st.tabs runs every tab on every rerun). The choice survives page changes
+    in st.session_state['_tab_' + key]; other pages may set that key to open a given tab."""
+    mem = "_tab_" + key
+    prev = st.session_state.get(mem) or default or options[0]
+    qp = st.query_params.get(key)                       # deep link, e.g. /analysis?va=Giải thích AI (used once per value)
+    if qp in options and st.session_state.get("_qp_" + key) != qp:
+        st.session_state["_qp_" + key] = prev = qp
+    if prev not in options:
+        prev = options[0]
+    v = st.radio("Mục", options, index=options.index(prev), horizontal=True, label_visibility="collapsed",
+                 key=f"tabbar_{key}__{options.index(prev)}")
+    st.session_state[mem] = v
+    return v
+
+
+def paginate(items: list, key: str, per_page: int = 10) -> list:
+    """Slice of a long list + a small pager; keeps the page number in session state."""
+    n = max(1, -(-len(items) // per_page))
+    mem = "_page_" + key
+    cur = min(max(1, int(st.session_state.get(mem, 1))), n)
+    if n > 1:
+        a, b, c = st.columns([1, 2, 1])
+        if a.button("‹ Trang trước", key=f"{key}_prev", disabled=cur <= 1, use_container_width=True):
+            cur -= 1
+        if c.button("Trang sau ›", key=f"{key}_next", disabled=cur >= n, use_container_width=True):
+            cur += 1
+        b.markdown(f'<div style="text-align:center;padding-top:6px" class="sd-note">Trang {cur}/{n} · {len(items)} mục</div>',
+                   unsafe_allow_html=True)
+    st.session_state[mem] = cur
+    return items[(cur - 1) * per_page: cur * per_page]
+
+
+def status_row(items: list[tuple[str, str]]) -> None:
+    """Row of status chips: (colour, text)."""
+    st.markdown('<div class="sd-status">' + "".join(f'<span><i style="background:{c}"></i>{t}</span>' for c, t in items) + "</div>",
+                unsafe_allow_html=True)
+
+
+def open_page(path: str, **state) -> None:
+    """Set shared state (e.g. trip_id, focus time, tab) and switch page."""
+    for k, v in state.items():
+        st.session_state[k] = v
+    st.switch_page(path)
 
 
 def header(title: str, subtitle: str = "") -> None:
@@ -187,8 +274,12 @@ def problem(title: str, text: str) -> str:
 def intro(eyebrow: str, title: str, text: str, how: list[tuple[str, str]] = (), kind: str = "sys") -> None:
     """Page opening used everywhere: what this page is for (hero) + how to use it (numbered flow)."""
     hero(eyebrow, title, text)
-    if how:
-        flow(kind, list(how))
+    if how:                                   # one compact line instead of big cards: fewer words on screen
+        col = "#0284c7" if kind == "sys" else "#9333ea"
+        st.markdown('<div style="display:flex;flex-wrap:wrap;gap:8px 18px;margin:-4px 0 18px 2px;font-size:1rem">'
+                    + "".join(f'<span><b style="display:inline-flex;width:24px;height:24px;border-radius:50%;background:{col};'
+                              f'color:#fff;align-items:center;justify-content:center;font-size:.85rem;margin-right:6px">{i}</b>'
+                              f'{t}</span>' for i, (t, _) in enumerate(how, 1)) + "</div>", unsafe_allow_html=True)
 
 
 def tiles(items: list[tuple[str, str, str, str]]) -> None:
@@ -201,7 +292,7 @@ def tiles(items: list[tuple[str, str, str, str]]) -> None:
 def legend(items: list[tuple[str, str]]) -> None:
     """Coloured dots with a short meaning: (colour, text)."""
     st.markdown(" &nbsp;&nbsp; ".join(f'<span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:{c};'
-                                      f'margin-right:6px;vertical-align:middle"></span><span style="color:#c3cde3">{t}</span>'
+                                      f'margin-right:6px;vertical-align:middle"></span><span style="color:#1e293b">{t}</span>'
                                       for c, t in items), unsafe_allow_html=True)
 
 
@@ -215,6 +306,29 @@ RULE_VI = {"R01": "Xe khác chen vào phía trước", "R02": "Đối tượng t
            "R08": "Hình ảnh kém (tối, nhận diện không chắc)", "R09": "Chưa đủ bằng chứng", "R10": "Các xe phía trước đang tương tác"}
 TYPE_VI = {"car": "ô tô", "truck": "xe tải", "bus": "xe buýt", "motorcycle": "xe máy", "bicycle": "xe đạp", "person": "người đi bộ",
            "pedestrian": "người đi bộ", "vehicle": "phương tiện", "ego": "xe mình"}
+TYPE_VI.update({k.capitalize(): v for k, v in list(TYPE_VI.items())})     # scene-graph nodes use 'Car', 'Pedestrian', …
+
+
+CUE_VI = {"LowTTC": "thời gian chạm ước tính ngắn", "HighClosingSpeed": "đang lao tới nhanh", "LeadDeceleration": "xe phía trước giảm tốc",
+          "CutIn": "chen vào phía trước", "Crossing": "cắt ngang đường đi", "Occlusion": "bị che khuất"}
+
+
+def path_vi(path: str | list[str]) -> str:
+    """Plain Vietnamese reading of one reasoning chain such as 'obj:140 -> APPROACHING -> ego -> tau=1.77s -> LowTTC INDICATES …'.
+    Unknown tokens are kept as they are (never invented)."""
+    parts = path if isinstance(path, list) else [p.strip() for p in path.split("->")]
+    if len(parts) < 3:
+        return " → ".join(parts)
+    who = lambda x: "xe mình" if x == "ego" else (f"đối tượng #{x[4:]}" if x.startswith("obj:") else x)  # noqa: E731
+    txt = f"{who(parts[0]).capitalize()} {RELATION_VI.get(parts[1], parts[1].lower())} {who(parts[2])}"
+    rest = " ".join(parts[3:])
+    extra = []
+    import re
+    m = re.search(r"tau=([0-9.]+)s", rest)
+    if m:
+        extra.append(f"chạm sau ≈ {float(m.group(1)):.1f} s (ước lượng trên ảnh)")
+    extra += [v for k, v in CUE_VI.items() if k in rest and not (k == "LowTTC" and m)]
+    return txt + (": " + ", ".join(extra) if extra else "")
 
 
 def thresholds() -> tuple[float, float]:
@@ -230,28 +344,28 @@ def risk_chart(t, p, height: int = 240, events: list[tuple[float, float]] = (), 
     fig = go.Figure()
     for a, b in events:
         fig.add_vrect(x0=a, x1=max(b, a + 0.2), fillcolor="#ef4444", opacity=0.16, line_width=0)
-    fig.add_trace(go.Scatter(x=list(t), y=list(p), mode="lines", line=dict(color="#38bdf8", width=2.5), name="điểm nguy cơ",
+    fig.add_trace(go.Scatter(x=list(t), y=list(p), mode="lines", line=dict(color="#0284c7", width=2.5), name="điểm nguy cơ",
                              hovertemplate="%{x:.1f} s · điểm %{y:.2f}<extra></extra>"))
     fig.add_hline(y=mod, line=dict(color="#f59e0b", dash="dash", width=1.4), annotation_text="ngưỡng vừa",
                   annotation_position="bottom left", annotation_font_color="#f59e0b")
     fig.add_hline(y=high, line=dict(color="#ef4444", dash="dash", width=1.4), annotation_text="ngưỡng cao",
                   annotation_position="top left", annotation_font_color="#ef4444")
     if mark is not None:
-        fig.add_vline(x=mark, line=dict(color="#e2e8f0", width=1.5))
+        fig.add_vline(x=mark, line=dict(color="#0f172a", width=1.5))
     fig.update_xaxes(title=xtitle, ticksuffix=" s")
     fig.update_yaxes(range=[0, 1.02], title="điểm nguy cơ")
-    fig.update_layout(height=height, margin=dict(l=0, r=0, t=8, b=0), template="plotly_dark", paper_bgcolor="rgba(0,0,0,0)",
+    fig.update_layout(height=height, margin=dict(l=0, r=0, t=8, b=0), template="plotly_white", paper_bgcolor="rgba(0,0,0,0)",
                       plot_bgcolor="rgba(0,0,0,0)", showlegend=False)
     return fig
 
 
 def no_trip() -> None:
-    st.info("Chưa có chuyến đi nào được lưu. Hãy phân tích một video hoặc chạy Trợ lý lái xe trước, rồi quay lại đây.")
+    st.info("Chưa có chuyến đi nào được lưu. Hãy phân tích một video hoặc chạy giám sát trực tiếp trước, rồi quay lại đây.")
     a, b = st.columns(2)
     with a:
-        link("views/2_Video_Analysis.py", "Phân tích một video", ":material/movie:")
+        link("views/analysis.py", "Phân tích video", ":material/movie:")
     with b:
-        link("views/1_Live_Driving_Assistant.py", "Mở Trợ lý lái xe", ":material/directions_car:")
+        link("views/live.py", "Giám sát trực tiếp", ":material/videocam:")
 
 
 LIGHT_VI = {"Normal": "ban ngày", "Twilight": "chạng vạng", "Dark": "ban đêm", "Bright": "nắng gắt"}
@@ -316,13 +430,13 @@ def video_picker(key: str, disabled: bool = False, camera: bool = False, own_kin
     from safedrive_v4.app.core import check_not_heldout
     from safedrive_v4.frame_al.heldout_guard import HeldOutVideo
     modes = [SRC_LIB, SRC_OWN] + ([SRC_CAM] if camera else [])
-    mode = st.radio("Nguồn video", modes, horizontal=True, disabled=disabled, key=f"{key}_mode",
+    mode = st.radio("Nguồn video", modes, horizontal=True, disabled=disabled, key=f"{key}_mode", label_visibility="collapsed",
                     help="Video có sẵn: clip dashcam của bộ dữ liệu Nexar. Video của bạn: tải lên hoặc dán đường dẫn tới file."
                          + (" Camera: webcam hoặc camera hành trình nối vào máy." if camera else ""))
     out = {"mode": "library", "path": None, "video_id": None, "label": None, "kind": "demo_video", "camera_idx": 0}
     if mode == SRC_LIB:
         cat = video_catalog()
-        f1, f2, f3 = st.columns(3)
+        f1 = f2 = f3 = st.popover("Lọc video", icon=":material/filter_list:")
         want = f1.selectbox("Loại tình huống", ["Tất cả", "Có va chạm / suýt va chạm", "Lái xe bình thường"], disabled=disabled,
                             key=f"{key}_want")
         light = f2.selectbox("Ánh sáng", ["Tất cả"] + [LIGHT_VI[k] for k in ("Normal", "Twilight", "Dark", "Bright")], disabled=disabled,
@@ -344,13 +458,12 @@ def video_picker(key: str, disabled: bool = False, camera: bool = False, own_kin
             import random
             cur = random.choice(ids)
         if ids:
-            pick = v1.selectbox(f"Chọn video ({len(ids)} video phù hợp)", ids, index=ids.index(cur), format_func=lambda i: describe_video(by_id[i]),
+            pick = v1.selectbox("Chọn video", ids, label_visibility="collapsed", index=ids.index(cur), format_func=lambda i: describe_video(by_id[i]),
                                 disabled=disabled)
             st.session_state[f"{key}_pick"] = pick
             out.update(path=by_id[pick]["path"], video_id=pick, label=f"demo_{pick}")
         else:
             st.info("Không có video nào khớp bộ lọc.")
-        st.caption("224 clip được giữ riêng để chấm điểm cuối không có trong danh sách.")
     elif mode == SRC_OWN:
         out["mode"] = "own"
         u1, u2 = st.columns(2)
@@ -468,7 +581,7 @@ def pick_trip(ts: TripStore, key: str = "trip") -> str | None:
                             f"{(t.get('duration_s') or 0):.0f} s · {t.get('n_events', 0)} cảnh báo" for t in trips}
     default = st.session_state.get("trip_id")
     ids = list(labels)
-    tid = st.selectbox("Chọn chuyến đi (mỗi video đã phân tích / mỗi lần chạy trực tiếp là một chuyến)", ids,
+    tid = st.selectbox("Chuyến đi đã phân tích", ids,
                        index=ids.index(default) if default in ids else 0, format_func=labels.get, key=key)
     st.session_state["trip_id"] = tid
     return tid
@@ -528,7 +641,7 @@ def graph_figure(snap, highlight: set[str]):
     fig.add_trace(go.Scatter(x=xs, y=ys, mode="markers+text", text=tx, textposition="top center", marker=dict(size=12, color=cs), showlegend=False))
     fig.update_yaxes(autorange="reversed", visible=False)
     fig.update_xaxes(visible=False, range=[-0.05, 1.05])
-    fig.update_layout(height=380, margin=dict(l=0, r=0, t=10, b=0), template="plotly_dark", paper_bgcolor="rgba(0,0,0,0)",
+    fig.update_layout(height=380, margin=dict(l=0, r=0, t=10, b=0), template="plotly_white", paper_bgcolor="rgba(0,0,0,0)",
                       plot_bgcolor="rgba(0,0,0,0)")
     return fig
 

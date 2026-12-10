@@ -86,3 +86,70 @@ def pval(p: float | None) -> str:
     if p is None:
         return "—"
     return "< 0,001" if p < 0.001 else f"{p:.3f}".replace(".", ",")
+
+
+# ------------------------------------------------------------------ E10: which frames each strategy picked (hard cases by uncertainty)
+E10_DIR = "experiments/v4/e10_main"
+
+
+def e10_units() -> list[str]:
+    """Run units of E10 ('k1_s0' = evaluation fold 1, seed 0) that have a stored result file."""
+    d = ROOT / E10_DIR
+    return sorted((p.stem.replace("r_unit_", "") for p in d.glob("r_unit_k*_s*.json")),
+                  key=lambda u: tuple(int(x[1:]) for x in u.split("_")))
+
+
+@st.cache_data(show_spinner=False)
+def e10_unit(unit: str) -> dict | None:
+    """Per arm: list of rounds (picks in pick order, n, dangerous count, ranking basis). selected = seed set + rounds in order."""
+    p = ROOT / E10_DIR / f"r_unit_{unit}.json"
+    if not p.exists():
+        return None
+    d = json.loads(p.read_text(encoding="utf-8"))
+    out = {}
+    for arm, a in d["arms_results"].items():
+        sel, pos, rounds = a["selected"], 0, []
+        seed_n = len(sel) - sum(r["n_selected"] for r in a["rounds"])
+        pos = seed_n
+        for r in a["rounds"]:
+            rounds.append({"round": r["round"], "basis": r["ranking_basis"], "n": r["n_selected"], "dangerous": r["dangerous_selected"],
+                           "ids": sel[pos:pos + r["n_selected"]]})
+            pos += r["n_selected"]
+        out[arm] = {"seed": sel[:seed_n], "rounds": rounds}
+    return {"eval_fold": d["eval_fold"], "seed": d["seed"], "arms": out}
+
+
+@st.cache_data(show_spinner="Đang nạp nhãn video dev…")
+def dev_label_info() -> dict[str, dict]:
+    """Dev videos only (held-out never included): path + the Nexar human interval used by the E10 oracle (nexar-interval-v1)."""
+    from safedrive_v4.app.core import dev_catalog
+    from src.data.dataset_loader import load_dataset
+    from src.utils.config import load_config, resolve
+    dev = {d["id"]: d["path"] for d in dev_catalog()}
+    c = load_config()
+    return {r.video_id: {"path": dev[r.video_id], "label": r.label, "alert": r.time_of_alert, "event": r.time_of_event}
+            for r in load_dataset(resolve(c["paths"]["annotations"]), resolve(c["paths"]["raw_dir"])) if r.video_id in dev}
+
+
+def frame_status(fid: str) -> tuple[str, float, str | None]:
+    """(video_id, t, status) of an E10 frame id 'video@step' (10 Hz grid); status from the same rule as the oracle."""
+    from safedrive_v4.n3_07a import labels as L
+    v, s = fid.split("@")
+    t = int(s) / 10.0
+    r = dev_label_info().get(v)
+    return v, t, None if r is None else L.status(r["label"], r["alert"], r["event"], t)
+
+
+@st.cache_data(show_spinner="Đang tổng hợp 40 lần chạy E10…")
+def e10_round_shares() -> dict[str, list[tuple[int, float]]]:
+    """Mean share of dangerous frames among the frames picked in each round, per arm, over all E10 units (cumulative budget, share)."""
+    import numpy as np
+    acc: dict = {}
+    for u in e10_units():
+        d = e10_unit(u)
+        for arm, a in d["arms"].items():
+            cum = len(a["seed"])
+            for i, r in enumerate(a["rounds"]):
+                cum += r["n"]
+                acc.setdefault(arm, {}).setdefault(i, ([], cum))[0].append(r["dangerous"] / max(r["n"], 1))
+    return {arm: [(cum, float(np.mean(v))) for i, (v, cum) in sorted(x.items())] for arm, x in acc.items()}

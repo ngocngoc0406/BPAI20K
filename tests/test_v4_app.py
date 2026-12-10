@@ -9,8 +9,13 @@ import pytest
 from src.utils.config import resolve
 
 pytestmark = pytest.mark.skipif(not glob.glob(str(resolve("data/processed/features/clean/00071.npz"))), reason="no caches")
-PAGES = ["Home.py", "overview.py", "views/1_Live_Driving_Assistant.py", "views/2_Video_Analysis.py", "views/3_Traffic_Scene_Graph.py",
-         "views/4_Risk_Explanation.py", "views/5_Near_Miss_Memory.py", "views/6_Trip_Report.py", "views/7_Diagnostics.py"]
+# (page, lazily rendered tab): every tab of every page is rendered once
+PAGES = [("Home.py", None), ("overview.py", None), ("views/live.py", None)] + \
+    [("views/analysis.py", ("va", t)) for t in ("Tổng quan", "Dòng thời gian", "Đồ thị giao thông", "Giải thích AI")] + \
+    [("views/events.py", ("em", t)) for t in ("Sự kiện", "Chuyến đi")] + \
+    [("views/n3.py", ("n3", t)) for t in ("Lựa chọn ảnh", "Khám phá ảnh khó", "Hiệu quả lựa chọn")] + \
+    [("views/labeling.py", ("lb", t)) for t in ("Gán nhãn", "Đánh giá mù", "Kiểm duyệt")] + \
+    [("views/settings.py", ("set", t)) for t in ("Cấu hình", "Kiến trúc", "Mô hình & toàn vẹn", "Tài nguyên & độ trễ", "Chẩn đoán lỗi")]
 
 
 @pytest.fixture(scope="module")
@@ -26,14 +31,16 @@ def store(tmp_path_factory):
     mp.undo()
 
 
-@pytest.mark.parametrize("page", PAGES)
-def test_page_renders(store, page):
+@pytest.mark.parametrize("page,tab", PAGES, ids=[f"{p}:{t[1] if t else ''}" for p, t in PAGES])
+def test_page_renders(store, page, tab):
     import streamlit as st
     from streamlit.testing.v1 import AppTest
     st.cache_resource.clear()
     st.cache_data.clear()
     at = AppTest.from_file(str(resolve(f"safedrive_v4/app/{page}")), default_timeout=300)
     at.session_state["trip_id"] = store[1]["trip_id"]
+    if tab:
+        at.session_state["_tab_" + tab[0]] = tab[1]
     at.run()
     assert not at.exception, [e.value for e in at.exception]
 

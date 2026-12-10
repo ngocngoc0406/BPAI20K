@@ -31,7 +31,7 @@
 | Đồng thuận theo loại nhãn (κ, tIoU/F1, độ lệch ranh giới, F1 đối tượng / quan hệ, κ có trọng số) | `agreement.py` | Xong, kiểm thử trên dữ liệu tổng hợp |
 | Tích hợp KG + XAI (bộ ba có bằng chứng / nguồn gốc, kiểm chứng scene graph E6, ba loại giải thích riêng ở trang 4) | `kg_link.py`, `explainability/views.py` | Xong, kiểm thử |
 | Xuất có phiên bản (JSON, CSV, danh sách bằng chứng, nguồn gốc, tập chia), có cổng quyền riêng tư | `export.py` | Xong, kiểm thử |
-| Giao diện trang 8, 10 chức năng | `app/views/8_Annotation_Intelligence.py` | Xong, kiểm thử bằng AppTest |
+| Giao diện trang 8, 10 chức năng | `app/views/labeling.py` (trang Gán nhãn & kiểm duyệt) | Xong, kiểm thử bằng AppTest |
 
 ### 2. Thành phần nào thật sự mới?
 **Không có thành phần nào là tính mới nghiên cứu.** Theo so sánh ở Related work §8, mọi thành phần riêng lẻ đều đã có:

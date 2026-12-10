@@ -7,9 +7,9 @@ address = "localhost"
 gatherUsageStats = false
 
 [theme]
-base = "dark"
-primaryColor = "#22d3ee"
-backgroundColor = "#0b1020"
-secondaryBackgroundColor = "#121a2e"
-textColor = "#e5e9f5"
+base = "light"
+primaryColor = "#1e3a8a"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f1f5f9"
+textColor = "#0f172a"
 font = "sans serif"

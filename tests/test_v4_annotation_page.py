@@ -9,7 +9,7 @@ import pytest
 
 from src.utils.config import resolve
 
-PAGE = str(resolve("safedrive_v4/app/views/8_Annotation_Intelligence.py"))
+PAGE = str(resolve("safedrive_v4/app/views/labeling.py"))
 
 
 @pytest.fixture()
@@ -32,12 +32,13 @@ def env(tmp_path, monkeypatch):
     return S
 
 
-def _app():
+def _app(tab: str = "Gán nhãn"):
     import streamlit as st
     from streamlit.testing.v1 import AppTest
     st.cache_data.clear()
     at = AppTest.from_file(PAGE, default_timeout=300)
     at.session_state["ann_video"] = "00071"
+    at.session_state["_tab_lb"] = tab
     return at
 
 
@@ -56,19 +57,17 @@ def test_annotator_view(env):
 
 
 def test_coordinator_view(env):
-    at = _app()
+    at = _app("Kiểm duyệt")
     at.run()
-    at.radio[0].set_value("Điều phối viên")
-    at.text_input(key="ann_who").set_value("COORD-01").run()
+    at.text_input(key="rv_who").set_value("COORD-01").run()
     assert not at.exception, [e.value for e in at.exception]
     assert {"Đồng thuận", "Chất lượng dữ liệu", "Phân xử", "Xuất dữ liệu"} <= {t.label for t in at.tabs}
 
 
 def test_non_coordinator_cannot_take_role(env):
-    at = _app()
+    at = _app("Kiểm duyệt")
     at.run()
-    at.radio[0].set_value("Điều phối viên")
-    at.text_input(key="ann_who").set_value("ANN-A").run()
+    at.text_input(key="rv_who").set_value("ANN-A").run()
     assert any("danh sách điều phối viên" in str(e.value) for e in at.error)
 
 
@@ -81,3 +80,13 @@ def test_runs_on_local_unencrypted_folder(tmp_path, monkeypatch):
     assert not at.exception
     assert not any("mã hoá" in str(e.value) or "kho gán nhãn" in str(e.value) for e in at.error)
     assert (tmp_path / "safedrive_v4_annotation" / "ops").is_dir()
+
+
+def test_blind_tab_shows_no_model_output(env):
+    """The K3 blind rating tab never shows a model score, uncertainty or selection rank."""
+    at = _app("Đánh giá mù")
+    at.run()
+    assert not at.exception, [e.value for e in at.exception]
+    text = " ".join(str(m.value) for m in at.markdown) + " ".join(str(c.value) for c in at.caption)
+    for word in ("MI ", "entropy", "điểm rủi ro", "risk", "thứ hạng:"):
+        assert word not in text
