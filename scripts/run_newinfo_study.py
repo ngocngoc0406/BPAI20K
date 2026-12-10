@@ -111,15 +111,18 @@ def load_raw(st, ids, sources):
                 raw["dino"][v] = (z["steps"], np.c_[z["cls"], z["obj"], z["corrtok"]].astype(np.float32))
             if "mb" in sources:
                 raw["mb"][v] = (z["steps"], z["mb"].astype(np.float32))
+        if "vmae" in sources:
+            z = np.load(ROOT / "data/processed/features_vmae" / f"{v}.npz")
+            raw["vmae"][v] = (z["steps"], z["emb"].astype(np.float32))
     return raw
 
 
 def fold_channels(st, raw, src, train_ids, ids):
     """(T, d) channels for every video; embeddings -> PCA fitted on the training videos' frames only."""
-    if src not in ("dino", "mb"):
+    if src not in ("dino", "mb", "vmae"):
         return {v: raw[src][v] for v in ids}
     from sklearn.decomposition import PCA
-    blocks = [(0, 384), (384, 768), (768, 1152)] if src == "dino" else [(0, 576)]
+    blocks = [(0, 384), (384, 768), (768, 1152)] if src == "dino" else ([(0, 384)] if src == "vmae" else [(0, 576)])
     fit = np.concatenate([raw[src][v][1][::2] for v in train_ids])
     pcas = [PCA(16, random_state=0).fit(fit[:, a:b]) for a, b in blocks]
     out = {}

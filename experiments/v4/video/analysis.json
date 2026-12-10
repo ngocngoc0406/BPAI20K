@@ -1,0 +1,259 @@
+{
+ "n_dev": 1276,
+ "n_pos": 638,
+ "human_alert_lead_s": {
+  "quantiles_10_25_50_75_90": [
+   0.68,
+   0.98,
+   1.42,
+   2.1,
+   2.86
+  ],
+  "share_>=2s": 0.27,
+  "share_>=1s": 0.746
+ },
+ "max_lead_counted_s": 5.0,
+ "models": [
+  {
+   "model": "V3 (5-seed bag, OOF)",
+   "threshold_10FAh": 0.724624650052305,
+   "outcome_10FAh": {
+    "missed": 542,
+    "late_<2s": 79,
+    "early_>=2s": 17
+   },
+   "auc_score_at_event_minus_tau_vs_negatives": {
+    "0.0": 0.879,
+    "0.5": 0.859,
+    "1.0": 0.821,
+    "1.5": 0.777,
+    "2.0": 0.736,
+    "2.5": 0.708,
+    "3.0": 0.688,
+    "4.0": 0.658,
+    "5.0": 0.635
+   },
+   "outcome_by_meta": {
+    "light_conditions": {
+     "Normal": {
+      "missed": 489,
+      "late_<2s": 76,
+      "early_>=2s": 14
+     },
+     "Bright": {
+      "missed": 7
+     },
+     "Twilight": {
+      "missed": 29,
+      "early_>=2s": 3,
+      "late_<2s": 2
+     },
+     "Dark": {
+      "missed": 17,
+      "late_<2s": 1
+     }
+    },
+    "weather": {
+     "Clear": {
+      "missed": 323,
+      "late_<2s": 46,
+      "early_>=2s": 5
+     },
+     "Rain": {
+      "missed": 42,
+      "late_<2s": 3,
+      "early_>=2s": 4
+     },
+     "Cloudy": {
+      "missed": 175,
+      "late_<2s": 30,
+      "early_>=2s": 8
+     },
+     "nan": {
+      "missed": 1
+     },
+     "Snow": {
+      "missed": 1
+     }
+    },
+    "scene": {
+     "Urban": {
+      "missed": 332,
+      "late_<2s": 60,
+      "early_>=2s": 17
+     },
+     "Highway": {
+      "missed": 125,
+      "late_<2s": 14
+     },
+     "Sub-urban": {
+      "missed": 62,
+      "late_<2s": 4
+     },
+     "Other": {
+      "missed": 20
+     },
+     "Nature": {
+      "missed": 1
+     },
+     "Rural": {
+      "late_<2s": 1
+     },
+     "Industrial": {
+      "missed": 2
+     }
+    }
+   },
+   "outcome_by_human_alert_lead": {
+    "human_lead_1-2s": {
+     "missed": 257,
+     "late_<2s": 36,
+     "early_>=2s": 11
+    },
+    "human_lead>=2s": {
+     "missed": 140,
+     "late_<2s": 31,
+     "early_>=2s": 1
+    },
+    "human_lead<1s": {
+     "missed": 145,
+     "late_<2s": 12,
+     "early_>=2s": 5
+    }
+   },
+   "false_alarms_per_hour_by_light": {
+    "Normal": 7.5,
+    "Bright": 0.0,
+    "Twilight": 7.8,
+    "Dark": 4.4
+   },
+   "negative_videos_with_any_alarm": 0.061,
+   "lead_s_quantiles_when_hit": [
+    0.33,
+    0.73,
+    1.09
+   ]
+  },
+  {
+   "model": "V3+rel2+depth+dino late (OOF)",
+   "threshold_10FAh": 0.6986366698578791,
+   "outcome_10FAh": {
+    "late_<2s": 96,
+    "missed": 526,
+    "early_>=2s": 16
+   },
+   "auc_score_at_event_minus_tau_vs_negatives": {
+    "0.0": 0.906,
+    "0.5": 0.887,
+    "1.0": 0.85,
+    "1.5": 0.807,
+    "2.0": 0.769,
+    "2.5": 0.744,
+    "3.0": 0.723,
+    "4.0": 0.693,
+    "5.0": 0.672
+   },
+   "outcome_by_meta": {
+    "light_conditions": {
+     "Normal": {
+      "late_<2s": 94,
+      "missed": 471,
+      "early_>=2s": 14
+     },
+     "Bright": {
+      "missed": 7
+     },
+     "Twilight": {
+      "missed": 30,
+      "early_>=2s": 2,
+      "late_<2s": 2
+     },
+     "Dark": {
+      "missed": 18
+     }
+    },
+    "weather": {
+     "Clear": {
+      "late_<2s": 57,
+      "missed": 311,
+      "early_>=2s": 6
+     },
+     "Rain": {
+      "missed": 40,
+      "late_<2s": 5,
+      "early_>=2s": 4
+     },
+     "Cloudy": {
+      "missed": 173,
+      "late_<2s": 34,
+      "early_>=2s": 6
+     },
+     "nan": {
+      "missed": 1
+     },
+     "Snow": {
+      "missed": 1
+     }
+    },
+    "scene": {
+     "Urban": {
+      "late_<2s": 70,
+      "missed": 324,
+      "early_>=2s": 15
+     },
+     "Highway": {
+      "missed": 120,
+      "late_<2s": 18,
+      "early_>=2s": 1
+     },
+     "Sub-urban": {
+      "missed": 62,
+      "late_<2s": 4
+     },
+     "Other": {
+      "missed": 17,
+      "late_<2s": 3
+     },
+     "Nature": {
+      "missed": 1
+     },
+     "Rural": {
+      "late_<2s": 1
+     },
+     "Industrial": {
+      "missed": 2
+     }
+    }
+   },
+   "outcome_by_human_alert_lead": {
+    "human_lead_1-2s": {
+     "late_<2s": 49,
+     "missed": 245,
+     "early_>=2s": 10
+    },
+    "human_lead>=2s": {
+     "missed": 132,
+     "late_<2s": 37,
+     "early_>=2s": 3
+    },
+    "human_lead<1s": {
+     "missed": 149,
+     "late_<2s": 10,
+     "early_>=2s": 3
+    }
+   },
+   "false_alarms_per_hour_by_light": {
+    "Normal": 9.3,
+    "Bright": 0.0,
+    "Twilight": 10.3,
+    "Dark": 4.4
+   },
+   "negative_videos_with_any_alarm": 0.06,
+   "lead_s_quantiles_when_hit": [
+    0.3,
+    0.62,
+    1.12
+   ]
+  }
+ ]
+}
