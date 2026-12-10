@@ -10,10 +10,12 @@ import cv2  # noqa: E402
 import plotly.graph_objects as go  # noqa: E402
 import streamlit as st  # noqa: E402
 
-from safedrive_v4.app.ui import LEVEL_COLOR, LEVEL_STYLE, header, link, page, stores, video_picker  # noqa: E402
+from safedrive_v4.app.ui import LEVEL_COLOR, LEVEL_STYLE, intro, link, page, stores, video_picker  # noqa: E402
 
 page("Trợ lý lái xe trực tiếp")
-header("Trợ lý lái xe trực tiếp", "AI theo dõi con đường qua camera và báo mức nguy cơ va chạm theo từng khoảnh khắc.")
+intro("Trợ lý lái xe", "AI theo dõi đường và báo nguy cơ ngay lúc đang chạy",
+      "Chọn video hoặc camera rồi bấm <b>Bắt đầu</b>. Mỗi 0,1 giây AI chấm một điểm nguy cơ; bên phải hiện mức cảnh báo bằng màu và "
+      "lời giải thích ngắn. Khi dừng, cả lần chạy được lưu thành một chuyến đi để xem lại.")
 st.markdown('<div class="sd-verdict na"><div class="b"><b>An toàn trước hết:</b> chỉ thiết lập khi xe đã đỗ. Camera chỉ mở khi bạn bấm '
             '<b>Bắt đầu</b>. Không thao tác màn hình khi đang lái.</div></div>', unsafe_allow_html=True)
 ev, ts = stores()
@@ -160,8 +162,8 @@ def live_panel():
         st.markdown('<div class="lv-card" style="background:#14532d"><div class="t">Đã lưu phiên</div>'
                     f'<div class="d">{s.get("events", 0)} lần cảnh báo trong phiên này. Xem lại từng khoảnh khắc hoặc tải báo cáo.</div></div>',
                     unsafe_allow_html=True)
-        link("pages/5_Near_Miss_Memory.py", "Xem lại các khoảnh khắc nguy hiểm", ":material/history:")
-        link("pages/6_Trip_Report.py", "Báo cáo chuyến đi", ":material/description:")
+        link("views/5_Near_Miss_Memory.py", "Xem lại các khoảnh khắc nguy hiểm", ":material/history:")
+        link("views/6_Trip_Report.py", "Báo cáo chuyến đi", ":material/description:")
         st.caption(f"Mã chuyến đi: {s['trip_id']}")
     else:
         st.markdown("**Bạn sẽ thấy ở đây**")

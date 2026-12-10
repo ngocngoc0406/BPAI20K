@@ -77,6 +77,111 @@ class TripStore:
         return np.load(p) if p.exists() else None
 
 
+# --------------------------------------------------------------------------------------------- any input video
+VIDEO_EXTS = ("mp4", "mov", "avi", "mkv", "webm", "m4v", "3gp", "3g2", "mpg", "mpeg", "wmv", "flv", "ts", "mts", "m2ts", "ogv",
+              "vob", "mxf", "asf", "dav", "h264", "h265", "hevc", "264", "265")
+_DIRECT = {".mp4", ".mov", ".avi", ".m4v"}       # containers OpenCV seeks reliably in (needed for event clips / frame previews)
+
+
+class VideoUnreadable(ValueError):
+    """The file is not a video ffmpeg can decode (or has no video stream)."""
+
+
+def _cv_ok(path: Path) -> bool:
+    import cv2
+    cap = cv2.VideoCapture(str(path))
+    try:
+        ok, fr = cap.read()
+        fps, n = cap.get(cv2.CAP_PROP_FPS) or 0.0, cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0.0
+        return bool(ok and fr is not None and 0 < fps <= 240 and n > 0)
+    finally:
+        cap.release()
+
+
+def _ffmpeg() -> str:
+    import imageio_ffmpeg
+    return imageio_ffmpeg.get_ffmpeg_exe()
+
+
+def prepare_video(src: str | Path, out_dir: Path) -> tuple[Path, bool]:
+    """Return (path OpenCV can read and seek, converted?). Files OpenCV already handles are used as they are (results stay
+    identical to the original); anything else (webm / mkv / wmv / ts / raw h264 / broken frame rate / unreadable codec) is
+    re-encoded once with ffmpeg to H.264 mp4 at the source frame rate (capped at 60), rotation applied, audio dropped.
+    The converted file is cached by source path + size + mtime."""
+    import hashlib
+    import re
+    import subprocess
+    import unicodedata
+    src = Path(src)
+    if src.suffix.lower() in _DIRECT and _cv_ok(src):
+        return src, False
+    stt = src.stat()
+    key = hashlib.sha1(f"{src.resolve()}|{stt.st_size}|{stt.st_mtime_ns}".encode()).hexdigest()[:10]
+    stem = re.sub(r"[^A-Za-z0-9_-]+", "_", unicodedata.normalize("NFKD", src.stem).encode("ascii", "ignore").decode()).strip("_")[:40]
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out = out_dir / f"{stem or 'video'}_{key}.mp4"
+    if out.exists() and _cv_ok(out):
+        return out, True
+    ff = _ffmpeg()
+    probe = subprocess.run([ff, "-hide_banner", "-i", str(src)], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if "Video:" not in probe.stderr:
+        raise VideoUnreadable("Không tìm thấy hình ảnh (luồng video) trong file này.")
+    m = re.search(r"Video:.*?(\d+(?:\.\d+)?) fps", probe.stderr) or re.search(r"Video:.*?(\d+(?:\.\d+)?) tbr", probe.stderr)
+    fps = float(m.group(1)) if m else 30.0
+    fps = 30.0 if not 1 <= fps <= 240 else min(fps, 60.0)
+    tmp = out.with_suffix(".part.mp4")
+    cmd = [ff, "-y", "-v", "error", "-i", str(src), "-map", "0:v:0", "-an", "-sn", "-dn",
+           "-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2", "-fps_mode", "cfr", "-r", f"{fps:g}",
+           "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(tmp)]
+    r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if r.returncode != 0 or not tmp.exists() or not _cv_ok(tmp):
+        tmp.unlink(missing_ok=True)
+        raise VideoUnreadable("Không giải mã được video (file hỏng hoặc định dạng lạ). " + (r.stderr.strip().splitlines() or [""])[-1][:200])
+    tmp.replace(out)
+    return out, True
+
+
+def is_portrait(path: str | Path) -> bool:
+    """Displayed frame taller than wide (OpenCV applies the file's rotation flag)."""
+    import cv2
+    cap = cv2.VideoCapture(str(path))
+    try:
+        ok, fr = cap.read()
+        return bool(ok and fr is not None and fr.shape[0] > fr.shape[1])
+    finally:
+        cap.release()
+
+
+def landscape_crop(src: str | Path, out_dir: Path, centre: float = 0.55) -> Path:
+    """Portrait phone video -> 16:9 landscape window (full width) around the road, like the dashcam videos the model learnt from.
+    `centre` = vertical position of the window (0 top … 1 bottom); 0.55 keeps the road and drops sky / dashboard. Cached."""
+    import hashlib
+    import subprocess
+    src = Path(src)
+    stt = src.stat()
+    key = hashlib.sha1(f"{src.resolve()}|{stt.st_size}|{stt.st_mtime_ns}|{centre:.2f}".encode()).hexdigest()[:10]
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out = out_dir / f"{src.stem[:40]}_ngang_{key}.mp4"
+    if out.exists() and _cv_ok(out):
+        return out
+    import cv2
+    cap = cv2.VideoCapture(str(src))
+    fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
+    cap.release()
+    fps = 30.0 if not 1 <= fps <= 240 else min(fps, 60.0)
+    tmp = out.with_suffix(".part.mp4")
+    vf = f"crop=trunc(iw/2)*2:trunc(iw*9/32)*2:0:trunc((ih-trunc(iw*9/32)*2)*{centre:.3f})"
+    cmd = [_ffmpeg(), "-y", "-v", "error", "-i", str(src), "-map", "0:v:0", "-an", "-sn", "-dn", "-vf", vf, "-fps_mode", "cfr",
+           "-r", f"{fps:g}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
+           str(tmp)]
+    r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if r.returncode != 0 or not tmp.exists() or not _cv_ok(tmp):
+        tmp.unlink(missing_ok=True)
+        raise VideoUnreadable("Không cắt được khung ngang. " + (r.stderr.strip().splitlines() or [""])[-1][:200])
+    tmp.replace(out)
+    return out
+
+
 # --------------------------------------------------------------------------------------------- clips
 def make_clip(video_path: str | Path, t0: float, t1: float, tracks: np.ndarray | None, timeline: list[dict], out: Path,
               width: int = 640, fps: float = 10.0) -> Path | None:

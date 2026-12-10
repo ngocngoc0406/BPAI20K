@@ -91,9 +91,9 @@ digraph G { rankdir=LR; bgcolor="transparent"; nodesep=0.35; ranksep=0.45;
 section("sys", "Thử ngay", "Xem hệ thống chạy")
 a, b, c = st.columns(3)
 for col, (path, lab, icon, desc) in zip((a, b, c), [
-        ("pages/2_Video_Analysis.py", "Phân tích một video", ":material/movie:", "Chọn video mẫu, xem cảnh báo theo thời gian."),
-        ("pages/4_Risk_Explanation.py", "Vì sao cảnh báo", ":material/search:", "Mở một cảnh báo và xem bằng chứng."),
-        ("pages/7_Diagnostics.py", "Chẩn đoán", ":material/monitor_heart:", "Phiên bản mô hình, độ trễ, tài nguyên máy.")]):
+        ("views/2_Video_Analysis.py", "Phân tích một video", ":material/movie:", "Chọn video mẫu, xem cảnh báo theo thời gian."),
+        ("views/4_Risk_Explanation.py", "Vì sao cảnh báo", ":material/search:", "Mở một cảnh báo và xem bằng chứng."),
+        ("views/7_Diagnostics.py", "Chẩn đoán", ":material/monitor_heart:", "Phiên bản mô hình, độ trễ, tài nguyên máy.")]):
     with col:
         with st.container(border=True):
             link(path, lab, icon)

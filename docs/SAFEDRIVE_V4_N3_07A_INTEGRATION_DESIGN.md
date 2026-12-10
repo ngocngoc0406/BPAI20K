@@ -74,7 +74,7 @@ Lớp AI core (1–3, 4 và 6 phía dữ liệu) được làm và test trước
 | `safedrive_v4/annotation/frame_store.py` | ann-v4.1: `FrameLabel`, `AnnotationSession`, máy trạng thái, thời gian active | Hạ tầng `AnnotationStore` (append-only, hash chain, mã hoá, vai trò, `save_evidence`) |
 | `safedrive_v4/annotation/frame_agreement.py` | κ nhãn, κ có trọng số cho độ khó, hàng đợi phân xử | `annotation.agreement.weighted_kappa` |
 | `safedrive_v4/annotation/frame_export.py` | Xuất mức khung có provenance và split (§5) | Cổng quyền của `annotation.export`, `nexar_split_of` |
-| (sau) `safedrive_v4/app/pages/8_...` tab "Frame AL" | Giao diện, chỉ gọi API lõi | — |
+| (sau) `safedrive_v4/app/views/8_...` tab "Frame AL" | Giao diện, chỉ gọi API lõi | — |
 
 ### 2.2 Module được tái sử dụng (chỉ đọc / chỉ import)
 | Module | Dùng gì | Ràng buộc |

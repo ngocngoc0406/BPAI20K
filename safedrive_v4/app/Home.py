@@ -18,22 +18,22 @@ nav = st.navigation({
     ],
     "Đề tài N3-07A": [
         st.Page("n3_research.py", title="Kết quả nghiên cứu", icon=":material/science:"),
-        st.Page("pages/9_N3_Studio.py", title="Studio chọn mẫu", icon=":material/filter_center_focus:"),
-        st.Page("pages/10_K3_Blind.py", title="Phiếu đánh giá mù", icon=":material/edit_note:"),
+        st.Page("views/9_N3_Studio.py", title="Studio chọn mẫu", icon=":material/filter_center_focus:"),
+        st.Page("views/10_K3_Blind.py", title="Phiếu đánh giá mù", icon=":material/edit_note:"),
     ],
     "Lái xe & phân tích": [
-        st.Page("pages/1_Live_Driving_Assistant.py", title="Trợ lý lái xe trực tiếp", icon=":material/directions_car:"),
-        st.Page("pages/2_Video_Analysis.py", title="Phân tích video", icon=":material/movie:"),
-        st.Page("pages/3_Traffic_Scene_Graph.py", title="Đồ thị cảnh giao thông", icon=":material/hub:"),
-        st.Page("pages/4_Risk_Explanation.py", title="Giải thích rủi ro", icon=":material/search:"),
+        st.Page("views/1_Live_Driving_Assistant.py", title="Trợ lý lái xe trực tiếp", icon=":material/directions_car:"),
+        st.Page("views/2_Video_Analysis.py", title="Phân tích video", icon=":material/movie:"),
+        st.Page("views/3_Traffic_Scene_Graph.py", title="Đồ thị cảnh giao thông", icon=":material/hub:"),
+        st.Page("views/4_Risk_Explanation.py", title="Giải thích rủi ro", icon=":material/search:"),
     ],
     "Sự kiện & báo cáo": [
-        st.Page("pages/5_Near_Miss_Memory.py", title="Bộ nhớ suýt va chạm", icon=":material/history:"),
-        st.Page("pages/6_Trip_Report.py", title="Báo cáo chuyến đi", icon=":material/description:"),
+        st.Page("views/5_Near_Miss_Memory.py", title="Bộ nhớ suýt va chạm", icon=":material/history:"),
+        st.Page("views/6_Trip_Report.py", title="Báo cáo chuyến đi", icon=":material/description:"),
     ],
     "Hệ thống": [
-        st.Page("pages/7_Diagnostics.py", title="Chẩn đoán mô hình & hệ thống", icon=":material/monitor_heart:"),
-        st.Page("pages/8_Annotation_Intelligence.py", title="Gán nhãn thông minh", icon=":material/label:"),
+        st.Page("views/7_Diagnostics.py", title="Chẩn đoán mô hình & hệ thống", icon=":material/monitor_heart:"),
+        st.Page("views/8_Annotation_Intelligence.py", title="Gán nhãn thông minh", icon=":material/label:"),
     ],
 })
 nav.run()

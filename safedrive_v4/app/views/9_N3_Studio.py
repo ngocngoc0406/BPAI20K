@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 import pandas as pd  # noqa: E402
 import streamlit as st  # noqa: E402
 
-from safedrive_v4.app.ui import header, page  # noqa: E402
+from safedrive_v4.app.ui import intro, page  # noqa: E402
 from safedrive_v4.n3_ext.studio import STRATEGIES, select  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -34,8 +34,11 @@ STRATEGY_VI = {
 }
 
 page("Studio chọn mẫu")
-header("Studio chọn khung hình để gán nhãn",
-       "Dành cho điều phối viên · pilot trên Nexar dev · điểm lỗi chỉ là gợi ý, không phải lỗi đã xác nhận")
+intro("Đề tài N3-07A · công cụ", "Studio chọn khung hình để gán nhãn",
+      "Nơi chạy thử ý tưởng của N3-07A: thay vì gán nhãn khung hình chọn ngẫu nhiên, để AI chọn những khung nó <b>phân vân nhất</b> "
+      "rồi mới đưa cho người gán nhãn. Dành cho điều phối viên; dữ liệu pilot trên tập dev. “Điểm lỗi” chỉ là gợi ý, không phải lỗi đã xác nhận.",
+      [("Chọn chiến lược", "ngẫu nhiên / bất định / …"), ("Xem khung được chọn", "kèm lý do và box dự đoán"),
+       ("So kết quả", "6 chiến lược × 4 fold"), ("Gói mù & phân xử", "cho người gán nhãn thật")], kind="n3")
 
 
 @st.cache_data(show_spinner=False)

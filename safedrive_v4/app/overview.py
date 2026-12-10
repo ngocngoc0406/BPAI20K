@@ -115,12 +115,12 @@ with b:
 
 # ---- 5. try it ----------------------------------------------------------------------------------------------------------
 section("neu", "Thử ngay", "Bắt đầu từ đâu")
-GO = [("pages/2_Video_Analysis.py", "Phân tích một video", ":material/movie:", "Chọn video mẫu và xem hệ thống cảnh báo thế nào."),
-      ("pages/1_Live_Driving_Assistant.py", "Trợ lý lái xe trực tiếp", ":material/directions_car:", "Theo dõi rủi ro theo thời gian thực."),
-      ("pages/4_Risk_Explanation.py", "Vì sao hệ thống cảnh báo", ":material/search:", "Xem vật thể, quan hệ và khung hình làm bằng chứng."),
-      ("pages/9_N3_Studio.py", "Studio chọn mẫu (N3-07A)", ":material/filter_center_focus:", "Xem AI chọn khung nào để gán nhãn và vì sao."),
+GO = [("views/2_Video_Analysis.py", "Phân tích một video", ":material/movie:", "Chọn video mẫu và xem hệ thống cảnh báo thế nào."),
+      ("views/1_Live_Driving_Assistant.py", "Trợ lý lái xe trực tiếp", ":material/directions_car:", "Theo dõi rủi ro theo thời gian thực."),
+      ("views/4_Risk_Explanation.py", "Vì sao hệ thống cảnh báo", ":material/search:", "Xem vật thể, quan hệ và khung hình làm bằng chứng."),
+      ("views/9_N3_Studio.py", "Studio chọn mẫu (N3-07A)", ":material/filter_center_focus:", "Xem AI chọn khung nào để gán nhãn và vì sao."),
       ("system.py", "Kiến trúc hệ thống", ":material/account_tree:", "Sơ đồ đầy đủ và trạng thái các thử nghiệm."),
-      ("pages/5_Near_Miss_Memory.py", "Xem lại sự kiện", ":material/history:", "Các khoảnh khắc nguy hiểm đã lưu.")]
+      ("views/5_Near_Miss_Memory.py", "Xem lại sự kiện", ":material/history:", "Các khoảnh khắc nguy hiểm đã lưu.")]
 cols = st.columns(3)
 for i, (path, label, icon, desc) in enumerate(GO):
     with cols[i % 3]:

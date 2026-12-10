@@ -11,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 import pandas as pd  # noqa: E402
 import streamlit as st  # noqa: E402
 
-from safedrive_v4.app.ui import header, page  # noqa: E402
+from safedrive_v4.app.ui import intro, page  # noqa: E402
 from safedrive_v4.n3_ext.k3_validation import ANSWER_FIELDS  # noqa: E402
 
 FOLDER = Path(__file__).resolve().parents[3] / "data/n3_k3"
@@ -21,7 +21,11 @@ VALUE_VI = {"good": "tốt", "low": "yếu", "very_low": "rất yếu", "glare":
             "partial": "một phần", "heavy": "nặng", "mild": "nhẹ", "severe": "nặng"}
 
 page("Phiếu đánh giá mù")
-header("Đánh giá clip độc lập", "Xem khung viền đỏ trong clip và đánh giá độ khó của cảnh. Bạn không thấy điểm mô hình hay nguồn video.")
+intro("Đề tài N3-07A · phiếu mù", "Đánh giá độ khó của từng cảnh",
+      "Bạn xem các clip ngắn (≈ 3,5 giây) và chấm độ khó của khung có <b>viền đỏ</b>. Bạn <b>không</b> thấy điểm của mô hình hay "
+      "nguồn video, để đánh giá hoàn toàn độc lập.",
+      [("Đọc hướng dẫn", "mục bên dưới"), ("Xem clip", "chú ý khung viền đỏ"), ("Chấm 5 câu", "độ khó, ánh sáng, vật nhỏ…"),
+       ("Tải phiếu", "gửi lại cho điều phối viên")], kind="n3")
 
 sheet_path = FOLDER / "annotator_sheet.csv"
 if not sheet_path.exists():

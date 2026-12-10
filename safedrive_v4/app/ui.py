@@ -184,6 +184,76 @@ def problem(title: str, text: str) -> str:
     return f'<div class="sd-problem"><div class="t">{title}</div><div class="d">{text}</div></div>'
 
 
+def intro(eyebrow: str, title: str, text: str, how: list[tuple[str, str]] = (), kind: str = "sys") -> None:
+    """Page opening used everywhere: what this page is for (hero) + how to use it (numbered flow)."""
+    hero(eyebrow, title, text)
+    if how:
+        flow(kind, list(how))
+
+
+def tiles(items: list[tuple[str, str, str, str]]) -> None:
+    """Row of big number cards: (value, label, sub, tone) with tone in {'sys', 'n3', 'warn'}."""
+    cols = st.columns(len(items))
+    for c, (v, k, s, tone) in zip(cols, items):
+        c.markdown(big(v, k, s, tone), unsafe_allow_html=True)
+
+
+def legend(items: list[tuple[str, str]]) -> None:
+    """Coloured dots with a short meaning: (colour, text)."""
+    st.markdown(" &nbsp;&nbsp; ".join(f'<span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:{c};'
+                                      f'margin-right:6px;vertical-align:middle"></span><span style="color:#c3cde3">{t}</span>'
+                                      for c, t in items), unsafe_allow_html=True)
+
+
+RELATION_VI = {"APPROACHING": "đang tiến lại gần", "CROSSING_PATH": "cắt ngang đường đi", "CUTTING_IN_FRONT_OF": "chen vào phía trước",
+               "FOLLOWING": "đi phía sau", "INTERACTING_WITH": "đang tương tác", "MOVING_AWAY": "đang ra xa",
+               "OPPOSITE_DIRECTION": "đi ngược chiều", "POTENTIAL_CONFLICT": "có thể xung đột", "SAME_DIRECTION": "đi cùng chiều",
+               "LOCATED_IN": "nằm trong vùng"}
+RULE_VI = {"R01": "Xe khác chen vào phía trước", "R02": "Đối tượng tiến lại gần nhanh (thời gian chạm ước tính ngắn)",
+           "R03": "Rất gần và đang lao tới nhanh", "R04": "Người đi bộ / xe đạp cắt ngang đường đi",
+           "R05": "Xe phía trước có dấu hiệu giảm tốc", "R06": "Quỹ đạo có thể giao nhau", "R07": "Có vật che khuất gần đường đi",
+           "R08": "Hình ảnh kém (tối, nhận diện không chắc)", "R09": "Chưa đủ bằng chứng", "R10": "Các xe phía trước đang tương tác"}
+TYPE_VI = {"car": "ô tô", "truck": "xe tải", "bus": "xe buýt", "motorcycle": "xe máy", "bicycle": "xe đạp", "person": "người đi bộ",
+           "pedestrian": "người đi bộ", "vehicle": "phương tiện", "ego": "xe mình"}
+
+
+def thresholds() -> tuple[float, float]:
+    """Moderate / high warning thresholds of the frozen v3 policy (dev out-of-fold, @20 and @10 false alarms per hour)."""
+    pol = pipeline().policy
+    return float(pol.mod), float(pol.high)
+
+
+def risk_chart(t, p, height: int = 240, events: list[tuple[float, float]] = (), mark: float | None = None, xtitle: str = "giây"):
+    """Plain risk-score chart: line + the two warning thresholds + shaded warning events + optional time marker."""
+    import plotly.graph_objects as go
+    mod, high = thresholds()
+    fig = go.Figure()
+    for a, b in events:
+        fig.add_vrect(x0=a, x1=max(b, a + 0.2), fillcolor="#ef4444", opacity=0.16, line_width=0)
+    fig.add_trace(go.Scatter(x=list(t), y=list(p), mode="lines", line=dict(color="#38bdf8", width=2.5), name="điểm nguy cơ",
+                             hovertemplate="%{x:.1f} s · điểm %{y:.2f}<extra></extra>"))
+    fig.add_hline(y=mod, line=dict(color="#f59e0b", dash="dash", width=1.4), annotation_text="ngưỡng vừa",
+                  annotation_position="bottom left", annotation_font_color="#f59e0b")
+    fig.add_hline(y=high, line=dict(color="#ef4444", dash="dash", width=1.4), annotation_text="ngưỡng cao",
+                  annotation_position="top left", annotation_font_color="#ef4444")
+    if mark is not None:
+        fig.add_vline(x=mark, line=dict(color="#e2e8f0", width=1.5))
+    fig.update_xaxes(title=xtitle, ticksuffix=" s")
+    fig.update_yaxes(range=[0, 1.02], title="điểm nguy cơ")
+    fig.update_layout(height=height, margin=dict(l=0, r=0, t=8, b=0), template="plotly_dark", paper_bgcolor="rgba(0,0,0,0)",
+                      plot_bgcolor="rgba(0,0,0,0)", showlegend=False)
+    return fig
+
+
+def no_trip() -> None:
+    st.info("Chưa có chuyến đi nào được lưu. Hãy phân tích một video hoặc chạy Trợ lý lái xe trước, rồi quay lại đây.")
+    a, b = st.columns(2)
+    with a:
+        link("views/2_Video_Analysis.py", "Phân tích một video", ":material/movie:")
+    with b:
+        link("views/1_Live_Driving_Assistant.py", "Mở Trợ lý lái xe", ":material/directions_car:")
+
+
 LIGHT_VI = {"Normal": "ban ngày", "Twilight": "chạng vạng", "Dark": "ban đêm", "Bright": "nắng gắt"}
 WEATHER_VI = {"Clear": "trời quang", "Cloudy": "nhiều mây", "Rain": "mưa", "Snow": "tuyết"}
 SCENE_VI = {"Urban": "nội đô", "Highway": "cao tốc", "Sub-urban": "ngoại ô", "Rural": "nông thôn", "Industrial": "khu công nghiệp",
@@ -220,16 +290,17 @@ def video_info(path: str, mtime: int = 0) -> dict | None:
         cap.release()
 
 
-def show_video_info(path: str) -> dict | None:
+def show_video_info(path: str, cropped: bool = False) -> dict | None:
     """One line about the chosen file + plain warnings when it is far from the dashcam videos the model learnt from."""
     info = video_info(path, Path(path).stat().st_mtime_ns if Path(path).exists() else 0)
     if info is None:
         st.error("Không đọc được video này. Hãy thử chuyển sang mp4 (H.264) rồi tải lại.")
         return None
-    st.caption(f"Video: {info['w']}×{info['h']} · {info['fps']:.0f} khung/giây · {info['dur']:.0f} giây")
+    st.caption(f"Video{' (đã cắt ngang từ video dọc)' if cropped else ''}: {info['w']}×{info['h']} · {info['fps']:.0f} khung/giây · "
+               f"{info['dur']:.0f} giây")
     if info["h"] > info["w"]:
-        st.warning("Đây là **video quay dọc**. Hệ thống vẫn chạy, nhưng mô hình chỉ học trên video camera hành trình **ngang**, nên điểm "
-                   "nguy cơ kém tin cậy. Nên quay ngang, gắn điện thoại cố định hướng thẳng phía trước.")
+        st.warning("Đang giữ nguyên **khung dọc**: hệ thống vẫn chạy, nhưng mô hình học trên video camera hành trình **ngang**, nên điểm "
+                   "nguy cơ kém tin cậy hơn. Chọn “Cắt khung ngang” ở trên để có kết quả sát hơn.")
     elif info["fps"] and info["fps"] < 15:
         st.warning("Tốc độ khung hình thấp (dưới 15 khung/giây): chuyển động bị giật nên điểm nguy cơ kém tin cậy.")
     if info["dur"] > 600:
@@ -283,8 +354,10 @@ def video_picker(key: str, disabled: bool = False, camera: bool = False, own_kin
     elif mode == SRC_OWN:
         out["mode"] = "own"
         u1, u2 = st.columns(2)
-        up = u1.file_uploader("Tải video lên", type=["mp4", "avi", "mov", "mkv"], disabled=disabled, key=f"{key}_up",
-                              help="Video dashcam quay phía trước xe. File được lưu vào thư mục dữ liệu của app.")
+        from safedrive_v4.app.core import VIDEO_EXTS, VideoUnreadable, is_portrait, landscape_crop, prepare_video
+        up = u1.file_uploader("Tải video lên", type=list(VIDEO_EXTS), disabled=disabled, key=f"{key}_up",
+                              help="Nhận mọi định dạng video thông dụng (mp4, mov, avi, mkv, webm, wmv, 3gp, mpg, ts…), tối đa 2 GB. "
+                                   "Định dạng lạ được tự chuyển sang mp4. File được lưu vào thư mục dữ liệu của app.")
         typed = u2.text_input("…hoặc dán đường dẫn tới file trên máy", "", disabled=disabled, key=f"{key}_path",
                               placeholder=r"ví dụ D:\Videos\chuyen_di.mp4").strip().strip('"')
         cand = None
@@ -303,11 +376,35 @@ def video_picker(key: str, disabled: bool = False, camera: bool = False, own_kin
         if cand is not None:
             try:
                 check_not_heldout(cand.stem)
-                out.update(path=str(cand), label=f"video_{cand.stem}"[:40])
-                if show_video_info(str(cand)) is None:
+                ev, _ = stores()
+                with st.spinner("Đang kiểm tra / chuyển định dạng video… (video lạ hoặc dài có thể mất 1–2 phút)"):
+                    use, converted = prepare_video(cand, ev.root / "uploads" / "converted")
+                if converted:
+                    st.caption("Định dạng này đã được tự chuyển sang mp4 (H.264) để hệ thống đọc được; nội dung hình giữ nguyên.")
+                portrait_ok = False
+                if is_portrait(use):
+                    how = st.radio("Video quay dọc: xử lý thế nào?", ["crop", "keep"], horizontal=True, disabled=disabled,
+                                   key=f"{key}_portrait", format_func={
+                                       "crop": "Cắt khung ngang quanh mặt đường (khuyên dùng)",
+                                       "keep": "Giữ nguyên khung dọc"}.get)
+                    if how == "crop":
+                        pos = st.slider("Vị trí khung cắt (0 = sát trên · 1 = sát dưới)", 0.0, 1.0, 0.55, 0.05, disabled=disabled,
+                                        key=f"{key}_crop_pos", help="Kéo sao cho khung chứa mặt đường và xe phía trước, bỏ bớt trời và taplo.")
+                        with st.spinner("Đang cắt khung ngang…"):
+                            use = landscape_crop(use, ev.root / "uploads" / "converted", pos)
+                        prev = frame_at(str(use), min(2.0, (video_info(str(use), use.stat().st_mtime_ns) or {}).get("dur", 0) / 2), 480)
+                        if prev is not None:
+                            st.image(prev[:, :, ::-1], caption="Khung AI sẽ xem (đã cắt ngang 16:9)", width=480)
+                        portrait_ok = True
+                out.update(path=str(use), label=f"video_{cand.stem}"[:40])
+                if show_video_info(str(use), cropped=portrait_ok) is None:
                     out["path"] = None
             except HeldOutVideo:
                 st.error("Video này được giữ riêng để chấm điểm cuối, không dùng trong app. Hãy chọn video khác.")
+            except VideoUnreadable as e:
+                st.error(f"Không mở được file này: {e}")
+            except OSError as e:
+                st.error(f"Không đọc được file: {e}")
         out["kind"] = st.selectbox("Loại video", list(own_kinds), format_func=lambda k: KIND_TEXT.get(k, k), disabled=disabled,
                                    key=f"{key}_kind", help="'Lái xe thực tế' chỉ dùng cho video thu thập đã có đồng ý")
     else:
@@ -365,16 +462,21 @@ def level_badge(level: str, cautious: bool = False) -> str:
 def pick_trip(ts: TripStore, key: str = "trip") -> str | None:
     trips = ts.list()
     if not trips:
-        st.info("Chưa có chuyến đi nào: hãy phân tích một video (Phân tích video) hoặc chạy Trợ lý lái xe trực tiếp.")
+        no_trip()
         return None
-    labels = {t["trip_id"]: f"{t.get('name')} · {t.get('created', '')[:16]} · {KIND_TEXT.get(t.get('data_kind'), t.get('data_kind'))} · "
-                            f"{t.get('n_events', 0)} sự kiện" for t in trips}
+    labels = {t["trip_id"]: f"{t.get('name')} · {t.get('created', '')[:16].replace('T', ' ')} · "
+                            f"{(t.get('duration_s') or 0):.0f} s · {t.get('n_events', 0)} cảnh báo" for t in trips}
     default = st.session_state.get("trip_id")
     ids = list(labels)
-    return st.selectbox("Chuyến đi", ids, index=ids.index(default) if default in ids else 0, format_func=labels.get, key=key)
+    tid = st.selectbox("Chọn chuyến đi (mỗi video đã phân tích / mỗi lần chạy trực tiếp là một chuyến)", ids,
+                       index=ids.index(default) if default in ids else 0, format_func=labels.get, key=key)
+    st.session_state["trip_id"] = tid
+    return tid
 
 
 def frame_at(video: str | None, t: float, width: int = 640):
+    if video and video.startswith("live:file:"):     # live session played from a video file
+        video = video[len("live:file:"):]
     if not video or not Path(video).exists():
         return None
     from src.preprocessing.frame_extractor import resize_width
@@ -416,17 +518,18 @@ def graph_figure(snap, highlight: set[str]):
                                  hoverinfo="text", showlegend=False,
                                  text=f"{e.relation_type} · từ {e.temporal_validity.get('first_seen', 0):.1f}s · niềm tin {op.get('belief', 0):.2f} "
                                       f"bất định {op.get('uncertainty', 1):.2f} · {e.evidence_features}"))
-        fig.add_annotation(x=(xa + xb) / 2, y=(ya + yb) / 2, text=e.relation_type, showarrow=False, font=dict(size=9))
+        fig.add_annotation(x=(xa + xb) / 2, y=(ya + yb) / 2, text=RELATION_VI.get(e.relation_type, e.relation_type), showarrow=False, font=dict(size=10))
     xs, ys, tx, cs = [], [], [], []
     for nid, (x, y) in pos.items():
         n = snap.nodes.get(nid)
         xs.append(x), ys.append(y)
-        tx.append("Xe mình" if nid == "ego" else f"{n.node_type} #{n.object_id}")
+        tx.append("Xe mình" if nid == "ego" else f"{TYPE_VI.get(n.node_type, n.node_type)} #{n.object_id}")
         cs.append("crimson" if nid in highlight else ("royalblue" if nid == "ego" else "seagreen"))
     fig.add_trace(go.Scatter(x=xs, y=ys, mode="markers+text", text=tx, textposition="top center", marker=dict(size=12, color=cs), showlegend=False))
     fig.update_yaxes(autorange="reversed", visible=False)
     fig.update_xaxes(visible=False, range=[-0.05, 1.05])
-    fig.update_layout(height=380, margin=dict(l=0, r=0, t=10, b=0))
+    fig.update_layout(height=380, margin=dict(l=0, r=0, t=10, b=0), template="plotly_dark", paper_bgcolor="rgba(0,0,0,0)",
+                      plot_bgcolor="rgba(0,0,0,0)")
     return fig
 
 

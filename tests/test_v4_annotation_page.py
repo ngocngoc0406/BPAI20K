@@ -9,7 +9,7 @@ import pytest
 
 from src.utils.config import resolve
 
-PAGE = str(resolve("safedrive_v4/app/pages/8_Annotation_Intelligence.py"))
+PAGE = str(resolve("safedrive_v4/app/views/8_Annotation_Intelligence.py"))
 
 
 @pytest.fixture()

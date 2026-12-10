@@ -107,7 +107,7 @@
 | `annotation/export.py` | Xuất có kiểm soát quyền riêng tư; không bao giờ gồm counterfactual; ảnh không bị sao chép |
 | `explainability/views.py` | Ba loại giải thích riêng biệt (mô hình / bằng chứng / luật) trong trang 4 |
 | `evaluation/annotation_e5.py` | Mô phỏng E5 (chỉ dev, nhãn Nexar có sẵn làm oracle). Lần chạy 5 seed chưa xong |
-| `app/pages/8_Annotation_Intelligence.py` | Trang gán nhãn với 10 chức năng |
+| `app/views/8_Annotation_Intelligence.py` | Trang gán nhãn với 10 chức năng |
 | `tests/test_v4_annotation_*.py` | 24 test (kho, đồng thuận, KG, chủ động/xuất, trang 8) |
 
 - Tài liệu: `SAFEDRIVE_V4_ANNOTATION_{DESIGN, DATA_SCHEMA, EXPERIMENTS, USER_GUIDE}.md`.

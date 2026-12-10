@@ -18,11 +18,15 @@ import streamlit as st  # noqa: E402
 from safedrive_v4.annotation.schema import (ACTOR_CLASSES, BLUR, CATEGORIES, CONFIDENCE, LIGHTING, OBSERVATION,  # noqa: E402
                                             OCCLUSION, RELATIONS, VISIBILITY, Actor, Counterfactual, Interaction,
                                             TemporalEvent, ValidationError)
-from safedrive_v4.app.ui import frame_at, header, page  # noqa: E402
+from safedrive_v4.app.ui import frame_at, intro, page  # noqa: E402
 
 page("Gán nhãn thông minh")
-header("Gán nhãn thông minh", "Người gán nhãn kèm khung bằng chứng, độ bất định và nguồn gốc. Mô hình không bao giờ tự ghi nhãn, "
-       "và người gán nhãn không thấy đầu ra của mô hình hay nhãn của người khác.")
+intro("Gán nhãn", "Con người đánh dấu tình huống nguy hiểm",
+      "Công cụ cho người gán nhãn: xem video, đánh dấu lúc bắt đầu / kết thúc tình huống, ai tương tác với ai, và chụp khung làm "
+      "bằng chứng. <b>Mô hình không bao giờ tự ghi nhãn</b>, và người gán nhãn không thấy điểm của mô hình hay nhãn của người khác "
+      "(để nhãn độc lập). Nhãn do người làm luôn được tách khỏi mọi gợi ý của AI.",
+      [("Nhập bí danh", "không dùng tên thật"), ("Chọn video", "tab Chọn video"), ("Đánh dấu", "ranh giới · tương tác · bằng chứng"),
+       ("Nộp", "điều phối viên đối chiếu & phân xử")])
 
 try:
     from safedrive_v4.annotation.store import AccessError, AnnotationStore

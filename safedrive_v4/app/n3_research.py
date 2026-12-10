@@ -164,9 +164,9 @@ section("n3", "Dùng thử", "Công cụ N3-07A")
 a, b = st.columns(2)
 with a:
     with st.container(border=True):
-        link("pages/9_N3_Studio.py", "Studio chọn mẫu", ":material/filter_center_focus:")
+        link("views/9_N3_Studio.py", "Studio chọn mẫu", ":material/filter_center_focus:")
         st.caption("Cho điều phối viên: xem AI đề xuất khung nào, vì sao, và xuất gói ảnh cho người gán nhãn.")
 with b:
     with st.container(border=True):
-        link("pages/10_K3_Blind.py", "Phiếu đánh giá mù", ":material/edit_note:")
+        link("views/10_K3_Blind.py", "Phiếu đánh giá mù", ":material/edit_note:")
         st.caption("Cho người gán nhãn: chấm độ khó từng clip mà không thấy điểm của AI.")

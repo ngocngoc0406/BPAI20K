@@ -9,8 +9,8 @@ import pytest
 from src.utils.config import resolve
 
 pytestmark = pytest.mark.skipif(not glob.glob(str(resolve("data/processed/features/clean/00071.npz"))), reason="no caches")
-PAGES = ["Home.py", "overview.py", "pages/1_Live_Driving_Assistant.py", "pages/2_Video_Analysis.py", "pages/3_Traffic_Scene_Graph.py",
-         "pages/4_Risk_Explanation.py", "pages/5_Near_Miss_Memory.py", "pages/6_Trip_Report.py", "pages/7_Diagnostics.py"]
+PAGES = ["Home.py", "overview.py", "views/1_Live_Driving_Assistant.py", "views/2_Video_Analysis.py", "views/3_Traffic_Scene_Graph.py",
+         "views/4_Risk_Explanation.py", "views/5_Near_Miss_Memory.py", "views/6_Trip_Report.py", "views/7_Diagnostics.py"]
 
 
 @pytest.fixture(scope="module")
