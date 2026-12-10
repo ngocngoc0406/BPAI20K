@@ -1,0 +1,887 @@
+{
+ "scope": "internal OOF evaluation on 1,276 dev videos only (no held-out, no EXT-CONFIRM)",
+ "checks": {
+  "v3_stream_identical_full_vs_rdd": true
+ },
+ "label_ceiling": {
+  "n_pos": 638,
+  "n_with_alert": 638,
+  "share_alert_lead_>=2s": 0.27,
+  "share_alert_lead_>=1s": 0.746,
+  "alert_lead_quantiles_10_25_50_75_90": [
+   0.68,
+   0.98,
+   1.42,
+   2.1,
+   2.86
+  ]
+ },
+ "arms": [
+  {
+   "arm": "v3",
+   "S": 0.1473,
+   "5": {
+    "recall": 0.0517,
+    "fa_per_hour": 3.1518,
+    "edr@1s": 0.011,
+    "edr@2s": 0.0047,
+    "edr@3s": 0.0031,
+    "median_lead_s": 0.633,
+    "mean_lead_s": 0.844,
+    "n_hit": 33
+   },
+   "10": {
+    "recall": 0.1505,
+    "fa_per_hour": 7.4068,
+    "edr@1s": 0.0455,
+    "edr@2s": 0.0266,
+    "edr@3s": 0.0157,
+    "median_lead_s": 0.7295,
+    "mean_lead_s": 1.061,
+    "n_hit": 96
+   },
+   "20": {
+    "recall": 0.2398,
+    "fa_per_hour": 18.5957,
+    "edr@1s": 0.1034,
+    "edr@2s": 0.0549,
+    "edr@3s": 0.0313,
+    "median_lead_s": 0.833,
+    "mean_lead_s": 1.3,
+    "n_hit": 153
+   }
+  },
+  {
+   "arm": "ctrl:late_v3seed",
+   "S": 0.1573,
+   "5": {
+    "recall": 0.0549,
+    "fa_per_hour": 3.3094,
+    "edr@1s": 0.011,
+    "edr@2s": 0.0047,
+    "edr@3s": 0.0031,
+    "median_lead_s": 0.6,
+    "mean_lead_s": 0.815,
+    "n_hit": 35
+   },
+   "10": {
+    "recall": 0.1755,
+    "fa_per_hour": 9.9282,
+    "edr@1s": 0.0564,
+    "edr@2s": 0.0298,
+    "edr@3s": 0.0172,
+    "median_lead_s": 0.7415,
+    "mean_lead_s": 1.07,
+    "n_hit": 112
+   },
+   "20": {
+    "recall": 0.2414,
+    "fa_per_hour": 19.2261,
+    "edr@1s": 0.1066,
+    "edr@2s": 0.0549,
+    "edr@3s": 0.0329,
+    "median_lead_s": 0.8495,
+    "mean_lead_s": 1.311,
+    "n_hit": 154
+   },
+   "vs_v3": {
+    "S": {
+     "point": 0.0099,
+     "ci95": [
+      -0.0136,
+      0.027
+     ],
+     "p_better": 0.701
+    },
+    "recall@10": {
+     "point": 0.0251,
+     "ci95": [
+      -0.0112,
+      0.0356
+     ],
+     "p_better": 0.661
+    },
+    "recall@20": {
+     "point": 0.0016,
+     "ci95": [
+      -0.0213,
+      0.0162
+     ],
+     "p_better": 0.457
+    },
+    "edr@2s@10": {
+     "point": 0.0031,
+     "ci95": [
+      -0.0106,
+      0.0078
+     ],
+     "p_better": 0.583
+    },
+    "edr@2s@20": {
+     "point": 0.0,
+     "ci95": [
+      -0.0093,
+      0.0124
+     ],
+     "p_better": 0.411
+    }
+   }
+  },
+  {
+   "arm": "rel2:early",
+   "S": 0.1787,
+   "5": {
+    "recall": 0.0893,
+    "fa_per_hour": 2.5214,
+    "edr@1s": 0.0172,
+    "edr@2s": 0.0078,
+    "edr@3s": 0.0031,
+    "median_lead_s": 0.517,
+    "mean_lead_s": 0.767,
+    "n_hit": 57
+   },
+   "10": {
+    "recall": 0.1771,
+    "fa_per_hour": 8.9827,
+    "edr@1s": 0.0627,
+    "edr@2s": 0.0376,
+    "edr@3s": 0.0251,
+    "median_lead_s": 0.792,
+    "mean_lead_s": 1.247,
+    "n_hit": 113
+   },
+   "20": {
+    "recall": 0.2696,
+    "fa_per_hour": 17.9653,
+    "edr@1s": 0.116,
+    "edr@2s": 0.0627,
+    "edr@3s": 0.0361,
+    "median_lead_s": 0.8085,
+    "mean_lead_s": 1.317,
+    "n_hit": 172
+   },
+   "vs_v3": {
+    "S": {
+     "point": 0.0313,
+     "ci95": [
+      -0.0033,
+      0.0618
+     ],
+     "p_better": 0.957
+    },
+    "recall@10": {
+     "point": 0.0266,
+     "ci95": [
+      -0.0257,
+      0.0551
+     ],
+     "p_better": 0.69
+    },
+    "recall@20": {
+     "point": 0.0298,
+     "ci95": [
+      -0.0015,
+      0.0709
+     ],
+     "p_better": 0.97
+    },
+    "edr@2s@10": {
+     "point": 0.011,
+     "ci95": [
+      -0.0107,
+      0.0233
+     ],
+     "p_better": 0.713
+    },
+    "edr@2s@20": {
+     "point": 0.0078,
+     "ci95": [
+      -0.0062,
+      0.0321
+     ],
+     "p_better": 0.873
+    }
+   }
+  },
+  {
+   "arm": "full_bag5 all:late (rel2+depth+dino+mb, pre-declared, 0.181)",
+   "S": 0.1808,
+   "5": {
+    "recall": 0.0705,
+    "fa_per_hour": 2.679,
+    "edr@1s": 0.0094,
+    "edr@2s": 0.0047,
+    "edr@3s": 0.0016,
+    "median_lead_s": 0.4,
+    "mean_lead_s": 0.628,
+    "n_hit": 45
+   },
+   "10": {
+    "recall": 0.1708,
+    "fa_per_hour": 8.5099,
+    "edr@1s": 0.0533,
+    "edr@2s": 0.0251,
+    "edr@3s": 0.0141,
+    "median_lead_s": 0.633,
+    "mean_lead_s": 1.037,
+    "n_hit": 109
+   },
+   "20": {
+    "recall": 0.3009,
+    "fa_per_hour": 19.0685,
+    "edr@1s": 0.1207,
+    "edr@2s": 0.0737,
+    "edr@3s": 0.0423,
+    "median_lead_s": 0.8085,
+    "mean_lead_s": 1.346,
+    "n_hit": 192
+   },
+   "vs_v3": {
+    "S": {
+     "point": 0.0334,
+     "ci95": [
+      -0.0061,
+      0.0685
+     ],
+     "p_better": 0.944
+    },
+    "recall@10": {
+     "point": 0.0204,
+     "ci95": [
+      -0.042,
+      0.0655
+     ],
+     "p_better": 0.689
+    },
+    "recall@20": {
+     "point": 0.0611,
+     "ci95": [
+      0.0128,
+      0.1007
+     ],
+     "p_better": 0.992
+    },
+    "edr@2s@10": {
+     "point": -0.0016,
+     "ci95": [
+      -0.0197,
+      0.0189
+     ],
+     "p_better": 0.339
+    },
+    "edr@2s@20": {
+     "point": 0.0188,
+     "ci95": [
+      -0.0092,
+      0.0431
+     ],
+     "p_better": 0.88
+    }
+   }
+  },
+  {
+   "arm": "rdd_bag5 all:late (rel2+depth+dino, post hoc, 0.192)",
+   "S": 0.1917,
+   "5": {
+    "recall": 0.0956,
+    "fa_per_hour": 2.8366,
+    "edr@1s": 0.0204,
+    "edr@2s": 0.0125,
+    "edr@3s": 0.0063,
+    "median_lead_s": 0.529,
+    "mean_lead_s": 0.859,
+    "n_hit": 61
+   },
+   "10": {
+    "recall": 0.1755,
+    "fa_per_hour": 9.1403,
+    "edr@1s": 0.0549,
+    "edr@2s": 0.0251,
+    "edr@3s": 0.011,
+    "median_lead_s": 0.625,
+    "mean_lead_s": 0.977,
+    "n_hit": 112
+   },
+   "20": {
+    "recall": 0.3041,
+    "fa_per_hour": 18.9109,
+    "edr@1s": 0.116,
+    "edr@2s": 0.0705,
+    "edr@3s": 0.0392,
+    "median_lead_s": 0.75,
+    "mean_lead_s": 1.268,
+    "n_hit": 194
+   },
+   "vs_v3": {
+    "S": {
+     "point": 0.0444,
+     "ci95": [
+      -0.0054,
+      0.0696
+     ],
+     "p_better": 0.952
+    },
+    "recall@10": {
+     "point": 0.0251,
+     "ci95": [
+      -0.0422,
+      0.0643
+     ],
+     "p_better": 0.67
+    },
+    "recall@20": {
+     "point": 0.0643,
+     "ci95": [
+      -0.0015,
+      0.1089
+     ],
+     "p_better": 0.968
+    },
+    "edr@2s@10": {
+     "point": -0.0016,
+     "ci95": [
+      -0.0203,
+      0.0128
+     ],
+     "p_better": 0.277
+    },
+    "edr@2s@20": {
+     "point": 0.0157,
+     "ci95": [
+      -0.0158,
+      0.0446
+     ],
+     "p_better": 0.797
+    }
+   }
+  }
+ ],
+ "vmae_candidates_vs_rdd_all_late": {},
+ "analysis": [
+  {
+   "model": "v3",
+   "auc_score_at_event_minus_tau_vs_all_negative_points": {
+    "0.0": 0.878,
+    "0.5": 0.858,
+    "1.0": 0.82,
+    "1.5": 0.775,
+    "2.0": 0.733,
+    "2.5": 0.706,
+    "3.0": 0.685,
+    "3.5": 0.659,
+    "4.0": 0.655,
+    "4.5": 0.646,
+    "5.0": 0.632
+   },
+   "no_observable_signal": {
+    "threshold_median_negative_peak": 0.4671,
+    "n": 209,
+    "share_of_positives": 0.328
+   },
+   "at_10FAh": {
+    "threshold": 0.724624650052305,
+    "fa_per_hour": 7.41,
+    "outcome": {
+     "missed": 542,
+     "late_<2s": 79,
+     "early_>=2s": 17
+    },
+    "missed_without_observable_signal": 209,
+    "groups": {
+     "light": {
+      "Normal": {
+       "missed": 489,
+       "late_<2s": 76,
+       "early_>=2s": 14
+      },
+      "Bright": {
+       "missed": 7
+      },
+      "Twilight": {
+       "missed": 29,
+       "early_>=2s": 3,
+       "late_<2s": 2
+      },
+      "Dark": {
+       "missed": 17,
+       "late_<2s": 1
+      }
+     },
+     "weather": {
+      "Clear": {
+       "missed": 323,
+       "late_<2s": 46,
+       "early_>=2s": 5
+      },
+      "Rain": {
+       "missed": 42,
+       "late_<2s": 3,
+       "early_>=2s": 4
+      },
+      "Cloudy": {
+       "missed": 175,
+       "late_<2s": 30,
+       "early_>=2s": 8
+      },
+      "nan": {
+       "missed": 1
+      },
+      "Snow": {
+       "missed": 1
+      }
+     },
+     "scene": {
+      "Urban": {
+       "missed": 332,
+       "late_<2s": 60,
+       "early_>=2s": 17
+      },
+      "Highway": {
+       "missed": 125,
+       "late_<2s": 14
+      },
+      "Sub-urban": {
+       "missed": 62,
+       "late_<2s": 4
+      },
+      "Other": {
+       "missed": 20
+      },
+      "Nature": {
+       "missed": 1
+      },
+      "Rural": {
+       "late_<2s": 1
+      },
+      "Industrial": {
+       "missed": 2
+      }
+     },
+     "human_lead": {
+      "1-2s": {
+       "missed": 257,
+       "late_<2s": 36,
+       "early_>=2s": 11
+      },
+      ">=2s": {
+       "missed": 140,
+       "late_<2s": 31,
+       "early_>=2s": 1
+      },
+      "<1s": {
+       "missed": 145,
+       "late_<2s": 12,
+       "early_>=2s": 5
+      }
+     },
+     "central_track_last2s": {
+      "True": {
+       "missed": 510,
+       "late_<2s": 79,
+       "early_>=2s": 17
+      },
+      "False": {
+       "missed": 32
+      }
+     },
+     "observable_signal": {
+      "True": {
+       "missed": 333,
+       "late_<2s": 79,
+       "early_>=2s": 17
+      },
+      "False": {
+       "missed": 209
+      }
+     }
+    }
+   },
+   "at_20FAh": {
+    "threshold": 0.6347313240324348,
+    "fa_per_hour": 18.6,
+    "outcome": {
+     "missed": 485,
+     "early_>=2s": 35,
+     "late_<2s": 118
+    },
+    "missed_without_observable_signal": 209,
+    "groups": {
+     "light": {
+      "Normal": {
+       "missed": 435,
+       "early_>=2s": 33,
+       "late_<2s": 111
+      },
+      "Bright": {
+       "missed": 7
+      },
+      "Twilight": {
+       "missed": 26,
+       "late_<2s": 6,
+       "early_>=2s": 2
+      },
+      "Dark": {
+       "missed": 17,
+       "late_<2s": 1
+      }
+     },
+     "weather": {
+      "Clear": {
+       "missed": 288,
+       "late_<2s": 74,
+       "early_>=2s": 12
+      },
+      "Rain": {
+       "missed": 36,
+       "late_<2s": 4,
+       "early_>=2s": 9
+      },
+      "Cloudy": {
+       "missed": 159,
+       "early_>=2s": 14,
+       "late_<2s": 40
+      },
+      "nan": {
+       "missed": 1
+      },
+      "Snow": {
+       "missed": 1
+      }
+     },
+     "scene": {
+      "Urban": {
+       "missed": 297,
+       "early_>=2s": 31,
+       "late_<2s": 81
+      },
+      "Highway": {
+       "missed": 118,
+       "late_<2s": 21
+      },
+      "Sub-urban": {
+       "missed": 53,
+       "late_<2s": 11,
+       "early_>=2s": 2
+      },
+      "Other": {
+       "missed": 14,
+       "late_<2s": 4,
+       "early_>=2s": 2
+      },
+      "Nature": {
+       "missed": 1
+      },
+      "Rural": {
+       "late_<2s": 1
+      },
+      "Industrial": {
+       "missed": 2
+      }
+     },
+     "human_lead": {
+      "1-2s": {
+       "missed": 225,
+       "early_>=2s": 22,
+       "late_<2s": 57
+      },
+      ">=2s": {
+       "missed": 122,
+       "late_<2s": 45,
+       "early_>=2s": 5
+      },
+      "<1s": {
+       "missed": 138,
+       "late_<2s": 16,
+       "early_>=2s": 8
+      }
+     },
+     "central_track_last2s": {
+      "True": {
+       "missed": 454,
+       "early_>=2s": 35,
+       "late_<2s": 117
+      },
+      "False": {
+       "missed": 31,
+       "late_<2s": 1
+      }
+     },
+     "observable_signal": {
+      "True": {
+       "missed": 276,
+       "early_>=2s": 35,
+       "late_<2s": 118
+      },
+      "False": {
+       "missed": 209
+      }
+     }
+    }
+   }
+  },
+  {
+   "model": "rdd_bag5 all:late (rel2+depth+dino, post hoc, 0.192)",
+   "auc_score_at_event_minus_tau_vs_all_negative_points": {
+    "0.0": 0.903,
+    "0.5": 0.884,
+    "1.0": 0.846,
+    "1.5": 0.802,
+    "2.0": 0.764,
+    "2.5": 0.739,
+    "3.0": 0.718,
+    "3.5": 0.695,
+    "4.0": 0.688,
+    "4.5": 0.681,
+    "5.0": 0.667
+   },
+   "no_observable_signal": {
+    "threshold_median_negative_peak": 0.3515,
+    "n": 156,
+    "share_of_positives": 0.245
+   },
+   "at_10FAh": {
+    "threshold": 0.6986366698578791,
+    "fa_per_hour": 9.14,
+    "outcome": {
+     "late_<2s": 96,
+     "missed": 526,
+     "early_>=2s": 16
+    },
+    "missed_without_observable_signal": 156,
+    "groups": {
+     "light": {
+      "Normal": {
+       "late_<2s": 94,
+       "missed": 471,
+       "early_>=2s": 14
+      },
+      "Bright": {
+       "missed": 7
+      },
+      "Twilight": {
+       "missed": 30,
+       "early_>=2s": 2,
+       "late_<2s": 2
+      },
+      "Dark": {
+       "missed": 18
+      }
+     },
+     "weather": {
+      "Clear": {
+       "late_<2s": 57,
+       "missed": 311,
+       "early_>=2s": 6
+      },
+      "Rain": {
+       "missed": 40,
+       "late_<2s": 5,
+       "early_>=2s": 4
+      },
+      "Cloudy": {
+       "missed": 173,
+       "late_<2s": 34,
+       "early_>=2s": 6
+      },
+      "nan": {
+       "missed": 1
+      },
+      "Snow": {
+       "missed": 1
+      }
+     },
+     "scene": {
+      "Urban": {
+       "late_<2s": 70,
+       "missed": 324,
+       "early_>=2s": 15
+      },
+      "Highway": {
+       "missed": 120,
+       "late_<2s": 18,
+       "early_>=2s": 1
+      },
+      "Sub-urban": {
+       "missed": 62,
+       "late_<2s": 4
+      },
+      "Other": {
+       "missed": 17,
+       "late_<2s": 3
+      },
+      "Nature": {
+       "missed": 1
+      },
+      "Rural": {
+       "late_<2s": 1
+      },
+      "Industrial": {
+       "missed": 2
+      }
+     },
+     "human_lead": {
+      "1-2s": {
+       "late_<2s": 49,
+       "missed": 245,
+       "early_>=2s": 10
+      },
+      ">=2s": {
+       "missed": 132,
+       "late_<2s": 37,
+       "early_>=2s": 3
+      },
+      "<1s": {
+       "missed": 149,
+       "late_<2s": 10,
+       "early_>=2s": 3
+      }
+     },
+     "central_track_last2s": {
+      "True": {
+       "late_<2s": 96,
+       "missed": 494,
+       "early_>=2s": 16
+      },
+      "False": {
+       "missed": 32
+      }
+     },
+     "observable_signal": {
+      "True": {
+       "late_<2s": 96,
+       "missed": 370,
+       "early_>=2s": 16
+      },
+      "False": {
+       "missed": 156
+      }
+     }
+    }
+   },
+   "at_20FAh": {
+    "threshold": 0.5860026798146433,
+    "fa_per_hour": 18.91,
+    "outcome": {
+     "late_<2s": 149,
+     "missed": 444,
+     "early_>=2s": 45
+    },
+    "missed_without_observable_signal": 156,
+    "groups": {
+     "light": {
+      "Normal": {
+       "late_<2s": 138,
+       "missed": 398,
+       "early_>=2s": 43
+      },
+      "Bright": {
+       "missed": 6,
+       "late_<2s": 1
+      },
+      "Twilight": {
+       "missed": 23,
+       "late_<2s": 9,
+       "early_>=2s": 2
+      },
+      "Dark": {
+       "missed": 17,
+       "late_<2s": 1
+      }
+     },
+     "weather": {
+      "Clear": {
+       "late_<2s": 91,
+       "missed": 257,
+       "early_>=2s": 26
+      },
+      "Rain": {
+       "missed": 36,
+       "early_>=2s": 6,
+       "late_<2s": 7
+      },
+      "Cloudy": {
+       "missed": 149,
+       "late_<2s": 51,
+       "early_>=2s": 13
+      },
+      "nan": {
+       "missed": 1
+      },
+      "Snow": {
+       "missed": 1
+      }
+     },
+     "scene": {
+      "Urban": {
+       "late_<2s": 106,
+       "missed": 261,
+       "early_>=2s": 42
+      },
+      "Highway": {
+       "missed": 109,
+       "late_<2s": 28,
+       "early_>=2s": 2
+      },
+      "Sub-urban": {
+       "missed": 58,
+       "late_<2s": 8
+      },
+      "Other": {
+       "missed": 13,
+       "late_<2s": 6,
+       "early_>=2s": 1
+      },
+      "Nature": {
+       "missed": 1
+      },
+      "Rural": {
+       "late_<2s": 1
+      },
+      "Industrial": {
+       "missed": 2
+      }
+     },
+     "human_lead": {
+      "1-2s": {
+       "late_<2s": 72,
+       "missed": 203,
+       "early_>=2s": 29
+      },
+      ">=2s": {
+       "missed": 109,
+       "late_<2s": 55,
+       "early_>=2s": 8
+      },
+      "<1s": {
+       "missed": 132,
+       "late_<2s": 22,
+       "early_>=2s": 8
+      }
+     },
+     "central_track_last2s": {
+      "True": {
+       "late_<2s": 148,
+       "missed": 414,
+       "early_>=2s": 44
+      },
+      "False": {
+       "missed": 30,
+       "late_<2s": 1,
+       "early_>=2s": 1
+      }
+     },
+     "observable_signal": {
+      "True": {
+       "late_<2s": 149,
+       "missed": 288,
+       "early_>=2s": 45
+      },
+      "False": {
+       "missed": 156
+      }
+     }
+    }
+   }
+  }
+ ]
+}

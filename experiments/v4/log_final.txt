@@ -1,0 +1,41 @@
+STEP verify 
+00000 {'steps_equal': True, 'max_abs_diff': 0.0, 'min_cosine': 0.9999998807907104, 'bit_exact': True}
+00686 {'steps_equal': True, 'max_abs_diff': 0.0, 'min_cosine': 0.9999999403953552, 'bit_exact': True}
+01431 {'steps_equal': True, 'max_abs_diff': 0.0, 'min_cosine': 0.9999998807907104, 'bit_exact': True}
+VERIFY all files 1276 problems 0 []
+STEP study 
+fold 0: 368 s
+fold 1: 266 s
+fold 2: 269 s
+fold 3: 271 s
+fold 4: 270 s
+{"arm": "v3", "S": 0.1473, "recall10": 0.15, "edr2s10": 0.027, "window_mAP": 0.617} None
+{"arm": "vmae:early", "S": 0.1338, "recall10": 0.119, "edr2s10": 0.017, "window_mAP": 0.6149, "dmAP_vs_v3": -0.0021} {'point': -0.0136, 'ci95': [-0.0592, 0.0184], 'p_better': 0.159}
+{"arm": "vmae:late", "S": 0.1322, "recall10": 0.111, "edr2s10": 0.033, "window_mAP": 0.6086, "dmAP_vs_v3": -0.0084} {'point': -0.0152, 'ci95': [-0.0625, 0.014], 'p_better': 0.118}
+{"arm": "vmae:residual", "S": 0.1311, "recall10": 0.125, "edr2s10": 0.03, "window_mAP": 0.6161, "dmAP_vs_v3": -0.0009} {'point': -0.0162, 'ci95': [-0.0542, 0.0129], 'p_better': 0.159}
+{"arm": "rel2:early", "S": 0.1787, "recall10": 0.177, "edr2s10": 0.038, "window_mAP": 0.6286, "dmAP_vs_v3": 0.0116} {'point': 0.0313, 'ci95': [-0.0033, 0.0618], 'p_better': 0.957}
+{"arm": "rel2:late", "S": 0.1761, "recall10": 0.168, "edr2s10": 0.027, "window_mAP": 0.615, "dmAP_vs_v3": -0.002} {'point': 0.0287, 'ci95': [-0.0163, 0.0504], 'p_better': 0.857}
+{"arm": "rel2:residual", "S": 0.175, "recall10": 0.171, "edr2s10": 0.033, "window_mAP": 0.6257, "dmAP_vs_v3": 0.0087} {'point': 0.0277, 'ci95': [-0.0145, 0.0542], 'p_better': 0.868}
+{"arm": "all:early", "S": 0.1755, "recall10": 0.163, "edr2s10": 0.033, "window_mAP": 0.6307, "dmAP_vs_v3": 0.0137} {'point': 0.0282, 'ci95': [-0.0158, 0.0693], 'p_better': 0.89}
+{"arm": "all:late", "S": 0.1557, "recall10": 0.157, "edr2s10": 0.036, "window_mAP": 0.6339, "dmAP_vs_v3": 0.0169} {'point': 0.0084, 'ci95': [-0.0268, 0.0492], 'p_better': 0.686}
+{"arm": "all:residual", "S": 0.1729, "recall10": 0.138, "edr2s10": 0.019, "window_mAP": 0.6191, "dmAP_vs_v3": 0.0021} {'point': 0.0256, 'ci95': [-0.0225, 0.0517], 'p_better': 0.817}
+{"arm": "ctrl:late_v3seed", "S": 0.1573, "recall10": 0.176, "edr2s10": 0.03, "window_mAP": 0.6165, "dmAP_vs_v3": -0.0005} {'point': 0.0099, 'ci95': [-0.0136, 0.027], 'p_better': 0.701}
+STEP eval 
+{'v3_stream_identical_to_rdd_run': True, 'v3_stream_identical_full_vs_rdd': True}
+v3 0.1473 {'recall': 0.2398, 'fa_per_hour': 18.5957, 'edr@1s': 0.1034, 'edr@2s': 0.0549, 'edr@3s': 0.0313, 'median_lead_s': 0.833, 'mean_lead_s': 1.3, 'n_hit': 153} None
+ctrl:late_v3seed 0.1573 {'recall': 0.2414, 'fa_per_hour': 19.2261, 'edr@1s': 0.1066, 'edr@2s': 0.0549, 'edr@3s': 0.0329, 'median_lead_s': 0.8495, 'mean_lead_s': 1.311, 'n_hit': 154} {'point': 0.0016, 'ci95': [-0.0213, 0.0162], 'p_better': 0.457}
+rel2:early 0.1787 {'recall': 0.2696, 'fa_per_hour': 17.9653, 'edr@1s': 0.116, 'edr@2s': 0.0627, 'edr@3s': 0.0361, 'median_lead_s': 0.8085, 'mean_lead_s': 1.317, 'n_hit': 172} {'point': 0.0298, 'ci95': [-0.0015, 0.0709], 'p_better': 0.97}
+full_bag5 all:late (rel2+depth+dino+mb, pre-declared, 0.181) 0.1808 {'recall': 0.3009, 'fa_per_hour': 19.0685, 'edr@1s': 0.1207, 'edr@2s': 0.0737, 'edr@3s': 0.0423, 'median_lead_s': 0.8085, 'mean_lead_s': 1.346, 'n_hit': 192} {'point': 0.0611, 'ci95': [0.0128, 0.1007], 'p_better': 0.992}
+rdd_bag5 all:late (rel2+depth+dino, post hoc, 0.192) 0.1917 {'recall': 0.3041, 'fa_per_hour': 18.9109, 'edr@1s': 0.116, 'edr@2s': 0.0705, 'edr@3s': 0.0392, 'median_lead_s': 0.75, 'mean_lead_s': 1.268, 'n_hit': 194} {'point': 0.0643, 'ci95': [-0.0015, 0.1089], 'p_better': 0.968}
+vmae_run vmae:early 0.1338 {'recall': 0.2241, 'fa_per_hour': 18.4381, 'edr@1s': 0.1034, 'edr@2s': 0.0596, 'edr@3s': 0.0376, 'median_lead_s': 0.923, 'mean_lead_s': 1.444, 'n_hit': 143} {'point': -0.0157, 'ci95': [-0.0626, 0.037], 'p_better': 0.319}
+vmae_run vmae:late 0.1322 {'recall': 0.2038, 'fa_per_hour': 19.0685, 'edr@1s': 0.1113, 'edr@2s': 0.069, 'edr@3s': 0.0376, 'median_lead_s': 1.2415, 'mean_lead_s': 1.669, 'n_hit': 130} {'point': -0.0361, 'ci95': [-0.0727, 0.0144], 'p_better': 0.078}
+vmae_run vmae:residual 0.1311 {'recall': 0.2116, 'fa_per_hour': 18.1229, 'edr@1s': 0.1097, 'edr@2s': 0.0627, 'edr@3s': 0.0408, 'median_lead_s': 1.033, 'mean_lead_s': 1.529, 'n_hit': 135} {'point': -0.0282, 'ci95': [-0.0623, 0.0194], 'p_better': 0.11}
+vmae_run rel2:early 0.1787 {'recall': 0.2696, 'fa_per_hour': 17.9653, 'edr@1s': 0.116, 'edr@2s': 0.0627, 'edr@3s': 0.0361, 'median_lead_s': 0.8085, 'mean_lead_s': 1.317, 'n_hit': 172} {'point': 0.0298, 'ci95': [-0.0015, 0.0709], 'p_better': 0.97}
+vmae_run rel2:late 0.1761 {'recall': 0.2257, 'fa_per_hour': 18.7533, 'edr@1s': 0.0909, 'edr@2s': 0.047, 'edr@3s': 0.0266, 'median_lead_s': 0.835, 'mean_lead_s': 1.249, 'n_hit': 144} {'point': -0.0141, 'ci95': [-0.0491, 0.0382], 'p_better': 0.384}
+vmae_run rel2:residual 0.175 {'recall': 0.2727, 'fa_per_hour': 19.3836, 'edr@1s': 0.1254, 'edr@2s': 0.0643, 'edr@3s': 0.0392, 'median_lead_s': 0.8865, 'mean_lead_s': 1.348, 'n_hit': 174} {'point': 0.0329, 'ci95': [-0.0169, 0.0645], 'p_better': 0.866}
+vmae_run all:early 0.1755 {'recall': 0.2759, 'fa_per_hour': 19.2261, 'edr@1s': 0.1332, 'edr@2s': 0.0815, 'edr@3s': 0.0486, 'median_lead_s': 0.922, 'mean_lead_s': 1.465, 'n_hit': 176} {'point': 0.0361, 'ci95': [-0.0154, 0.087], 'p_better': 0.909}
+vmae_run all:late 0.1557 {'recall': 0.2492, 'fa_per_hour': 18.5957, 'edr@1s': 0.1238, 'edr@2s': 0.0674, 'edr@3s': 0.0439, 'median_lead_s': 0.933, 'mean_lead_s': 1.469, 'n_hit': 159} {'point': 0.0094, 'ci95': [-0.0274, 0.0681], 'p_better': 0.746}
+vmae_run all:residual 0.1729 {'recall': 0.2727, 'fa_per_hour': 19.6988, 'edr@1s': 0.127, 'edr@2s': 0.0784, 'edr@3s': 0.0439, 'median_lead_s': 0.928, 'mean_lead_s': 1.445, 'n_hit': 174} {'point': 0.0329, 'ci95': [-0.0233, 0.0725], 'p_better': 0.836}
+vmae_run ctrl:late_v3seed 0.1573 {'recall': 0.2414, 'fa_per_hour': 19.2261, 'edr@1s': 0.1066, 'edr@2s': 0.0549, 'edr@3s': 0.0329, 'median_lead_s': 0.8495, 'mean_lead_s': 1.311, 'n_hit': 154} {'point': 0.0016, 'ci95': [-0.0213, 0.0162], 'p_better': 0.457}
+EVALDONE final_dev_validation
+CHAINDONE 
