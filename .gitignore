@@ -41,3 +41,10 @@ src/data/*
 
 # Per-video dump of round 2 (1.76 GB, kept locally only; exceeds the GitHub limit)
 experiments/v4/ai_core_benchmark/round2_dev80_per_video.json
+
+# Local-only artefacts (personal label packages, heavy detector weights, app log): never versioned
+/*.zip
+/phieu_*.csv
+models/yolo11*.pt
+models/rtdetr-*.pt
+experiments/v4/log_app.txt
