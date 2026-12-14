@@ -1,6 +1,7 @@
 """Shared UI helpers of the single SafeDrive AI V4 app (state, drawing, scene-graph figure, wording)."""
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import cv2
@@ -26,7 +27,7 @@ DISCLAIMER_VI = ("SafeDrive AI là nguyên mẫu nghiên cứu giúp người l�
                  "lái, không điều khiển xe, không phải ADAS được chứng nhận và không thể ngăn tai nạn. Sự kiện là đầu ra của mô hình "
                  "trên tín hiệu ảnh, chưa phải sự cố đã kiểm chứng nếu chưa có người xác nhận. Khoảng cách, tốc độ và TTC là ước "
                  "lượng trên ảnh, không phải đo vật lý.")
-DEMO_CLIP = "00071"      # DEV video (held-out clips such as 00063 are not used as the default demo)
+DEMO_CLIP = "00019"      # DEV video (held-out clips such as 00063 are not used as the default demo)
 
 CSS = """
 <style>
@@ -159,7 +160,7 @@ div[class*="st-key-tabbar_"] div[role="radiogroup"] > label:hover {background: #
 
 def page(title: str, icon: str = ":material/shield:") -> None:
     try:
-        st.set_page_config(page_title=f"SafeDrive AI V4 · {title}", page_icon=icon, layout="wide")
+        st.set_page_config(page_title=f"SafeDrive AI · {title}", page_icon=icon, layout="wide")
     except st.errors.StreamlitAPIException:      # already set by the navigation entry point
         pass
     st.markdown(CSS, unsafe_allow_html=True)
@@ -372,7 +373,9 @@ LIGHT_VI = {"Normal": "ban ngày", "Twilight": "chạng vạng", "Dark": "ban đ
 WEATHER_VI = {"Clear": "trời quang", "Cloudy": "nhiều mây", "Rain": "mưa", "Snow": "tuyết"}
 SCENE_VI = {"Urban": "nội đô", "Highway": "cao tốc", "Sub-urban": "ngoại ô", "Rural": "nông thôn", "Industrial": "khu công nghiệp",
             "Nature": "thiên nhiên", "Other": "khác"}
-SRC_LIB, SRC_OWN, SRC_CAM = "Video có sẵn (1.276 clip)", "Video của bạn", "Camera"
+# Public online demo (e.g. Hugging Face Space): no server camera, no typed server paths, smaller uploads, sample clip library.
+PUBLIC_DEMO = os.environ.get("SAFEDRIVE_PUBLIC_DEMO") == "1"
+SRC_LIB, SRC_OWN, SRC_CAM = ("Video có sẵn (clip mẫu)" if PUBLIC_DEMO else "Video có sẵn (1.276 clip)"), "Video của bạn", "Camera"
 
 
 @st.cache_data(show_spinner="Đang nạp danh sách video…")
@@ -429,6 +432,7 @@ def video_picker(key: str, disabled: bool = False, camera: bool = False, own_kin
     {mode: 'library'|'own'|'camera', path, video_id, label, kind, camera_idx}."""
     from safedrive_v4.app.core import check_not_heldout
     from safedrive_v4.frame_al.heldout_guard import HeldOutVideo
+    camera = camera and not PUBLIC_DEMO
     modes = [SRC_LIB, SRC_OWN] + ([SRC_CAM] if camera else [])
     mode = st.radio("Nguồn video", modes, horizontal=True, disabled=disabled, key=f"{key}_mode", label_visibility="collapsed",
                     help="Video có sẵn: clip dashcam của bộ dữ liệu Nexar. Video của bạn: tải lên hoặc dán đường dẫn tới file."
@@ -470,9 +474,10 @@ def video_picker(key: str, disabled: bool = False, camera: bool = False, own_kin
         from safedrive_v4.app.core import VIDEO_EXTS, VideoUnreadable, is_portrait, landscape_crop, prepare_video
         up = u1.file_uploader("Tải video lên", type=list(VIDEO_EXTS), disabled=disabled, key=f"{key}_up",
                               help="Nhận mọi định dạng video thông dụng (mp4, mov, avi, mkv, webm, wmv, 3gp, mpg, ts…), tối đa 2 GB. "
-                                   "Định dạng lạ được tự chuyển sang mp4. File được lưu vào thư mục dữ liệu của app.")
-        typed = u2.text_input("…hoặc dán đường dẫn tới file trên máy", "", disabled=disabled, key=f"{key}_path",
-                              placeholder=r"ví dụ D:\Videos\chuyen_di.mp4").strip().strip('"')
+                                   "Định dạng lạ được tự chuyển sang mp4. File được lưu vào thư mục dữ liệu của app."
+                                   + (" Bản demo trực tuyến: tối đa 200 MB, file có thể bị xoá khi máy chủ khởi động lại." if PUBLIC_DEMO else ""))
+        typed = "" if PUBLIC_DEMO else u2.text_input("…hoặc dán đường dẫn tới file trên máy", "", disabled=disabled, key=f"{key}_path",
+                                                      placeholder=r"ví dụ D:\Videos\chuyen_di.mp4").strip().strip('"')
         cand = None
         if up is not None:
             ev, _ = stores()

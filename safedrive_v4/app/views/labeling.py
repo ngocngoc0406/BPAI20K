@@ -8,6 +8,7 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+import os
 import sys
 import tempfile
 import time
@@ -287,7 +288,11 @@ elif tab == "Đánh giá mù":
     from safedrive_v4.n3_ext.k3_validation import ANSWER_FIELDS
     sheet_path = K3 / "annotator_sheet.csv"
     if not sheet_path.exists():
-        st.error("Chưa có gói đánh giá trên máy này. Hãy xin điều phối viên bộ clip và phiếu.")
+        if os.environ.get("SAFEDRIVE_PUBLIC_DEMO") == "1":
+            st.info("Bản demo trực tuyến không kèm bộ clip đánh giá mù (chỉ phát cho người gán nhãn trong nghiên cứu). "
+                    "Hãy thử tab Gán nhãn và Kiểm duyệt.")
+        else:
+            st.error("Chưa có gói đánh giá trên máy này. Hãy xin điều phối viên bộ clip và phiếu.")
         st.stop()
     sheet = pd.read_csv(sheet_path, dtype=str, keep_default_na=False)
     answers = st.session_state.setdefault("k3_answers", {})

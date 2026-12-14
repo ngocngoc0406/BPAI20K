@@ -358,7 +358,7 @@ def trip_report_pdf(rep: dict) -> bytes:
     pdf.set_auto_page_break(True, 14)
     pdf.add_page()
     pdf.set_font("Helvetica", "B", 15)
-    pdf.cell(0, 9, _latin(f"SafeDrive AI V4 - Trip report: {rep.get('name') or rep['trip_id']}"), new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(0, 9, _latin(f"SafeDrive AI - Trip report: {rep.get('name') or rep['trip_id']}"), new_x="LMARGIN", new_y="NEXT")
     pdf.set_font("Helvetica", "", 9.5)
     dur = rep.get("duration_s") or 0
     for ln in [f"Generated {rep['generated']} | source {rep.get('source')} | duration {dur / 60:.1f} min | data kind {rep.get('data_kind')}",

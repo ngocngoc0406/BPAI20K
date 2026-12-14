@@ -10,7 +10,7 @@ import cv2  # noqa: E402
 import plotly.graph_objects as go  # noqa: E402
 import streamlit as st  # noqa: E402
 
-from safedrive_v4.app.ui import LEVEL_COLOR, LEVEL_STYLE, head, open_page, page, path_vi, stores, video_picker  # noqa: E402
+from safedrive_v4.app.ui import LEVEL_COLOR, LEVEL_STYLE, PUBLIC_DEMO, head, open_page, page, path_vi, stores, video_picker  # noqa: E402
 
 page("Giám sát trực tiếp")
 head("Giám sát trực tiếp")
@@ -80,7 +80,9 @@ with st.container(border=True):
 def live_image():
     """Localhost-only MJPEG stream of the source frames (native fps) with the last step's boxes drawn on them."""
     import streamlit.components.v1 as components
-    if ctl.running:
+    if ctl.running and PUBLIC_DEMO:     # online demo: the MJPEG server is bound to the server's localhost, so push frames instead
+        live_frames()
+    elif ctl.running:
         fr = ctl.display_frame()
         portrait = fr is not None and fr.shape[0] > fr.shape[1]
         if portrait:      # phone video held upright: fit the height instead of the width so the whole frame stays visible
@@ -97,6 +99,14 @@ def live_image():
         else:
             st.markdown('<div class="sd-problem" style="text-align:center;padding:70px 20px"><div class="t">Chưa chạy</div>'
                         '<div class="d">Chọn nguồn hình ảnh ở trên rồi bấm <b>Bắt đầu</b>.</div></div>', unsafe_allow_html=True)
+
+
+@st.fragment(run_every=0.25)
+def live_frames():
+    fr = ctl.display_frame()
+    if fr is not None:
+        portrait = fr.shape[0] > fr.shape[1]
+        st.image(cv2.cvtColor(fr, cv2.COLOR_BGR2RGB), width=340 if portrait else None, use_container_width=not portrait)
 
 
 def gauge(p: float, mod: float, high: float) -> str:

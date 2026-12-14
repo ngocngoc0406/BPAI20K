@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 import streamlit as st  # noqa: E402
 
-st.set_page_config(page_title="SafeDrive AI V4", page_icon=":material/shield:", layout="wide")
+st.set_page_config(page_title="SafeDrive AI", page_icon=":material/shield:", layout="wide")
 MAIN = [
     st.Page("overview.py", title="Tổng quan", icon=":material/space_dashboard:", default=True),
     st.Page("views/live.py", title="Giám sát trực tiếp", icon=":material/videocam:"),
@@ -22,7 +22,7 @@ MAIN = [
 SETTINGS = st.Page("views/settings.py", title="Cài đặt hệ thống", icon=":material/settings:")
 nav = st.navigation(MAIN + [SETTINGS], position="hidden")
 with st.sidebar:
-    st.markdown('<div class="sd-brand">SafeDrive AI V4<small>Nguyên mẫu nghiên cứu · hỗ trợ người lái</small></div>',
+    st.markdown('<div class="sd-brand">SafeDrive AI<small>Nguyên mẫu nghiên cứu · hỗ trợ người lái</small></div>',
                 unsafe_allow_html=True)
     st.write("")
     for pg in MAIN:
